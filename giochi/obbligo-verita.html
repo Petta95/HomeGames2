@@ -58,6 +58,7 @@
   .small-link{ background: none; border: none; color: var(--text-muted); cursor: pointer; font-weight: 600; text-decoration: underline; margin-top: 14px; }
   @media (max-width: 560px){ .levels{ grid-template-columns: 1fr; } }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-rose" data-gioco="obbligo-verita">
 
@@ -272,6 +273,7 @@
     $("resultKind").textContent = kind === "truth" ? "🗣️ Verità" : "🎯 Obbligo";
     $("resultKind").className = "result-kind " + kind;
     $("resultText").textContent = draw(kind);
+    HGSuoni.via();
     const card = $("resultCard");
     card.classList.remove("hidden", "flip"); void card.offsetWidth; card.classList.add("flip");
     $("choiceRow").classList.add("hidden");
@@ -279,8 +281,8 @@
   }
   document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => showCard(b.dataset.kind)));
   $("otherBtn").addEventListener("click", () => showCard(lastKind));
-  $("doneBtn").addEventListener("click", nextTurn);
-  $("refuseBtn").addEventListener("click", () => { $("resultText").textContent = `🍺 ${current} beve 2 sorsi!`; $("refuseBtn").classList.add("hidden"); $("otherBtn").classList.add("hidden"); });
+  $("doneBtn").addEventListener("click", () => { HGSuoni.giusta(); nextTurn(); });
+  $("refuseBtn").addEventListener("click", () => { HGSuoni.sbagliata(); $("resultText").textContent = `🍺 ${current} beve 2 sorsi!`; $("refuseBtn").classList.add("hidden"); $("otherBtn").classList.add("hidden"); });
 
   renderChips();
 </script>

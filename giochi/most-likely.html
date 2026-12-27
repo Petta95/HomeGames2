@@ -26,6 +26,7 @@
   .pack-btn:hover{ color: #2e1a12; }
   .pack-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-orange" data-gioco="most-likely">
 
@@ -432,39 +433,23 @@
   const timerNumber = document.getElementById("timerNumber");
   const timerLabel = document.getElementById("timerLabel");
 
-  // Beep generato via Web Audio API: nessun file audio esterno necessario
-  function beep(freq, duration){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
   voteBtn.addEventListener("click", () => {
     voteBtn.disabled = true;
     let count = 3;
     overlay.classList.add("active");
     timerNumber.textContent = count;
     timerLabel.textContent = "Preparatevi a indicare...";
-    beep(440, 0.15);
+    HGSuoni.nota(440);
 
     const interval = setInterval(() => {
       count--;
       if (count > 0){
         timerNumber.textContent = count;
-        beep(440, 0.15);
+        HGSuoni.nota(440);
       } else {
         timerNumber.textContent = "👉";
         timerLabel.textContent = "INDICA!";
-        beep(880, 0.35);
+        HGSuoni.via();
         clearInterval(interval);
         setTimeout(() => {
           overlay.classList.remove("active");

@@ -24,14 +24,21 @@
     var el = document.getElementById("globalScoreWidget");
     return !!(el && el.hasAttribute("data-gsw-hub"));
   }
-  var flashIndex = -1;
-  window.renderGlobalScoreWidget = function(){
+  var flashIndex = -1, visti = null;
+  /* "pling" quando una squadra sale; un effetto più importante (giusta, fanfara) lo copre */
+  function suonaPunto(teams, zitto){
+    var ora = teams.map(function(t){ return [Number(t.score) || 0, Number(t.gamePoints) || 0]; });
+    if (!zitto && visti && window.HGSuoni && ora.some(function(p, i){ return visti[i] && (p[0] > visti[i][0] || p[1] > visti[i][1]); })) HGSuoni.punto();
+    visti = ora;
+  }
+  window.renderGlobalScoreWidget = function(zitto){
     var el = document.getElementById("globalScoreWidget");
     if (!el) return;
     var data = load();
     if (!data){ el.innerHTML = ""; return; }
     var hub = isHub();
     var n = data.count || data.teams.length;
+    suonaPunto(data.teams.slice(0, n), zitto === true);
     var head = '<div class="gsw-head">' +
       '<span class="gsw-h-name"><button type="button" class="gsw-info" id="gswInfoBtn" title="Cosa sono questi punti?">?</button><button type="button" class="gsw-riduci">Riduci</button></span>' +
       (hub ? '' : '<span class="gsw-col gsw-col-m" title="Punti della partita in corso: si azzerano tornando al menu">⚡ Punti match<small>questa partita</small></span>') +
@@ -115,6 +122,7 @@
     save(data);
     window.renderGlobalScoreWidget();
     showEndOverlay(teams, winners, top);
+    if (window.HGSuoni) HGSuoni.fanfara(winners.map(function(i){ return teams[i].color; }));
     window.dispatchEvent(new CustomEvent("gameTerminated", { detail: { winners: winners } }));
   }
   window.terminaPartita = terminaPartita;
@@ -160,7 +168,7 @@
     if (changed) save(data);
   }
   resetMatchIfHub();
-  window.addEventListener("pageshow", function(e){ if (e.persisted){ resetMatchIfHub(); window.renderGlobalScoreWidget(); } });
-  window.addEventListener("storage", function(e){ if (e.key === KEY) window.renderGlobalScoreWidget(); });
+  window.addEventListener("pageshow", function(e){ if (e.persisted){ resetMatchIfHub(); window.renderGlobalScoreWidget(true); } });
+  window.addEventListener("storage", function(e){ if (e.key === KEY) window.renderGlobalScoreWidget(true); });
   window.renderGlobalScoreWidget();
 })();

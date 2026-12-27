@@ -14,6 +14,7 @@
 .cp .parola{ margin:4px 0; font-size:clamp(30px,8vw,46px); line-height:1.1; font-weight:800; } .cp .vietate{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px 0 0; } .cp .vietate span{ padding:6px 14px; border-radius:99px; background:#fff; color:var(--sbagliato); font-weight:700; text-decoration:line-through; }
 .cp .tempo{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; font-weight:700; font-size:20px; } .cp .hg-btn.verde{ background:var(--giusto); }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="coppia-contro-coppia">
 <nav class="navbar"><span class="nav-title">Coppia contro Coppia</span><span class="nav-counter" id="conta" hidden></span></nav>
@@ -49,7 +50,7 @@
   const nome = i => (coppie()[i] || { name: "Coppia " + (i + 1) }).name;
   function segna(i, n){ const d = HGSquadre.leggi(); if (!d.teams[i] || !n) return; d.teams[i].score = (Number(d.teams[i].score) || 0) + n; HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget(); }
   const pesca = k => { if (!mazzi[k] || !mazzi[k].length) mazzi[k] = mescola(CARTE[k]); return mazzi[k].pop(); };
-  const ferma = () => { clearInterval(timer); timer = null; };
+  const ferma = () => { clearInterval(timer); timer = null; HGSuoni.fermaTic(); };
 
   function inizio(){
     ferma(); conta.hidden = true; const d = HGSquadre.leggi();
@@ -77,7 +78,7 @@
   }
   function tempo(sec, finito){
     ferma(); const fineA = Date.now() + sec * 1000;
-    const su = () => { const r = Math.max(0, (fineA - Date.now()) / 1000), n = document.getElementById("sec"), b = document.getElementById("bar"); if (n) n.textContent = Math.ceil(r); if (b) b.style.width = r / sec * 100 + "%"; if (r <= 0) { ferma(); finito(); } };
+    const su = () => { const r = Math.max(0, (fineA - Date.now()) / 1000), n = document.getElementById("sec"), b = document.getElementById("bar"); if (n) n.textContent = Math.ceil(r); if (b) b.style.width = r / sec * 100 + "%"; HGSuoni.tic(r); if (r <= 0) { ferma(); HGSuoni.tempo(); finito(); } };
     timer = setInterval(su, 200); su();
   }
   const orologio = i => `<div class="tempo"><span>${esc(nome(i))}: <b id="pt">${punti}</b></span><span><span id="sec"></span> s</span></div><div class="barra"><i id="bar"></i></div>`;
@@ -85,8 +86,8 @@
     el.innerHTML = orologio(i) + '<div class="carta" id="c"></div><div class="riga"><button type="button" class="hg-btn verde via" data-si>✓ Indovinata</button><button type="button" class="hg-btn bordo via" data-no>Passa</button></div>' + (k === "vietate" ? '<button type="button" class="testuale" data-err style="margin-top:14px">Parola vietata: un punto in meno</button>' : "");
     const carta = () => { const x = pesca(k); document.getElementById("c").innerHTML = k === "mimo" ? `<p class="parola">${esc(x)}</p>` : `<p class="parola">${esc(x[0])}</p><div class="vietate">${x[1].map(v => `<span>${esc(v)}</span>`).join("")}</div>`; };
     const piu = n => { punti = Math.max(0, punti + n); document.getElementById("pt").textContent = punti; carta(); };
-    carta(); el.querySelector("[data-si]").onclick = () => piu(1); el.querySelector("[data-no]").onclick = () => piu(0);
-    const err = el.querySelector("[data-err]"); if (err) err.onclick = () => piu(-1);
+    carta(); el.querySelector("[data-si]").onclick = () => { HGSuoni.giusta(); piu(1); }; el.querySelector("[data-no]").onclick = () => piu(0);
+    const err = el.querySelector("[data-err]"); if (err) err.onclick = () => { HGSuoni.sbagliata(); piu(-1); };
     tempo(p.sec, () => esito(i, punti));
   }
   function disegno(k, i, p){
@@ -110,17 +111,18 @@
     el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { scommessa = Math.min(20, Math.max(3, scommessa + +b.dataset.d)); document.getElementById("sc").textContent = scommessa; });
     document.getElementById("ok").onclick = () => {
       el.innerHTML = orologio(i) + `<div class="carta"><small>Ne servono ${scommessa}</small><p>${esc(x)}</p></div><button type="button" class="hg-btn verde via" style="margin-top:0">Conta una risposta</button>`;
-      el.querySelector(".via").onclick = () => { punti++; document.getElementById("pt").textContent = punti; if (punti >= scommessa) esito(i, 2); };
+      el.querySelector(".via").onclick = () => { punti++; HGSuoni.clic(); document.getElementById("pt").textContent = punti; if (punti >= scommessa) esito(i, 2); };
       tempo(p.sec, () => esito(i, 0));
     };
   }
   function esito(i, n, parola){
-    ferma(); segna(i, n); t++;
+    ferma(); segna(i, n); t++; if (n) HGSuoni.giusta();
     el.innerHTML = `<h1>${n ? "Bravi, " + esc(nome(i)) + "!" : "Tempo scaduto"}</h1>${parola ? `<p class="sotto">La parola era <b>${esc(parola)}</b>.</p>` : ""}<p class="grande">+${n}</p><button type="button" class="hg-btn via">${t < turni.length ? "Prossimo turno" : "Vedi la classifica"}</button>`;
     el.querySelector("button").onclick = pronti;
   }
   function fine(){
     conta.textContent = "Fine"; const l = coppie().map(x => ({ n: x.name, p: Number(x.score) || 0 })).sort((a, b) => b.p - a.p), pari = l.filter(x => x.p === l[0].p).length > 1;
+    HGSuoni.fanfara();
     el.innerHTML = `<h1>${pari ? "Pareggio!" : "Vincono " + esc(l[0].n)}</h1><p class="sotto">Per dare il punto gioco della serata premete Termina Partita nel tabellone.</p><ul class="lista">${l.map(x => `<li><span>${esc(x.n)}</span><b>${x.p} punti</b></li>`).join("")}</ul><button type="button" class="hg-btn via">Altra partita</button>`;
     el.querySelector("button").onclick = inizio;
   }

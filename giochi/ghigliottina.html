@@ -285,6 +285,7 @@
     .score-value{ font-size: 1.6rem; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="ghigliottina">
 
@@ -576,22 +577,6 @@
     return [puzzle.answer, ...(puzzle.alt || [])].some(w => normalizeWord(w) === a);
   }
 
-  /* ---- Beep via Web Audio API: nessun file audio esterno ---- */
-  function beep(freq, duration, type){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
   /* ---- Riferimenti DOM ---- */
   const scoreGrid = document.getElementById("scoreGrid");
   const wordsGrid = document.getElementById("wordsGrid");
@@ -709,7 +694,7 @@
         if (!card) return;
         card.innerHTML = `<span class="word-num">${i + 1}</span>${escapeHtml(w)}`;
         card.classList.add("shown");
-        beep(520 + i * 60, 0.12);
+        HGSuoni.nota(520 + i * 60, 0.12);
       }, i * WORD_REVEAL_MS));
     });
     // il timer parte quando è comparsa l'ultima parola
@@ -734,14 +719,9 @@
   function startTicking(){
     stopTicking();
     state.endAt = Date.now() + state.remaining * 1000;
-    let lastWhole = Math.ceil(state.remaining);
     tickId = setInterval(() => {
       state.remaining = Math.max(0, (state.endAt - Date.now()) / 1000);
-      const whole = Math.ceil(state.remaining);
-      if (whole !== lastWhole){
-        lastWhole = whole;
-        if (whole > 0 && whole <= 5) beep(660, 0.12);
-      }
+      HGSuoni.tic(state.remaining);
       renderTimer();
       if (state.remaining <= 0) timeUp();
     }, 100);
@@ -749,6 +729,7 @@
   function stopTicking(){
     clearInterval(tickId);
     tickId = null;
+    HGSuoni.fermaTic();
   }
 
   function stopRound(){
@@ -774,7 +755,7 @@
     state.remaining = 0;
     state.phase = "stopped";
     renderTimer();
-    beep(180, 0.6, "sawtooth");
+    HGSuoni.tempo();
     statusLine.textContent = "⏰ Tempo scaduto! Scrivete la parola e premete Verifica.";
     updateControls();
     focusFirstInput();
@@ -867,13 +848,12 @@
     });
 
     if (winners.length){
-      beep(880, 0.25);
-      setTimeout(() => beep(1175, 0.35), 180);
+      HGSuoni.giusta();
       statusLine.textContent = winners.length === state.teams.length && winners.length > 1
         ? "🎉 Tutte le squadre hanno indovinato! +1 a testa!"
         : `🎉 +1 punto a ${winners.join(" e ")}!`;
     } else {
-      beep(160, 0.5, "sawtooth");
+      HGSuoni.sbagliata();
       statusLine.textContent = "💀 Nessuno ha indovinato: la ghigliottina è scesa!";
     }
 

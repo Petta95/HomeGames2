@@ -157,6 +157,7 @@
     .mobile-hint{ display: block; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-purple" data-gioco="ordina">
 
@@ -1679,9 +1680,11 @@
     if (errors === 0){
       verifyEl.textContent = "🎉 Ordine perfetto!";
       verifyEl.classList.add("correct");
+      HGSuoni.giusta();
     } else {
       verifyEl.textContent = `${errors} element${errors === 1 ? "o" : "i"} fuori posto`;
       verifyEl.classList.remove("correct");
+      HGSuoni.sbagliata();
     }
   }
 

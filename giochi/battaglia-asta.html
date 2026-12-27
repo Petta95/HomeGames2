@@ -146,6 +146,7 @@
   .modal-overlay.active .modal-card{ transform:translateY(0) scale(1); }
   @media (max-width:600px){ body > nav{ flex-wrap:wrap; gap:8px; } }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco text-white min-h-screen relative" data-gioco="battaglia-asta" data-pieno>
 
@@ -2524,6 +2525,7 @@ document.querySelectorAll("[data-add]").forEach(btn => {
     if (forcedTeam()) return;
     state.offer += parseInt(btn.dataset.add, 10);
     if (state.offer > 99) state.offer = 99;
+    HGSuoni.clic();
     renderOffer();
     updateActionButtons();
   });
@@ -2553,6 +2555,7 @@ function assign(teamKey){
 
   const item = currentItem();
   const price = Math.min(state.offer, team.budget);
+  HGSuoni.punto();   // aggiudicato!
   team.budget -= price;
   team.items.push({ ...item, price });
   state.log.push({ type: "assign", name: item.name, emoji: item.emoji, team: teamKey, teamName: team.name, price });
@@ -2567,6 +2570,7 @@ document.getElementById("passBtn").addEventListener("click", () => {
   if (document.getElementById("passBtn").disabled) return;
   const item = currentItem();
   state.log.push({ type: "pass", name: item.name, emoji: item.emoji });
+  HGSuoni.clic();
   state.pool.push(item);   // torna in coda: potrà essere rimesso all'asta più avanti
   state.index++;
   renderCurrentItem();
@@ -2636,6 +2640,7 @@ function vote(teamKey){
   state.roundVoted = true;
   if (teamKey === "A") state.matchScore.a++; else state.matchScore.b++;
   saveMatch();
+  HGSuoni.fanfara();
   document.getElementById("voteABtn").disabled = true;
   document.getElementById("voteBBtn").disabled = true;
   document.getElementById("matchScoreFinalText").textContent =

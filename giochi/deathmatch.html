@@ -273,10 +273,6 @@
   .sum-order span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sum-order em{ font-style: normal; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
 
-  /* ---- Coriandoli ---- */
-  .confetti{ position: fixed; inset: 0; pointer-events: none; z-index: 2000; overflow: hidden; }
-  .confetti i{ position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall linear forwards; }
-  @keyframes fall{ to{ transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
 
   @media (max-width: 860px){
     .cards{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -309,6 +305,7 @@
     *, *::before, *::after{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="deathmatch">
 
@@ -1682,34 +1679,6 @@
   }
   const $ = id => document.getElementById(id);
 
-  /* ---- Beep via Web Audio API: nessun file audio esterno ---- */
-  function beep(freq, duration, type){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
-  function confetti(colors){
-    const box = document.createElement("div");
-    box.className = "confetti";
-    const palette = colors && colors.length ? colors : ["#ff3b5c", "#a855f7", "#ffd54a"];
-    box.innerHTML = Array.from({ length: 110 }, () => {
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      return `<i style="left:${Math.random() * 100}%;background:${c};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * 0.5}s;--dx:${(Math.random() - 0.5) * 300}px;--rot:${Math.random() * 1080 - 540}deg;width:${6 + Math.random() * 8}px"></i>`;
-    }).join("");
-    document.body.appendChild(box);
-    setTimeout(() => box.remove(), 4800);
-  }
-
   /* ---- Valori: gli anni senza separatore delle migliaia ---- */
   const isYear = unit => /^anno/i.test(unit || "");
   function formatNumber(value, unit){
@@ -1876,9 +1845,9 @@
     if (team.gi >= 0) saveGlobalScore(team.gi, total(who));
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
     showRevealPop(c, team);
-    if (c.rank === 1){ beep(660, 0.12); setTimeout(() => beep(880, 0.12), 110); setTimeout(() => beep(1175, 0.2), 220); confetti([team.color, "#ffd54a"]); }
-    else if (c.rank >= BOARD_SIZE - 1){ beep(220, 0.25, "sawtooth"); }
-    else { beep(520 + (BOARD_SIZE - c.rank) * 30, 0.14); }
+    if (c.rank === 1){ HGSuoni.giusta(); HGSuoni.coriandoli([team.color]); }
+    else if (c.rank >= BOARD_SIZE - 1) HGSuoni.sbagliata();
+    else HGSuoni.punto();
 
     state.revealed++;
     $("skipBtn").hidden = true;
@@ -1916,7 +1885,7 @@
     $("summaryBtn").hidden = false;
     $("nextBtn").hidden = false;
     $("summaryModal").classList.add("active");
-    confetti(winners.map(t => t.color));
+    HGSuoni.giusta(); HGSuoni.coriandoli(winners.map(t => t.color));
   }
 
   $("nextBtn").addEventListener("click", nextCategory);

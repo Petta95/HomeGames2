@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="../css/coppia.css">
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="domande-profonde">
 <nav class="navbar"><span class="nav-title">Domande profonde</span><span class="nav-counter" id="conta" hidden></span></nav>
@@ -95,7 +96,7 @@
   function pesca(){
     let l = DOMANDE[liv].filter(d => !s.viste.includes(d) && d !== ora);
     if (!l.length) { s.viste = s.viste.filter(d => !DOMANDE[liv].includes(d)); l = DOMANDE[liv].filter(d => d !== ora); }
-    ora = l[Math.floor(Math.random() * l.length)]; primo = 1 - primo; carta();
+    ora = l[Math.floor(Math.random() * l.length)]; primo = 1 - primo; HGSuoni.clic(); carta();
   }
   function carta(){
     const n = DOMANDE[liv].filter(d => s.viste.includes(d)).length + 1; conta.hidden = false; conta.textContent = `${Math.min(n, DOMANDE[liv].length)} di ${DOMANDE[liv].length}`;

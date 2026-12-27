@@ -18,7 +18,7 @@
   let scelta = { modo: "telefoni", min: 2, lista: 0 }, S = null, orologio = null;
   const lista = () => LISTE[scelta.lista], squadre = HGStanza.squadre, resta = () => Math.max(0, Math.ceil((S.fine - Date.now()) / 1000));
   const nTrovate = i => Object.values(S.trovate).filter(x => i === undefined || x === i).length;
-  const ferma = () => { clearInterval(orologio); orologio = null; };
+  const ferma = () => { clearInterval(orologio); orologio = null; HGSuoni.fermaTic(); };
   const tempo = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
   // tempo proposto secondo la lunghezza della lista
@@ -46,22 +46,24 @@
   }
   function battito(){
     const r = resta(), t = $("tempo"); if (t) { t.textContent = tempo(r); t.classList.toggle("no", r <= 10); }
+    HGSuoni.tic(r);
     if (r > 0) return;
+    HGSuoni.tempo();
     if (scelta.modo === "turno") sbaglia("Tempo scaduto"); else finito();
   }
   function trova(i, chi){
-    S.trovate[i] = chi; if (scelta.modo !== "insieme") HGStanza.punti(chi, 1);
+    HGSuoni.giusta(); S.trovate[i] = chi; if (scelta.modo !== "insieme") HGStanza.punti(chi, 1);
     if (nTrovate() === lista().voci.length) finito(); 
   }
   /* ---- a turno e tutti insieme: si scrive su questo schermo ---- */
   function prova(testo){
     const i = cerca(lista(), testo, S.trovate); if (!norma(testo)) return;
-    if (i >= 0 && S.trovate[i] !== undefined) { S.msg = lista().voci[i][0] + ": già detto, riprovate."; return schermo(); }
-    if (i < 0) { if (scelta.modo === "turno") return sbaglia("«" + testo.trim() + "» non c'è"); S.msg = "«" + testo.trim() + "» non c'è."; return schermo(); }
+    if (i >= 0 && S.trovate[i] !== undefined) { S.msg = lista().voci[i][0] + ": già detto, riprovate."; HGSuoni.clic(); return schermo(); }
+    if (i < 0) { if (scelta.modo === "turno") return sbaglia("«" + testo.trim() + "» non c'è"); S.msg = "«" + testo.trim() + "» non c'è."; HGSuoni.sbagliata(); return schermo(); }
     S.msg = "✓ " + lista().voci[i][0]; trova(i, scelta.modo === "turno" ? S.tocca : 0);
     if (S.fase === "gioco") { if (scelta.modo === "turno") passa(); schermo(); }
   }
-  function sbaglia(perche){ S.vite[S.tocca]--; S.msg = "✗ " + perche + (S.vite[S.tocca] ? "" : ". " + squadre()[S.tocca].name + " è fuori!"); if (S.vite.every(v => v <= 0)) return finito(); passa(); schermo(); }
+  function sbaglia(perche){ HGSuoni.sbagliata(); S.vite[S.tocca]--; S.msg = "✗ " + perche + (S.vite[S.tocca] ? "" : ". " + squadre()[S.tocca].name + " è fuori!"); if (S.vite.every(v => v <= 0)) return finito(); passa(); schermo(); }
   function passa(){ do S.tocca = (S.tocca + 1) % S.vite.length; while (S.vite[S.tocca] <= 0); S.fine = Date.now() + TURNO * 1000; }
   /* ---- telefoni ---- */
   function ricevi(p, m){
@@ -91,6 +93,7 @@
   }
   function finito(){
     if (!S || S.fase === "fine") return; ferma(); S.fase = "fine"; const l = lista(), tutte = nTrovate() === l.voci.length, q = squadre().map((t, i) => ({ n: t.name, p: nTrovate(i) })), max = Math.max(...q.map(x => x.p)), primi = q.filter(x => x.p === max);
+    if (max) HGSuoni.fanfara(scelta.modo === "insieme" ? [] : squadre().filter((_, i) => nTrovate(i) === max).map(t => t.color));
     if (scelta.modo === "telefoni") TrivialNet.broadcast();
     conta.textContent = "Fine";
     el.innerHTML = "<h1>" + (scelta.modo === "insieme" ? tutte ? "Tutti! Bravissimi" : nTrovate() + " su " + l.voci.length : primi.length > 1 ? "Pareggio!" : "Vincono " + esc(primi[0].n)) + '</h1><p class="sotto">' + esc(l.n) + (tutte ? ": lista completata." : ": in chiaro quelle che mancavano.") + "</p>" + (scelta.modo === "insieme" ? "" : classifica()) + griglia(true) + '<div class="riga"><button type="button" class="hg-btn via" id="altra">Altra lista a caso</button><button type="button" class="hg-btn bordo via" id="menu">Scegli tu</button></div>';

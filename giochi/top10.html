@@ -400,36 +400,6 @@
   .rank-medal{ font-size: 1.3rem; }
   .final-rank-score{ font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--accent); font-size: 1.2rem; }
 
-  /* ---- Confetti / Fuochi d'artificio ---- */
-  #confettiLayer{ position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
-  .confetti-piece{
-    position: fixed; top: -20px; width: 10px; height: 16px; opacity: 0.9;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall{
-    to{ transform: translateY(112vh) rotate(720deg); opacity: 0.15; }
-  }
-  .firework{
-    position: fixed; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--fw-color, #c9410c);
-    animation: fireworkBurst 1.1s ease-out forwards;
-  }
-  @keyframes fireworkBurst{
-    0%{ box-shadow: 0 0 0 0 var(--fw-color); opacity: 1; transform: scale(1); }
-    100%{
-      box-shadow:
-        0 -64px 0 -1px var(--fw-color),
-        45px -45px 0 -1px var(--fw-color),
-        64px 0 0 -1px var(--fw-color),
-        45px 45px 0 -1px var(--fw-color),
-        0 64px 0 -1px var(--fw-color),
-        -45px 45px 0 -1px var(--fw-color),
-        -64px 0 0 -1px var(--fw-color),
-        -45px -45px 0 -1px var(--fw-color);
-      opacity: 0;
-      transform: scale(1.7);
-    }
-  }
 
   @media (max-width: 700px){
     .top-controls-row{ flex-direction: column; }
@@ -438,12 +408,12 @@
     .gm-submit-btn{ padding: 14px; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-amber" data-gioco="top10">
 
 <div class="bg-blobs"><span></span><span></span></div>
 <div class="wrong-flash" id="wrongFlash"><span class="x-mark">❌</span></div>
-<div id="confettiLayer"></div>
 
 <nav class="navbar">
   
@@ -2341,7 +2311,6 @@
   const winnerScoreLine = document.getElementById("winnerScoreLine");
   const finalRankList = document.getElementById("finalRankList");
   const newGameBtn = document.getElementById("newGameBtn");
-  const confettiLayer = document.getElementById("confettiLayer");
 
   let state = null;
   let feedbackTimer = null;
@@ -2570,6 +2539,7 @@
     saveGlobalScore(state.currentTeamIndex, (scoreBaseline[state.currentTeamIndex] || 0) + team.score);
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
     flipBox(idx, true);
+    HGSuoni.giusta();
     showFeedback("correct", `✅ Esatto! +${points} punti per ${team.name}`);
     answerInput.value = "";
 
@@ -2587,6 +2557,7 @@
   function handleWrong(){
     if (!state || state.roundComplete) return;
     showWrongFlash();
+    HGSuoni.sbagliata();
     showFeedback("wrong", "❌ Risposta non in classifica — turno alla prossima squadra");
     answerInput.value = "";
     rotateTurn();
@@ -2624,6 +2595,7 @@
     state.roundComplete = true;
     answerInput.disabled = true;
     roundCompleteOverlay.classList.add("active");
+    HGSuoni.coriandoli();
   }
 
   function advanceCategory(){
@@ -2668,7 +2640,7 @@
     counter.style.display = "none";
     endView.style.display = "flex";
     renderEndView();
-    launchCelebration();
+    HGSuoni.fanfara(state.teams.map(t => t.color));
   }
 
   function renderEndView(){
@@ -2700,7 +2672,6 @@
 
   /* ---- Nuova partita ---- */
   newGameBtn.addEventListener("click", () => {
-    stopCelebration();
     state = null;
     endView.style.display = "none";
     gameView.style.display = "none";
@@ -2716,49 +2687,6 @@
     renderScoreboard();
   });
 
-  /* =========================================================
-     CELEBRAZIONE FINALE — coriandoli che cadono + piccoli
-     fuochi d'artificio generati via CSS, per qualche secondo.
-     ========================================================= */
-  let celebrationInterval = null;
-  const CELEBRATION_COLORS = ["#ffd60a", "#fb5607", "#4dd9ff", "#00e676", "#ff2d55", "#d500f9"];
-
-  function launchCelebration(){
-    stopCelebration();
-    let ticks = 0;
-    celebrationInterval = setInterval(() => {
-      for (let i = 0; i < 6; i++) spawnConfetti();
-      if (Math.random() < 0.5) spawnFirework();
-      ticks++;
-      if (ticks > 45) stopCelebration();
-    }, 160);
-  }
-
-  function spawnConfetti(){
-    const piece = document.createElement("span");
-    piece.className = "confetti-piece";
-    piece.style.left = (Math.random() * 100) + "vw";
-    piece.style.background = CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)];
-    piece.style.animationDuration = (2.4 + Math.random() * 2.2) + "s";
-    piece.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
-    confettiLayer.appendChild(piece);
-    piece.addEventListener("animationend", () => piece.remove());
-  }
-
-  function spawnFirework(){
-    const burst = document.createElement("div");
-    burst.className = "firework";
-    burst.style.left = (12 + Math.random() * 76) + "vw";
-    burst.style.top = (10 + Math.random() * 45) + "vh";
-    burst.style.setProperty("--fw-color", CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)]);
-    confettiLayer.appendChild(burst);
-    burst.addEventListener("animationend", () => burst.remove());
-  }
-
-  function stopCelebration(){
-    if (celebrationInterval) clearInterval(celebrationInterval);
-    celebrationInterval = null;
-  }
 </script>
 
 

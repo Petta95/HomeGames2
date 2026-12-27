@@ -39,6 +39,7 @@
   #gameView .actions-row{ gap: 12px; }
   #gameView .btn{ padding: 13px 24px; font-size: 0.95rem; }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-yellow" data-gioco="nomi-cose-citta">
 
@@ -317,6 +318,7 @@
     if (!e.target.classList.contains("score-btn")) return;
     const i = Number(e.target.dataset.index);
     teams[i].score++;
+    HGSuoni.giusta();
     document.getElementById(`score-${i}`).textContent = scoreBaseline[i] + teams[i].score;
     saveGlobalTeam(i, teams[i].name, scoreBaseline[i] + teams[i].score);
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
@@ -335,6 +337,7 @@
     if (winner){
       winnerLabel.textContent = `🏆 ${winner.name} VINCE LA PARTITA!`;
       winnerOverlay.classList.add("active");
+      HGSuoni.fanfara([teamColors[teams.indexOf(winner)]]);
     }
   }
 
@@ -356,6 +359,7 @@
 
     currentLetter = letter;
     letterDisplay.textContent = letter;
+    HGSuoni.via();
     counter.textContent = `Lettera: ${letter}`;
     roundCount = 1;
     nextTopic();

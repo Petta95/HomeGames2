@@ -251,10 +251,6 @@
   .modal-card li strong{ color: var(--accent); }
   .modal-card p.modal-note{ color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; line-height: 1.45; }
 
-  /* ---- Coriandoli ---- */
-  .confetti{ position: fixed; inset: 0; pointer-events: none; z-index: 2000; overflow: hidden; }
-  .confetti i{ position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall linear forwards; }
-  @keyframes fall{ to{ transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
   .flash{ position: fixed; inset: 0; pointer-events: none; z-index: 1500; background: radial-gradient(circle, rgba(179,38,30,0), rgba(179,38,30,0.245)); animation: flash 0.7s ease forwards; }
   @keyframes flash{ from{ opacity: 1; } to{ opacity: 0; } }
 
@@ -285,6 +281,7 @@
     *, *::before, *::after{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="intruso">
 
@@ -1425,34 +1422,6 @@
   }
   const $ = id => document.getElementById(id);
 
-  /* ---- Beep via Web Audio API: nessun file audio esterno ---- */
-  function beep(freq, duration, type){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
-  function confetti(colors){
-    const box = document.createElement("div");
-    box.className = "confetti";
-    const palette = colors && colors.length ? colors : ["#ff7a45", "#ff3d81", "#ffd600"];
-    box.innerHTML = Array.from({ length: 110 }, () => {
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      return `<i style="left:${Math.random() * 100}%;background:${c};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * 0.5}s;--dx:${(Math.random() - 0.5) * 300}px;--rot:${Math.random() * 1080 - 540}deg;width:${6 + Math.random() * 8}px"></i>`;
-    }).join("");
-    document.body.appendChild(box);
-    setTimeout(() => box.remove(), 4800);
-  }
-
   /* =========================================================
      AVATAR — bandiere come immagini (su Windows le emoji delle
      bandiere diventano lettere), emoji, oppure iniziali colorate
@@ -1627,7 +1596,7 @@
       loseRound(who, false);
       return;
     }
-    beep(660, 0.12); setTimeout(() => beep(880, 0.16), 110);
+    HGSuoni.giusta();
     state.safeFound++;
     state.turn = (state.turn + 1) % state.teams.length;
     if (state.safeFound === state.question.cards.length - 1){
@@ -1650,7 +1619,7 @@
   function loseRound(loser, forced){
     state.phase = "over";
     state.loser = loser;
-    beep(220, 0.25, "sawtooth"); setTimeout(() => beep(140, 0.45, "sawtooth"), 180);
+    HGSuoni.sbagliata();
     const flash = document.createElement("div"); flash.className = "flash"; document.body.appendChild(flash);
     setTimeout(() => flash.remove(), 800);
     const winners = state.teams.filter((_, i) => i !== loser);
@@ -1664,7 +1633,7 @@
     const names = winners.map(t => `<b style="color:${escapeHtml(t.color)}">${escapeHtml(t.name)}</b>`).join(", ");
     renderTurn(`💥 ${escapeHtml(state.teams[loser].name)} ${forced ? "è costretta a prendere" : "ha trovato"} l'intruso! +1 a ${names}`, "ko");
     $("turnBanner").style.setProperty("--team", state.teams[loser].color);
-    setTimeout(() => confetti(winners.map(t => t.color)), 350);
+    setTimeout(() => HGSuoni.coriandoli(winners.map(t => t.color)), 350);
     $("showAllBtn").hidden = !state.question.cards.some(c => !c.revealed);
     $("nextBtn").hidden = false;
     $("skipBtn").hidden = true;

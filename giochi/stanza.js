@@ -29,6 +29,7 @@
     });
   }
   function entra(o){
+    HGSuoni.telefono();                    // l'audio esce solo dallo schermo grande
     document.body.classList.add("telefono"); rete(o); let pid = null, nome = ""; try { pid = localStorage.getItem("hg2:stanza-pid"); nome = localStorage.getItem("hg2:stanza-nome") || ""; } catch(e){}
     if (!pid) { pid = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("hg2:stanza-pid", pid); } catch(e){} }
     o.el.innerHTML = '<h1>Mi collego…</h1>'; const stato = document.createElement("p"); stato.className = "esito cp-rete"; stato.setAttribute("role", "status"); o.el.before(stato); stato.hidden = true;

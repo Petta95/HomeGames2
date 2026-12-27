@@ -70,6 +70,7 @@
   .seg-btn:hover{ color: #2e1a12; }
   .seg-btn.active{ background: var(--accent); color: #fff; }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-green" data-gioco="fire-down">
 
@@ -545,6 +546,7 @@
     if (!chip) return;
     const i = Number(chip.dataset.index);
     players[i].eliminated = !players[i].eliminated;
+    if (players[i].eliminated) HGSuoni.sbagliata();
     renderPlayers();
   });
 
@@ -557,6 +559,7 @@
       winnerLabel.textContent = `🏆 ${winner.name} vince il round! +1 punto match`;
       winnerOverlay.classList.add("active");
       addGlobalPoint(winnerIndex);   // +1 punto match
+      HGSuoni.fanfara([winner.color]);
     }
   }
 
@@ -578,21 +581,6 @@
      TIMER 15 SECONDI con cambio colore e beep
      ========================================================= */
   let TIMER_SECONDS = 15;   // regolabile dal selettore Timer (10 / 15 / 20 s)
-  function beep(freq, duration){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
   function resetTimerDisplay(){
     if (timerInterval) clearInterval(timerInterval);
     timerCircle.textContent = TIMER_SECONDS;
@@ -621,7 +609,7 @@
     let secondsLeft = TIMER_SECONDS;
     timerCircle.classList.remove("warn", "danger");
     timerCircle.textContent = secondsLeft;
-    beep(523, 0.15);
+    HGSuoni.via();
 
     timerInterval = setInterval(() => {
       secondsLeft--;
@@ -629,13 +617,12 @@
         timerCircle.textContent = secondsLeft;
         if (secondsLeft <= 3){ timerCircle.classList.add("danger"); timerCircle.classList.remove("warn"); }
         else if (secondsLeft <= 5){ timerCircle.classList.add("warn"); }
-        // beep solo negli ultimi 5 secondi, per non stordire
-        if (secondsLeft <= 5) beep(secondsLeft <= 3 ? 660 : 523, 0.15);
+        HGSuoni.tic(secondsLeft);
       } else {
         clearInterval(timerInterval);
         timerCircle.textContent = "🔥";
         timerCircle.classList.add("danger");
-        beep(220, 0.4);
+        HGSuoni.tempo();
         setTimeout(() => {
           timerBtn.disabled = false;
         }, 800);

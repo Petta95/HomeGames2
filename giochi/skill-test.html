@@ -429,6 +429,7 @@
     .podium-col{ max-width: none; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-skill" data-gioco="skill-test">
 
@@ -2294,6 +2295,7 @@
 
     if (item.id === currentTargetId){
       /* ---- Tentativo CORRETTO ---- */
+      HGSuoni.giusta();
       gridLocked = true;
       foundIds.add(item.id);
       players[currentPlayerIndex].score++;
@@ -2312,6 +2314,7 @@
       }, 700);
     } else {
       /* ---- Tentativo SBAGLIATO ---- */
+      HGSuoni.sbagliata();
       gridLocked = true;
       card.classList.add("flash-wrong");
       card.querySelector(".item-feedback-icon").textContent = "✖";
@@ -2435,7 +2438,7 @@
     });
 
     switchView("final");
-
+    HGSuoni.fanfara();
   }
 
   newGameBtn.addEventListener("click", startGame);

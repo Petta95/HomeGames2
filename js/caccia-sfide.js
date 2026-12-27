@@ -152,7 +152,7 @@
     el.innerHTML = `<div class="sf"><h2>${t.nome}</h2><p class="sf-dai">${t.dai}</p><div class="sf-area"></div><p class="sf-esito" role="status"></p></div>`;
     const area = el.querySelector(".sf-area"), esito = el.querySelector(".sf-esito");
     const dopo = (f, ms) => setTimeout(() => vivo() && f(), ms);
-    const dici = (x, ok) => { esito.textContent = x; esito.className = "sf-esito " + (ok ? "ok" : "no"); };
+    const dici = (x, ok) => { esito.textContent = x; esito.className = "sf-esito " + (ok ? "ok" : "no"); if (window.HGSuoni && /^[✓✗]/.test(x)) ok ? HGSuoni.giusta() : HGSuoni.sbagliata(); };
     const fine = () => { dici("✓ Sfida superata!", true); area.inert = true; dopo(vinta, 1100); };
     const scrivi = (html, giusta, tipo = "text") => {
       area.innerHTML = html + `<form class="sf-scrivi"><input class="hg-campo" ${tipo === "numero" ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" spellcheck="false" aria-label="La vostra risposta" placeholder="La vostra risposta"><button class="hg-btn">Controlla</button></form>`;

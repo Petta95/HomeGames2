@@ -4,7 +4,7 @@
   const mescola = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const squadre = HGStanza.squadre, nome = o => Array.isArray(o) ? o[0] : o, kmT = d => d === 0 ? "dentro!" : d < 10 ? d.toFixed(1).replace(".", ",") + " km" : Math.round(d).toLocaleString("it-IT") + " km";
   let scelta = { modo: "telefoni", n: 10, serie: 0 }, S = null, mappa = null, orologio = null, pin = null;
-  const serie = () => MAPPA_SERIE[scelta.serie], ferma = () => { clearInterval(orologio); orologio = null; };
+  const serie = () => MAPPA_SERIE[scelta.serie], ferma = () => { clearInterval(orologio); orologio = null; HGSuoni.fermaTic(); };
 
   function setup(){
     ferma(); S = null; conta.hidden = true; const gruppi = [...new Set(MAPPA_SERIE.map(s => s.g))];
@@ -26,13 +26,13 @@
     S.fase = "domanda"; S.risp = {}; S.tocca = S.i % squadre().length; S.fatti = 0; S.fine = Date.now() + SEC * 1000; pin = null;
     conta.hidden = false; conta.textContent = (S.i + 1) + " di " + S.mazzo.length; $("dove").textContent = nome(S.mazzo[S.i]); mappa.accendi(null); mappa.mostra([]); mappa.intera();
     ferma();
-    if (scelta.modo === "telefoni") { orologio = setInterval(() => { const r = Math.max(0, Math.ceil((S.fine - Date.now()) / 1000)); $("tempo").textContent = r + " s"; if (!r) { ferma(); S.fase = "raccolta"; TrivialNet.broadcast(); setTimeout(() => S && S.fase === "raccolta" && esito(), 900); } }, 250); $("sotto").innerHTML = '<div class="riga"><button type="button" class="testuale" id="salta">Mostra subito la risposta</button></div>'; $("salta").onclick = esito; TrivialNet.broadcast(); tutti(); }
+    if (scelta.modo === "telefoni") { orologio = setInterval(() => { const r = Math.max(0, Math.ceil((S.fine - Date.now()) / 1000)); $("tempo").textContent = r + " s"; HGSuoni.tic(r); if (!r) { ferma(); HGSuoni.tempo(); S.fase = "raccolta"; TrivialNet.broadcast(); setTimeout(() => S && S.fase === "raccolta" && esito(), 900); } }, 250); $("sotto").innerHTML = '<div class="riga"><button type="button" class="testuale" id="salta">Mostra subito la risposta</button></div>'; $("salta").onclick = esito; TrivialNet.broadcast(); tutti(); }
     else turno();
   }
   function turno(){
     const t = squadre()[S.tocca]; pin = null; mappa.mostra([]); mappa.intera(); $("chi").textContent = "Tocca a " + t.name + (S.fatti ? ". Gli altri non dicano niente!" : "");
     $("sotto").innerHTML = '<div class="riga"><button type="button" class="hg-btn via" id="ok" disabled>Conferma la puntina</button></div>';
-    $("ok").onclick = () => { S.risp["t" + S.tocca] = { team: S.tocca, nome: t.name, x: pin[0], y: pin[1], ok: true }; S.fatti++; S.tocca = (S.tocca + 1) % squadre().length; S.fatti === squadre().length ? esito() : turno(); };
+    $("ok").onclick = () => { S.risp["t" + S.tocca] = { team: S.tocca, nome: t.name, x: pin[0], y: pin[1], ok: true }; HGSuoni.clic(); S.fatti++; S.tocca = (S.tocca + 1) % squadre().length; S.fatti === squadre().length ? esito() : turno(); };
   }
   /* ---- telefoni ---- */
   function ricevi(p, m){ if (m.t !== "pin" || m.i !== S.i || !["domanda", "raccolta"].includes(S.fase) || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return; const r = S.risp[p.pid]; if (r && r.ok) return; S.risp[p.pid] = { team: p.team, nome: p.name, x: m.x, y: m.y, ok: !!m.ok }; if (m.ok) { TrivialNet.sendState(p); tutti(); } }
@@ -44,13 +44,13 @@
     if (!S || S.fase === "esito" || S.fase === "fine") return; ferma(); S.fase = "esito"; const ob = S.mazzo[S.i], q = squadre(), migliori = {};
     // per ogni squadra conta il tocco più vicino
     Object.values(S.risp).forEach(r => { const km = mappa.distanza(ob, r.x, r.y); if (!migliori[r.team] || km < migliori[r.team].km) migliori[r.team] = { ...r, km }; });
-    S.ord = Object.values(migliori).sort((a, b) => a.km - b.km); S.vinc = S.ord.filter(o => o.km === S.ord[0].km).map(o => o.team); S.vinc.forEach(t => { S.punti[t]++; HGStanza.punti(t, 1); });
+    S.ord = Object.values(migliori).sort((a, b) => a.km - b.km); S.vinc = S.ord.filter(o => o.km === S.ord[0].km).map(o => o.team); S.vinc.forEach(t => { S.punti[t]++; HGStanza.punti(t, 1); }); S.vinc.length ? HGSuoni.giusta() : HGSuoni.sbagliata();
     $("tempo").textContent = ""; $("chi").textContent = S.vinc.length ? "Punto a " + S.vinc.map(t => q[t].name).join(" e ") : "Nessuna risposta"; mappa.intera(); mappa.accendi(Array.isArray(ob) ? null : ob); mappa.mostra(segni(ob, S.ord, q));
     $("sotto").innerHTML = '<div class="cp-squadre">' + S.ord.map(o => '<div style="border-color:' + esc(q[o.team].color) + '"><b>' + esc(q[o.team].name) + "</b><span>" + kmT(o.km) + "</span></div>").join("") + '</div><button type="button" class="hg-btn via" id="avanti">' + (S.i + 1 < S.mazzo.length ? "Prossimo luogo" : "Vedi la classifica") + "</button>";
     $("avanti").onclick = prossimo; if (scelta.modo === "telefoni") TrivialNet.broadcast();
   }
   function finito(){
-    S.fase = "fine"; conta.textContent = "Fine"; const q = squadre().map((t, i) => ({ n: t.name, p: S.punti[i] })).sort((a, b) => b.p - a.p); if (scelta.modo === "telefoni") TrivialNet.broadcast();
+    S.fase = "fine"; conta.textContent = "Fine"; const q = squadre().map((t, i) => ({ n: t.name, p: S.punti[i] })).sort((a, b) => b.p - a.p); HGSuoni.fanfara(); if (scelta.modo === "telefoni") TrivialNet.broadcast();
     el.innerHTML = "<h1>" + (q[0].p === q[1].p ? "Pareggio!" : "Vincono " + esc(q[0].n)) + '</h1><p class="sotto">' + esc(serie().n) + '</p><ul class="lista">' + q.map(x => "<li><span>" + esc(x.n) + "</span><b>" + x.p + (x.p === 1 ? " punto" : " punti") + '</b></li>').join("") + '</ul><h2>Ancora?</h2><div class="scelte" id="ancora">' + MAPPA_SERIE.map((s, i) => '<button type="button" data-v="' + i + '">' + esc(s.n) + "</button>").join("") + '</div><button type="button" class="testuale" id="menu" style="margin-top:16px">Torna all\'inizio</button>';
     $("ancora").onclick = e => { if (e.target.dataset.v) { scelta.serie = +e.target.dataset.v; parti(); } }; $("menu").onclick = () => { if (scelta.modo === "telefoni") TrivialNet.closeRoom(); setup(); };
   }

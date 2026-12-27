@@ -367,36 +367,6 @@
     font-family: 'Rubik', sans-serif;
   }
 
-  /* ---- Confetti / Fuochi d'artificio ---- */
-  #confettiLayer{ position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
-  .confetti-piece{
-    position: fixed; top: -20px; width: 10px; height: 16px; opacity: 0.9;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall{
-    to{ transform: translateY(112vh) rotate(720deg); opacity: 0.15; }
-  }
-  .firework{
-    position: fixed; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--fw-color, #c9410c);
-    animation: fireworkBurst 1.1s ease-out forwards;
-  }
-  @keyframes fireworkBurst{
-    0%{ box-shadow: 0 0 0 0 var(--fw-color); opacity: 1; transform: scale(1); }
-    100%{
-      box-shadow:
-        0 -64px 0 -1px var(--fw-color),
-        45px -45px 0 -1px var(--fw-color),
-        64px 0 0 -1px var(--fw-color),
-        45px 45px 0 -1px var(--fw-color),
-        0 64px 0 -1px var(--fw-color),
-        -45px 45px 0 -1px var(--fw-color),
-        -64px 0 0 -1px var(--fw-color),
-        -45px -45px 0 -1px var(--fw-color);
-      opacity: 0;
-      transform: scale(1.7);
-    }
-  }
 
   @media (max-width: 600px){
     .history-grid{ gap: 10px; }
@@ -406,6 +376,7 @@
     .round-attempts-label{ font-size: 0.66rem; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-thermo" data-gioco="thermostat">
 
@@ -414,7 +385,6 @@
   <span class="arrow" id="flashArrow">⬆️</span>
   <span class="flash-label" id="flashLabel">PIÙ ALTO</span>
 </div>
-<div id="confettiLayer"></div>
 
 <nav class="navbar">
   
@@ -678,7 +648,6 @@
   const winnerScoreboard = document.getElementById("winnerScoreboard");
   const newRoundBtn = document.getElementById("newRoundBtn");
   const changePlayersBtn = document.getElementById("changePlayersBtn");
-  const confettiLayer = document.getElementById("confettiLayer");
 
   /* ---- Squadre globali (nomi/colori/punteggio impostati in index.html) ----
      Se presenti, la sfida parte subito con quei nomi (niente più richiesta ad
@@ -924,6 +893,7 @@
     }
 
     showDirectionFlash(direction);
+    direction === "higher" ? HGSuoni.scivola(392, 784) : HGSuoni.scivola(392, 196);
     renderThermo();
     renderHistory();
 
@@ -967,18 +937,16 @@
 
     gameView.style.display = "none";
     winView.style.display = "flex";
-    launchCelebration();
+    HGSuoni.giusta(); HGSuoni.coriandoli();
   }
 
   newRoundBtn.addEventListener("click", () => {
-    stopCelebration();
     winView.style.display = "none";
     gameView.style.display = "flex";
     startNewRound();
   });
 
   changePlayersBtn.addEventListener("click", () => {
-    stopCelebration();
     winView.style.display = "none";
     gameView.style.display = "none";
     counter.style.display = "none";
@@ -990,49 +958,6 @@
     }
   });
 
-  /* =========================================================
-     CELEBRAZIONE FINALE — coriandoli che cadono + piccoli
-     fuochi d'artificio generati via CSS, per qualche secondo.
-     ========================================================= */
-  let celebrationInterval = null;
-  const CELEBRATION_COLORS = ["#ffd60a", "#ff4757", "#2e86de", "#00e676", "#ff2d55", "#ffffff"];
-
-  function launchCelebration(){
-    stopCelebration();
-    let ticks = 0;
-    celebrationInterval = setInterval(() => {
-      for (let i = 0; i < 6; i++) spawnConfetti();
-      if (Math.random() < 0.5) spawnFirework();
-      ticks++;
-      if (ticks > 45) stopCelebration();
-    }, 160);
-  }
-
-  function spawnConfetti(){
-    const piece = document.createElement("span");
-    piece.className = "confetti-piece";
-    piece.style.left = (Math.random() * 100) + "vw";
-    piece.style.background = CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)];
-    piece.style.animationDuration = (2.4 + Math.random() * 2.2) + "s";
-    piece.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
-    confettiLayer.appendChild(piece);
-    piece.addEventListener("animationend", () => piece.remove());
-  }
-
-  function spawnFirework(){
-    const burst = document.createElement("div");
-    burst.className = "firework";
-    burst.style.left = (12 + Math.random() * 76) + "vw";
-    burst.style.top = (10 + Math.random() * 45) + "vh";
-    burst.style.setProperty("--fw-color", CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)]);
-    confettiLayer.appendChild(burst);
-    burst.addEventListener("animationend", () => burst.remove());
-  }
-
-  function stopCelebration(){
-    if (celebrationInterval) clearInterval(celebrationInterval);
-    celebrationInterval = null;
-  }
 </script>
 
 

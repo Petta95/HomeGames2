@@ -13,15 +13,16 @@
 <link rel="stylesheet" href="css/sfide.css">
 <style>
 body{ margin:0; background:#fff; } main{ max-width:640px; margin:0 auto; padding:22px 20px 64px; }
-#barra{ display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; font-weight:600; color:var(--testo-2); } progress{ display:block; width:100%; height:10px; margin-bottom:22px; accent-color:var(--accento); }
+#barra{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; font-weight:600; color:var(--testo-2); } progress{ display:block; width:100%; height:10px; margin-bottom:22px; accent-color:var(--accento); }
 .rima{ margin:0 0 22px; padding:24px 20px; border-radius:20px; background:var(--pesca); font-size:clamp(17px,4.6vw,22px); line-height:1.35; font-weight:600; } .rima span{ display:block; } .rima span+span{ margin-top:12px; }
 #scena h1{ margin:0 0 14px; font-size:30px; line-height:1.1; font-weight:800; text-align:center; } .intro{ margin:0 0 20px; font-size:18px; text-align:center; }
 #codice{ display:flex; flex-wrap:wrap; gap:10px; } #codice label{ flex-basis:100%; font-weight:600; } #codice input{ flex:1; min-width:0; font-size:22px !important; font-weight:700; } #codice p{ flex-basis:100%; min-height:24px; margin:0; font-weight:600; color:var(--sbagliato); }
 .aiuto{ display:block; min-height:44px; margin:22px auto 0; border:0; background:none; color:var(--testo-2); text-decoration:underline; cursor:pointer; } .centro{ text-align:center; }
 </style>
+<script src="js/suoni.js"></script>
 </head>
 <body class="hg" data-pagina="caccia">
-<main><div id="barra"><span id="nome"></span><span id="passo"></span></div><progress id="avanti" max="1" value="0" aria-label="Avanzamento"></progress><div id="scena"></div></main>
+<main><div id="barra" data-suoni><span id="nome"></span><span id="passo"></span></div><progress id="avanti" max="1" value="0" aria-label="Avanzamento"></progress><div id="scena"></div></main>
 <script src="js/config.js"></script>
 <script src="js/giochi.js"></script>
 <script src="js/icone.js"></script>
@@ -48,7 +49,7 @@ body{ margin:0; background:#fff; } main{ max-width:640px; margin:0 auto; padding
       scena.querySelector(".aiuto").onclick = () => confirm("Saltare questa sfida?") && oltre(); return;
     }
     scena.innerHTML = `${i ? "" : `<p class="intro">${esc(c.inizio)}</p>`}<h1>${i < N ? "Dove si va?" : "Ultimo indizio!"}</h1><p class="rima">${x[0].split("\n").map(v => `<span>${esc(v)}</span>`).join("")}</p><form id="codice"><label for="num">Trovato il biglietto? Scrivete il suo numero</label><input id="num" class="hg-campo" inputmode="numeric" autocomplete="off" maxlength="4"><button class="hg-btn">Avanti</button><p role="status"></p></form>`;
-    $("codice").onsubmit = e => { e.preventDefault(); if ($("num").value.trim() !== String(x[1])) { $("codice").lastElementChild.textContent = "Non è questo il numero: cercate ancora!"; return; } i < N ? vai({ sfida: true }) : vai({ fine: true }); };
+    $("codice").onsubmit = e => { e.preventDefault(); if ($("num").value.trim() !== String(x[1])) { $("codice").lastElementChild.textContent = "Non è questo il numero: cercate ancora!"; HGSuoni.sbagliata(); return; } if (i < N) { HGSuoni.giusta(); vai({ sfida: true }); } else { HGSuoni.fanfara(); vai({ fine: true }); } };
   }
   addEventListener("hashchange", () => location.reload()); mostra();
 })();

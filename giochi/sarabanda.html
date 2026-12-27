@@ -292,6 +292,7 @@
     .vinyl-disc{ width: 100px; height: 100px; font-size: 2.2rem; border-width: 5px; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-sarabanda" data-gioco="sarabanda">
 
@@ -1140,6 +1141,7 @@
   function awardPoints(teamIndex, pts){
     if (!state.revealed || state.awardedTeams.has(teamIndex)) return;
     state.awardedTeams.add(teamIndex);
+    HGSuoni.giusta();
     state.teams[teamIndex].score += pts;
     saveGlobalScore(teamIndex, (scoreBaseline[teamIndex] || 0) + state.teams[teamIndex].score);
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();

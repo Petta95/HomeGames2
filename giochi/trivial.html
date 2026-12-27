@@ -176,6 +176,7 @@
     .keys{ display: none; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-trivial" data-gioco="trivial" data-pieno>
 
@@ -450,7 +451,7 @@
   });
 
   function toSetup(){
-    clearInterval(tick); clearTimeout(readyTimer);
+    clearInterval(tick); clearTimeout(readyTimer); HGSuoni.fermaTic();
     phase = "setup";
     if (window.TrivialNet) TrivialNet.closeRoom();
     show("setup"); renderSetup();
@@ -514,7 +515,7 @@
   }
 
   function next(){
-    clearInterval(tick); clearTimeout(readyTimer);
+    clearInterval(tick); clearTimeout(readyTimer); HGSuoni.fermaTic();
     qi++;
     if (qi >= deck.length){ finish(); return; }
     cur = deck[qi]; order = optionOrder(cur);
@@ -534,13 +535,14 @@
       phase = "ready";
       renderOpts(); $("opts").style.visibility = "hidden";
       let n = 3;
-      const ov = document.createElement("div"); ov.className = "ready"; ov.textContent = n; $("qMid").appendChild(ov);
+      const ov = document.createElement("div"); ov.className = "ready"; ov.textContent = n; $("qMid").appendChild(ov); HGSuoni.nota(440);
       $("revealBtn").disabled = true;
       broadcast();
       const step = () => {
         n--;
-        if (n > 0){ ov.textContent = n; readyTimer = setTimeout(step, 1000); return; }
+        if (n > 0){ ov.textContent = n; HGSuoni.nota(440); readyTimer = setTimeout(step, 1000); return; }
         ov.remove(); $("opts").style.visibility = ""; $("revealBtn").disabled = false;
+        HGSuoni.via();
         phase = "question"; deadline = Date.now() + cfg.time * 1000;
         tick = setInterval(updateTimer, 200); updateTimer();
         renderAnswered(); broadcast();
@@ -577,7 +579,8 @@
     const s = Math.ceil(left / 1000);
     const t = $("timer");
     t.textContent = s; t.style.setProperty("--p", left / (cfg.time * 1000)); t.classList.toggle("warn", s <= 5);
-    if (left <= 0 && phase === "question") reveal();
+    if (phase === "question") HGSuoni.tic(left / 1000);
+    if (left <= 0 && phase === "question"){ HGSuoni.tempo(); reveal(); }
   }
   function renderAnswered(){
     if (!cfg.kahoot) return;
@@ -588,7 +591,7 @@
 
   function reveal(){
     if (phase !== "question" && phase !== "ready") return;
-    clearInterval(tick); clearTimeout(readyTimer);
+    clearInterval(tick); clearTimeout(readyTimer); HGSuoni.fermaTic();
     $("qMid").querySelector(".ready")?.remove(); $("opts").style.visibility = ""; $("revealBtn").disabled = false;
     phase = "reveal";
     const correctPos = order.indexOf(cur.ans);
@@ -597,6 +600,7 @@
       const right = Object.entries(votes).filter(([, v]) => v.opt === correctPos).sort((a, b) => a[1].at - b[1].at).map(([t]) => Number(t));
       right.forEach((t, k) => { gains[t] = 1 + (cfg.bonus && k === 0 && right.length > 1 ? 1 : 0); });
       Object.entries(gains).forEach(([t, g]) => { addScore(Number(t), g); bumpSet.add(Number(t)); });
+      if (right.length) HGSuoni.giusta(); else if (Object.keys(votes).length) HGSuoni.sbagliata();
       $("timer").textContent = "✓"; $("timer").style.setProperty("--p", 0);
     }
     renderOpts();
@@ -649,7 +653,7 @@
   function togglePick(i){
     if (phase !== "reveal" || cfg.kahoot || i >= activeTeams().length) return;
     if (picks.has(i)){ picks.delete(i); addScore(i, -1); }
-    else { picks.add(i); addScore(i, 1); bumpSet.add(i); ding(); }
+    else { picks.add(i); addScore(i, 1); bumpSet.add(i); HGSuoni.giusta(); }
     renderRank();
     if (!$("revealModal").classList.contains("hidden")) renderPopup();
   }
@@ -667,9 +671,11 @@
   window.addEventListener("storage", e => { if (e.key === TEAMS_KEY){ renderRank(); broadcast(); } });
 
   function finish(){
-    clearInterval(tick); clearTimeout(readyTimer);
+    clearInterval(tick); clearTimeout(readyTimer); HGSuoni.fermaTic();
     phase = "end"; show("end");
     renderRank($("endRank"));
+    const max = Math.max(...activeTeams().map(t => t.score || 0));
+    HGSuoni.fanfara(activeTeams().filter(t => (t.score || 0) === max).map(t => t.color));
     broadcast();
   }
   $("endTrophyBtn").addEventListener("click", () => { if (window.terminaPartita) window.terminaPartita(); });
@@ -687,18 +693,6 @@
     else if (e.key === "ArrowRight") next();
     else if (/^[1-6]$/.test(e.key)) togglePick(Number(e.key) - 1);
   });
-
-  function ding(){
-    try {
-      const ctx = ding.ctx || (ding.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      [660, 880].forEach((f, k) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = f; g.gain.setValueAtTime(0.16, ctx.currentTime + k * 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + k * 0.12 + 0.4);
-        o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + k * 0.12); o.stop(ctx.currentTime + k * 0.12 + 0.45);
-      });
-    } catch(e) {}
-  }
 
   /* ---------- Kahoot: messaggi dai telefoni e stato inviato a ciascuno ---------- */
   function handlePhone(player, msg){

@@ -334,6 +334,7 @@
     .result-input{ max-width: none; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco" data-gioco="duello-lampo">
 
@@ -1035,21 +1036,6 @@
     return Number(t);
   }
 
-  function beep(freq, duration, type){
-    try{
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
-  }
-
   /* ---- Riferimenti DOM ---- */
   const scoreGrid = document.getElementById("scoreGrid");
   const typesChips = document.getElementById("typesChips");
@@ -1204,7 +1190,6 @@
       teams[i].score += 1;
       saveGlobalScore(i, (scoreBaseline[i] || 0) + teams[i].score);
     });
-    if (selected.size) beep(880, 0.2);
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
   }
 
@@ -1230,6 +1215,7 @@
   function stopTimer(){
     if (timerState && timerState.id){ clearInterval(timerState.id); timerState.id = null; }
     if (timerState) timerState.running = false;
+    HGSuoni.fermaTic();
   }
   timerBtn.addEventListener("click", () => {
     if (!timerState) return;
@@ -1246,20 +1232,16 @@
     timerState.running = true;
     timerState.endAt = Date.now() + timerState.remaining * 1000;
     timerBtn.textContent = "⏸ Pausa";
-    let lastWhole = Math.ceil(timerState.remaining);
     timerState.id = setInterval(() => {
       timerState.remaining = Math.max(0, (timerState.endAt - Date.now()) / 1000);
       const whole = Math.ceil(timerState.remaining);
       timerNumber.textContent = whole;
       timerNumber.classList.toggle("danger", whole <= 5);
       timerBar.style.width = (timerState.remaining / timerState.total * 100) + "%";
-      if (whole !== lastWhole){
-        lastWhole = whole;
-        if (whole > 0 && whole <= 3) beep(660, 0.1);
-      }
+      HGSuoni.tic(timerState.remaining);
       if (timerState.remaining <= 0){
         stopTimer();
-        beep(200, 0.5, "sawtooth");
+        HGSuoni.tempo();
         timerBtn.textContent = "⏰ Tempo scaduto";
         timerBtn.disabled = true;
       }
@@ -1536,7 +1518,7 @@
       function start(i){
         current = i;
         startAt = performance.now();
-        beep(520, 0.1);
+        HGSuoni.via();
         renderButtons();
         tick();
       }
@@ -1548,7 +1530,7 @@
         sw.classList.remove("blind");
         sw.textContent = results[current].toFixed(2).replace(".", ",");
         current = -1;
-        beep(880, 0.12);
+        HGSuoni.via();
         renderButtons();
         renderResults();
       }
@@ -1584,15 +1566,15 @@
         const id = setInterval(() => {
           const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
           memoTimer.textContent = left;
-          if (left <= 3 && left > 0) beep(660, 0.08);
+          HGSuoni.tic(left);
           if (left <= 0){
             clearInterval(id);
             draw(false);
-            beep(200, 0.4, "sawtooth");
+            HGSuoni.tempo();
             memoTimer.textContent = "✍️ Scrivete!";
           }
         }, 250);
-        cleanupFns.push(() => clearInterval(id));
+        cleanupFns.push(() => { clearInterval(id); HGSuoni.fermaTic(); });
       });
       setSolution(items.join("  "), "Contate quanti oggetti ha ricordato ogni squadra");
       card.onReveal = () => draw(true);
@@ -1622,7 +1604,7 @@
 
       const flash = (i, ms) => {
         pads[i].classList.add("lit");
-        beep(SIMON_COLORS[i].freq, ms / 1000 * 0.9);
+        HGSuoni.nota(SIMON_COLORS[i].freq, ms / 1000 * 0.9);
         timeouts.push(setTimeout(() => pads[i].classList.remove("lit"), ms));
       };
       const renderButtons = () => {
@@ -1675,7 +1657,7 @@
         if (!accepting) return;
         flash(i, 220);
         if (i !== sequence[inputPos]){
-          beep(150, 0.5, "sawtooth");
+          HGSuoni.sbagliata();
           endTurn(level - 1);
           return;
         }
@@ -1733,7 +1715,7 @@
           falseStart.add(i);
           zones[i].classList.add("false-start");
           document.getElementById(`zoneRes-${i}`).textContent = "❌ Falsa partenza";
-          beep(150, 0.3, "sawtooth");
+          HGSuoni.sbagliata();
           if (falseStart.size === teams.length){
             clearTimeout(timeoutId);
             phase = "done";
@@ -1774,7 +1756,7 @@
           goAt = Date.now();
           light.className = "reflex-light go";
           light.textContent = "ORA!";
-          beep(1000, 0.15, "square");
+          HGSuoni.via();
         }, rand(2000, 6000));
       });
     },

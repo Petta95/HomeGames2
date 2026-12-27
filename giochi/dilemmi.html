@@ -46,6 +46,7 @@
   .dilemma-grid.tre{ grid-template-columns: 1fr 1fr 1fr; }
   @media (max-width: 720px){ .dilemma-grid.tre{ grid-template-columns: 1fr; } }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-red" data-gioco="dilemmi">
 
@@ -349,6 +350,7 @@
 
   function resetTimerBar(){
     if (discussTimer) clearInterval(discussTimer);
+    HGSuoni.fermaTic();
     timerFill.style.transition = "none";
     timerFill.style.width = "100%";
     timerText.textContent = "Pronti per la discussione";
@@ -396,8 +398,10 @@
       secondsLeft--;
       if (secondsLeft > 0){
         timerText.textContent = `Discussione in corso... ${secondsLeft}s`;
+        HGSuoni.tic(secondsLeft);
       } else {
         clearInterval(discussTimer);
+        HGSuoni.tempo();
         timerText.textContent = "⏰ Tempo scaduto! Rivelate la scelta.";
         discussBtn.disabled = false;
       }
@@ -433,9 +437,9 @@
       : tre ? "Tocca A, B o C per votare" : "Tocca A o B per votare";
   }
   function resetVotes(){ votes.a = 0; votes.b = 0; votes.c = 0; renderVotes(); }
-  optionA.addEventListener("click", () => { votes.a++; renderVotes(); });
-  optionB.addEventListener("click", () => { votes.b++; renderVotes(); });
-  optionC.addEventListener("click", () => { votes.c++; renderVotes(); });
+  optionA.addEventListener("click", () => { votes.a++; HGSuoni.clic(); renderVotes(); });
+  optionB.addEventListener("click", () => { votes.b++; HGSuoni.clic(); renderVotes(); });
+  optionC.addEventListener("click", () => { votes.c++; HGSuoni.clic(); renderVotes(); });
   [optionA, optionB, optionC].forEach(o => o.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); o.click(); } }));
   document.getElementById("resetVotesBtn").addEventListener("click", resetVotes);
 

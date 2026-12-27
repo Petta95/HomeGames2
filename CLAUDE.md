@@ -20,12 +20,16 @@ Sito statico di giochi per la serata (HTML, CSS e JS, senza build). Lingua: ital
 - `js/caccia-dati.js` posti con filastrocca (4 righe AABB), temi, prove; `js/caccia-sfide.js` le sfide giocabili
 - Giochi di coppia: `css/coppia.css`; Sintonia e Quanto mi conosci usano lo stesso motore `giochi/due.js` con le domande in `giochi/due-domande.js`
 - `giochi/stanza.js`: stanza con i telefoni e scelta squadra, riutilizzabile nei nuovi giochi. La usano Dilli tutti (`dilli.js`, liste in `dilli-dati.js`) e Trova sulla mappa (`trova.js`, `mappa.js`, serie in `mappa-dati.js`; `mappa-forme.js` è generato). Stile in `css/coppia.css`
+- Logic Games: flusso in `giochi/logica.js`, campi di risposta e figure in `giochi/logica-campi.js`, prove in `giochi/logica-prove.js` (una per riga, con soluzione, 2 suggerimenti e spiegazione; mai caricate sui telefoni), stile in `css/logica.css`. Ogni prova nuova deve avere una sola risposta, controllata con uno script o rifacendo i conti
+- `js/suoni.js` + `css/suoni.css`: effetti sonori (accesi) e musica di sottofondo (spenta), con i pulsanti e i crediti; brani in `musica/` (Kevin MacLeod, CC BY 4.0: l'attribuzione deve restare visibile)
 - `css/site.css` colori e componenti comuni; `giochi/` un file per gioco
 
 ## Aggiungere un gioco
 1. Copia la struttura di un gioco simile in `giochi/nome.html`: `<body class="in-gioco" data-gioco="id">`, `<nav class="navbar">`, stessi script in fondo.
 2. Aggiungi la voce in `js/giochi.js` (`cat` è un elenco: un gioco può stare in più categorie).
 3. Aggiungi l'illustrazione in `js/icone.js`.
+4. Suoni: `<script src="../js/suoni.js"></script>` nell'`<head>` (i pulsanti compaiono da soli), poi `HGSuoni.giusta()`, `sbagliata()`, `tic(secondi)`, `tempo()`, `fanfara(colori)`. Il punto di squadra suona da `js/punti.js`: non ripeterlo. Musica: campo `"musica"` in `js/giochi.js` (`suspense`, `allegra`, `lounge`; assente = niente musica). Niente altri AudioContext.
+
 Regole e modulo Proponi compaiono da soli.
 
 ## Aggiungere una categoria

@@ -23,10 +23,10 @@
   function rispondi(chi, i, o){
     if (!S || S.fase !== "domanda" || i !== S.i || S.risp[chi] !== null || !(o >= 0 && o < 4)) return;
     S.risp[chi] = o;
-    if (S.risp[0] !== null && S.risp[1] !== null) { const pari = S.risp[0] === S.risp[1]; if (pari) S.punti[SIN ? 0 : 1 - soggetto()]++; S.storia.push(pari); S.fase = "esito"; }
+    if (S.risp[0] !== null && S.risp[1] !== null) { const pari = S.risp[0] === S.risp[1]; if (pari) S.punti[SIN ? 0 : 1 - soggetto()]++; S.storia.push(pari); S.fase = "esito"; pari ? HGSuoni.giusta() : HGSuoni.sbagliata(); }
     aggiorna();
   }
-  function avanti(i){ if (!S || S.fase !== "esito" || i !== S.i) return; if (S.i + 1 === S.mazzo.length) S.fase = "fine"; else { S.i++; S.risp = [null, null]; S.fase = "domanda"; tocca = 0; coperto = true; } aggiorna(); }
+  function avanti(i){ if (!S || S.fase !== "esito" || i !== S.i) return; if (S.i + 1 === S.mazzo.length) { S.fase = "fine"; HGSuoni.fanfara(); } else { S.i++; S.risp = [null, null]; S.fase = "domanda"; tocca = 0; coperto = true; } aggiorna(); }
   // quello che può vedere il giocatore "chi": la risposta dell'altro solo a risposte date
   function vista(chi){
     if (!S) return { t: "state", fase: "attesa" };
@@ -105,6 +105,7 @@
     });
   }
   function entra(codice){
+    HGSuoni.telefono();                    // l'audio esce solo da chi ha aperto la partita
     let pid = localStorage.getItem("hg2:due-pid"); if (!pid) { pid = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("hg2:due-pid", pid); } catch(e){} }
     el.innerHTML = '<h1>Mi collego…</h1><p class="sotto" id="stato" role="status"></p>';
     const c = TrivialNet.client({ code: codice, pid, name: "", onStatus(t, k){ const x = $("stato") || el.querySelector(".esito"); if (x && k !== "ok") x.textContent = t; }, onState: v => disegna(v, (i, o) => c.send({ t: "risp", i, o }), i => c.send({ t: "avanti", i })) });

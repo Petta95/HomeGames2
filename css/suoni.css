@@ -1,0 +1,19 @@
+/* Comandi audio, coriandoli e crediti dei brani. Li crea js/suoni.js */
+.hg-suoni{ display:inline-flex; gap:8px; flex:none; }
+.hg-suoni button,.hg-azioni .hg-suoni button{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:44px; min-height:44px; padding:0 12px; border:1.5px solid var(--linea); border-radius:10px; background:#fff; color:var(--testo-2); font:600 14px var(--font); cursor:pointer; }
+.hg-suoni button:hover{ border-color:var(--accento); }
+.hg-suoni button[aria-pressed=true],.hg-azioni .hg-suoni button[aria-pressed=true]{ border-color:var(--accento); background:var(--pesca); color:var(--accento-scuro); }
+.hg-suoni svg{ flex:none; width:22px; height:22px; } .hg-suoni .barra{ fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; } .hg-suoni [aria-pressed=true] .barra{ display:none; }
+.hg-azioni{ align-items:center; }
+
+.hg-coriandoli{ position:fixed; inset:0; z-index:100001; overflow:hidden; pointer-events:none; }
+.hg-coriandoli i{ position:absolute; top:-24px; border-radius:2px; animation:hg-cade linear both; }
+@keyframes hg-cade{ to{ transform:translate(var(--dx),108vh) rotate(var(--giri)); } }
+
+.hg-crediti{ margin-top:28px; font-size:14px; color:var(--testo-2); } .hg-crediti b{ font-weight:700; }
+.hg-crediti ul{ margin:6px 0; padding:0; list-style:none; } .hg-regole .hg-crediti li{ margin:0 0 4px; } .hg-crediti p{ margin:0; }
+
+@media (max-width:760px){ .hg-suoni button,.hg-azioni .hg-suoni button{ padding:0; } .hg-suoni button span{ display:none; } }
+@media print{ .hg-suoni,.hg-coriandoli{ display:none !important; } }
+@media (prefers-reduced-motion:reduce){ .hg-coriandoli{ display:none; } }
+.hg-musica{ flex-basis:100%; font-size:14px; } .hg-musica summary{ min-height:44px; padding:12px 0; cursor:pointer; } .hg-musica .hg-crediti{ margin:0; color:#ffffffcc; }

@@ -57,6 +57,7 @@
     font-weight: 600;
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-blue" data-gioco="coppie">
 
@@ -564,6 +565,7 @@
     if (!e.target.classList.contains("score-btn")) return;
     const i = Number(e.target.dataset.index);
     teams[i].score++;
+    HGSuoni.giusta();
     document.getElementById(`score-${i}`).textContent = teams[i].score;
   });
 

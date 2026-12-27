@@ -141,7 +141,7 @@
   /* telefono: niente uscite a destra, spazio in basso per il widget punteggi */
   .play > *{ max-width: 100%; }
   @media (max-width: 700px){
-    .navbar{ padding: 8px 10px !important; gap: 8px; flex-wrap: nowrap !important; }
+    .navbar{ padding: 8px 10px !important; gap: 8px; }
     .nav-back, .nav-counter{ flex: none; white-space: nowrap; }
     .nav-back{ padding: 7px 11px !important; }
     .nav-title{ flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; font-size: .9rem !important; text-align: center; }
@@ -181,6 +181,7 @@
     .answer .lab{ display: none; }
   }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-guess" data-gioco="indovina-chi" data-pieno>
 
@@ -325,7 +326,7 @@
       localStorage.setItem(TEAMS_KEY, JSON.stringify(d));
       bumpIndex = i;
       if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
-      ding();
+      HGSuoni.giusta();
     }
     picks[p] = i;
     const doneAll = ps.every((_, k) => picks[k] !== undefined);
@@ -337,18 +338,6 @@
   $("award").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) award(Number(b.dataset.i), Number(b.dataset.p)); });
   window.addEventListener("globalScoreChanged", renderBoard);
   window.addEventListener("storage", e => { if (e.key === TEAMS_KEY) renderBoard(); });
-
-  function ding(){
-    try {
-      const ctx = ding.ctx || (ding.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      [660, 880].forEach((f, k) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = f; g.gain.setValueAtTime(0.18, ctx.currentTime + k * 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + k * 0.12 + 0.4);
-        o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + k * 0.12); o.stop(ctx.currentTime + k * 0.12 + 0.45);
-      });
-    } catch(e) {}
-  }
 
   /* ---------- mazzo: le foto già viste non tornano finché la categoria non è finita ---------- */
   function seenList(){ try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch(e) { return []; } }
@@ -390,6 +379,7 @@
       current = null;
       ["frame", "answer", "revealRow", "award"].forEach(id => $(id).classList.add("hidden"));
       $("done").classList.remove("hidden");
+      HGSuoni.fanfara();
       broadcast();
       return;
     }
@@ -429,20 +419,10 @@
   function wrong(){
     if (!KAHOOT || !booker || revealed) return;
     excluded.add(booker.team); booker = null;
-    buzz(150);
+    HGSuoni.sbagliata();
     renderAsk(); broadcast();
   }
   $("wrongBtn").addEventListener("click", wrong);
-
-  function buzz(freq){
-    try {
-      const ctx = ding.ctx || (ding.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "square"; o.frequency.value = freq || 330;
-      g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.5);
-    } catch(e) {}
-  }
 
   function phoneTeams(){ return activeTeams().map(t => ({ name: t.name, color: t.color, score: t.score || 0 })); }
   function stateFor(player){
@@ -477,7 +457,7 @@
       const t = player.team;
       if (lobbyOpen || !current || revealed || booker || t == null || excluded.has(t) || msg.r !== round){ TrivialNet.sendState(player); return; }
       booker = { team: t, name: player.name || "" };
-      buzz(330);
+      HGSuoni.via();
       renderAsk(); renderAward(); broadcast();
     }
   }

@@ -96,6 +96,7 @@
   @media (max-width: 720px){ .split{ grid-template-columns: 1fr; } .die{ width: 84px; height: 84px; } }
   @media (max-width:600px){ .rule summary{ flex-wrap:wrap; } .rule .m{ flex-basis:100%; white-space:normal; } }
 </style>
+<script src="../js/suoni.js"></script>
 </head>
 <body class="in-gioco theme-teal" data-pagina="arbitro">
 
@@ -219,18 +220,6 @@
   renderRules();
   $("navInfo").textContent = `${GIOCHI.length} giochi`;
 
-  /* ---------- suoni ---------- */
-  function beep(freq, dur, type){
-    try {
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type || "sine"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.25, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
-    } catch(e) {}
-  }
-
   /* ---------- timer ---------- */
   const PRESETS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 300];
   let total = 60, left = 60, running = false, tick = null, endAt = 0;
@@ -246,20 +235,18 @@
   $("presets").innerHTML = PRESETS.map(s => `<button class="pill" data-s="${s}">${s < 60 ? s + "s" : (s / 60) + " min"}</button>`).join("");
   $("presets").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) setTimer(Number(p.dataset.s)); });
   function setTimer(s){ stop(); total = left = s; $("timerDisplay").classList.remove("done"); renderTimer(); }
-  function stop(){ running = false; clearInterval(tick); }
+  function stop(){ running = false; clearInterval(tick); HGSuoni.fermaTic(); }
   function start(){
     if (left <= 0) left = total;
     $("timerDisplay").classList.remove("done");
     running = true; endAt = Date.now() + left * 1000;
-    let lastSec = Math.ceil(left);
     tick = setInterval(() => {
       left = (endAt - Date.now()) / 1000;
-      const sec = Math.ceil(left);
-      if (sec !== lastSec){ lastSec = sec; if (sec > 0 && sec <= 3) beep(660, 0.15); }
+      HGSuoni.tic(left);
       if (left <= 0){
         left = 0; stop();
         $("timerDisplay").classList.add("done");
-        beep(220, 0.9, "sawtooth"); setTimeout(() => beep(180, 0.9, "sawtooth"), 350);
+        HGSuoni.tempo();
       }
       renderTimer();
     }, 100);
@@ -290,7 +277,7 @@
     const vals = Array.from({ length: nDice }, () => 1 + Math.floor(Math.random() * 6));
     $("dice").innerHTML = vals.map(dieHtml).join("");
     $("diceTotal").textContent = nDice > 1 ? `Totale: ${vals.reduce((a, b) => a + b, 0)}` : `Esce ${vals[0]}`;
-    beep(520, 0.08);
+    HGSuoni.clic();
   }
   $("diceCount").addEventListener("click", e => {
     const p = e.target.closest(".pill"); if (!p) return;
@@ -307,7 +294,7 @@
     c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip");
     c.textContent = ""; $("coinOut").textContent = "";
     const res = Math.random() < 0.5 ? "TESTA" : "CROCE";
-    setTimeout(() => { c.textContent = res; $("coinOut").textContent = res === "TESTA" ? "👑 Testa!" : "✖️ Croce!"; beep(880, 0.12); }, 1000);
+    setTimeout(() => { c.textContent = res; $("coinOut").textContent = res === "TESTA" ? "👑 Testa!" : "✖️ Croce!"; HGSuoni.via(); }, 1000);
   });
 
   /* ---------- squadre e turni ---------- */
@@ -337,8 +324,8 @@
     let n = 0; const total = 14 + Math.floor(Math.random() * 6);
     const t = setInterval(() => {
       $("pickOut").textContent = options[Math.floor(Math.random() * options.length)];
-      beep(400 + n * 20, 0.04);
-      if (++n >= total){ clearInterval(t); const r = options[Math.floor(Math.random() * options.length)]; $("pickOut").textContent = r; beep(880, 0.25); if (done) done(r); }
+      HGSuoni.clic();
+      if (++n >= total){ clearInterval(t); const r = options[Math.floor(Math.random() * options.length)]; $("pickOut").textContent = r; HGSuoni.via(); if (done) done(r); }
     }, 80);
   }
 
