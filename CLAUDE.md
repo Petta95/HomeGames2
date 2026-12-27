@@ -19,6 +19,7 @@ Sito statico di giochi per la serata (HTML, CSS e JS, senza build). Lingua: ital
 - `caccia.html` crea la caccia, `caccia-gioca.html` la fa giocare dal telefono (la caccia viaggia nel link)
 - `js/caccia-dati.js` posti con filastrocca (4 righe AABB), temi, prove; `js/caccia-sfide.js` le sfide giocabili
 - Giochi di coppia: `css/coppia.css`; Sintonia e Quanto mi conosci usano lo stesso motore `giochi/due.js` con le domande in `giochi/due-domande.js`
+- `giochi/stanza.js`: stanza con i telefoni e scelta squadra, riutilizzabile nei nuovi giochi. La usano Dilli tutti (`dilli.js`, liste in `dilli-dati.js`) e Trova sulla mappa (`trova.js`, `mappa.js`, serie in `mappa-dati.js`; `mappa-forme.js` è generato). Stile in `css/coppia.css`
 - `css/site.css` colori e componenti comuni; `giochi/` un file per gioco
 
 ## Aggiungere un gioco
