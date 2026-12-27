@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposte — HomeGames</title>
+<meta name="description" content="Proponi giochi, domande e consigli.">
+<link rel="icon" type="image/png" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+body{ margin:0; background:#fff; }
+h1{ margin:0 0 12px; font-size:clamp(34px,5vw,52px); line-height:1.05; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
+main{ padding-top:32px; padding-bottom:56px; }
+.due{ display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; margin-top:20px; } .elenco{ flex:1 1 380px; min-width:0; }
+.elenco li{ padding:14px 0; border-top:1.5px solid var(--linea); display:flex; gap:14px; } .elenco ul{ list-style:none; margin:16px 0 0; padding:0; } .elenco li div{ flex:1; min-width:0; overflow-wrap:anywhere; white-space:pre-line; }
+.elenco small{ display:block; color:var(--testo-2); font-size:14px; white-space:normal; } .elenco li button{ align-self:flex-start; min-height:44px; border:0; background:none; color:var(--accento); font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body class="hg" data-pagina="proposte">
+<main class="hg-larga"><h1>Proponi un'idea</h1><p style="margin:0;max-width:62ch">Per una domanda di un gioco preciso usa il pulsante Proponi dentro quel gioco. Qui puoi raccontare un gioco nuovo o migliorare il sito.</p>
+<div class="due"><div id="modulo" style="flex:1 1 400px"></div>
+<section class="elenco"><h2>Proposte su questo dispositivo</h2><p id="quante" style="margin:0 0 12px;color:var(--testo-2)"></p><div class="hg-scelte"><button type="button" id="copia">Copia per Claude</button><button type="button" id="scarica">Scarica il file</button></div><p id="esito" role="status" style="margin:8px 0 0"></p><ul id="lista"></ul></section></div></main>
+<script src="js/config.js"></script>
+<script src="js/giochi.js"></script>
+<script src="js/icone.js"></script>
+<script src="js/proposte.js"></script>
+<script src="js/site.js"></script>
+<script>
+(() => {
+  const $ = i => document.getElementById(i), nome = id => (GIOCHI.find(g => g.id === id) || { title: "Sito" }).title;
+  $("modulo").append(HG.modulo("HomeGames", ["Nuovo gioco", "Consiglio", "Errore"]));
+  function disegna(){ const l = HGProposte.leggi().reverse();
+    $("quante").textContent = l.length ? (l.length === 1 ? "1 proposta salvata." : l.length + " proposte salvate.") : "Ancora nessuna proposta.";
+    $("copia").disabled = $("scarica").disabled = !l.length;
+    $("lista").innerHTML = l.map(p => `<li><div>${HG.esc(p.testo)}<small>${HG.esc(nome(p.gioco))} · ${HG.esc(p.tipo)}${p.nome ? " · " + HG.esc(p.nome) : ""} · ${new Date(p.quando).toLocaleDateString("it-IT")}${p.inviata ? " · inviata" : ""}</small></div><button type="button" data-id="${HG.esc(p.id)}">Elimina</button></li>`).join(""); }
+  const testo = () => "# Proposte HomeGames\n\n" + HGProposte.leggi().map(p => `- [${p.gioco}] ${p.tipo}${p.nome ? " (" + p.nome + ")" : ""}, ${p.quando.slice(0, 10)}: ${p.testo.replace(/\s*\n\s*/g, " / ")}`).join("\n") + "\n";
+  $("copia").onclick = async () => { try { await navigator.clipboard.writeText(testo()); $("esito").textContent = "Copiate: incollale in una chat con Claude."; } catch(e) { $("esito").textContent = "Copia non riuscita: usa Scarica il file."; } };
+  $("scarica").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo()], { type: "text/markdown" })); a.download = "proposte-homegames.md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  $("lista").onclick = e => { const id = e.target.dataset.id; if (id && confirm("Eliminare questa proposta?")) { HGProposte.elimina(id); disegna(); } };
+  addEventListener("hg-proposta", disegna); disegna();
+})();
+</script>
+</body>
+</html>

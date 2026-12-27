@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il Più Probabile — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Selettore pacchetto domande: Classiche / Spicy +18 */
+  .pack-switch{
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; margin: 0 auto 18px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    border-radius: 999px; backdrop-filter: blur(12px);
+  }
+  .pack-btn{
+    font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.95rem;
+    color: var(--text-muted); background: transparent; border: none;
+    padding: 9px 20px; border-radius: 999px; cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .pack-btn:hover{ color: #2e1a12; }
+  .pack-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+</style>
+</head>
+<body class="in-gioco theme-orange" data-gioco="most-likely">
+
+<div class="bg-blobs"><span></span><span></span></div>
+
+<nav class="navbar">
+  
+  <span class="nav-title"><span class="dot"></span>🍻 Il Più Probabile</span>
+  <span class="nav-counter" id="counter">Domanda 1/80</span>
+</nav>
+
+<main class="stage">
+  <div class="pack-switch" role="group" aria-label="Pacchetto domande">
+    <button type="button" class="pack-btn active" data-pack="classic">🍻 Classiche</button>
+    <button type="button" class="pack-btn" data-pack="noi">👫 Tra di noi</button>
+    <button type="button" class="pack-btn" data-pack="spicy">🌶️ Spicy +18</button>
+    <button type="button" class="pack-btn" data-pack="extra">🔥 Extra piccante</button>
+  </div>
+
+  <div class="question-card">
+    <div class="question-eyebrow" id="questionEyebrow">Chi è più propenso a...</div>
+    <p class="question-text" id="questionText">Caricamento...</p>
+  </div>
+
+  <div class="info-box">
+    🍻 <strong>Penitenza:</strong> chi riceve più voti beve tanti sorsi quanti sono i voti ricevuti!
+  </div>
+
+  <div class="actions-row">
+    <button class="btn btn-outline" id="voteBtn">⏱ MOSTRA TIMER / VOTA</button>
+    <button class="btn btn-primary" id="nextBtn">PROSSIMA DOMANDA ▶</button>
+  </div>
+</main>
+
+<!-- Overlay countdown per il voto -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-number" id="timerNumber">3</div>
+  <div class="timer-label" id="timerLabel">Preparatevi a indicare...</div>
+</div>
+
+<script>
+  /* =========================================================
+     DATABASE DOMANDE — aggiungi nuove voci a questo array
+     per espandere il gioco, non serve toccare altro codice.
+     ========================================================= */
+  const QUESTIONS = [
+    "Chi è il più alcolizzato?",
+    "Chi vincerebbe in una gara a chi mangia di più?",
+    "Chi è il tipo da farsi un tatuaggio di cui si pentirà?",
+    "Chi è il più tirchio?",
+    "Chi farebbe il bagno nudo da sbronzo?",
+    "Chi piangerebbe per un film?",
+    "Chi direbbe ti amo troppo presto?",
+    "Chi chiamerei se avessi bisogno di aiuto per qualcosa di illegale?",
+    "Chi avrebbe il funerale con il minor numero di partecipanti?",
+    "Chi ha più probabilità di tradire?",
+    "Se fossimo tutti stand-up comici, chi riceverebbe il minor numero di risate?",
+    "Chi viene pagato troppo per ciò che fa?",
+    "Se fossimo tutti autostoppisti, chi sarebbe l'ultima persona a farsi prendere?",
+    "Chi tende a finire friendzonato?",
+    "Chi incolperebbe il proprio segno zodiacale per il suo carattere di merda?",
+    "Chi si presenterebbe ubriaco a un funerale?",
+    "Chi sarebbe il peggior operatore per una hotline erotica?",
+    "Per quelli che non fumano, chi potrebbe iniziare a fumare?",
+    "Chi darebbe in adozione i propri figli se fossero brutti?",
+    "Chi adotterebbe se non potesse avere figli?",
+    "Chi non sa mantenere i segreti?",
+    "Chi parla troppo quando beve?",
+    "Chi sarebbe il primo a scappare in caso di apocalisse zombie?",
+    "Chi finirebbe per sposarsi a Las Vegas per errore?",
+    "Chi ruberebbe il WiFi del vicino senza pensarci due volte?",
+    "Chi si perderebbe anche con il navigatore acceso?",
+    "Chi diventerebbe famoso sui social per sbaglio?",
+    "Chi finirebbe a un reality show in TV?",
+    "Chi mangerebbe qualcosa caduto per terra senza pensarci?",
+    "Chi si addormenterebbe durante un film al cinema?",
+    "Chi spenderebbe tutto lo stipendio in un solo giorno?",
+    "Chi organizzerebbe la festa più assurda della propria vita?",
+    "Chi si farebbe convincere a fare bungee jumping senza esitare?",
+    "Chi diventerebbe vegano per una settimana e poi mollerebbe tutto?",
+    "Chi litigherebbe con uno sconosciuto per un parcheggio?",
+    "Chi manderebbe un messaggio alla persona sbagliata per errore?",
+    "Chi si offrirebbe volontario per un esperimento scientifico strano?",
+    "Chi finirebbe per adottare troppi animali?",
+    "Chi diventerebbe un influencer di fitness dal nulla?",
+    "Chi si sposerebbe con la prima persona conosciuta su un'app di incontri?",
+    "Chi perderebbe un volo per fare tardi al trucco o dal parrucchiere?",
+    "Chi litigherebbe con un cartello stradale... da sobrio?",
+    "Chi venderebbe la propria auto per andare a un concerto all'estero?",
+    "Chi si farebbe un selfie anche durante un terremoto?",
+    "Chi convincerebbe tutti a fare un viaggio last minute senza pensarci?",
+    "Chi si dimenticherebbe il proprio compleanno?",
+    "Chi finirebbe per innamorarsi di un collega di lavoro?",
+    "Chi accetterebbe una sfida imbarazzante solo per soldi facili?",
+    "Chi chiamerebbe l'ex a tarda notte dopo qualche bicchiere di troppo?",
+    "Chi vincerebbe un premio per il peggior senso dell'orientamento?",
+    "Chi si iscriverebbe in palestra e non ci andrebbe mai?",
+    "Chi finirebbe per litigare con un cameriere per un piatto sbagliato?",
+    "Chi comprerebbe un biglietto della lotteria ogni settimana sperando di vincere?",
+    "Chi si farebbe convincere a saltare col paracadute all'ultimo momento?",
+    "Chi manderebbe una foto imbarazzante al gruppo sbagliato?",
+    "Chi si addormenterebbe a una festa prima di mezzanotte?",
+    "Chi finirebbe per piangere guardando una pubblicità?",
+    "Chi si perderebbe durante un'escursione anche con la mappa in mano?",
+    "Chi organizzerebbe una cena e dimenticherebbe un ingrediente fondamentale?",
+    "Chi finirebbe per litigare con Alexa o Siri?",
+    "Chi si farebbe tatuare il nome del proprio animale domestico?",
+    "Chi comprerebbe vestiti solo per postarli sui social e poi non li indosserebbe mai?",
+    "Chi finirebbe per credere a una fake news senza controllare?",
+    "Chi si dimenticherebbe dove ha parcheggiato l'auto?",
+    "Chi accetterebbe una sfida stupida solo per farsi vedere coraggioso/a?",
+    "Chi finirebbe per innamorarsi di un personaggio di una serie TV?",
+    "Chi risponderebbe al telefono durante un film al cinema?",
+    "Chi si farebbe convincere a fare karaoke da sobrio/a?",
+    "Chi spenderebbe più soldi in una singola serata senza accorgersene?",
+    "Chi finirebbe per litigare con il GPS per una strada sbagliata?",
+    "Chi si presenterebbe in ritardo al proprio matrimonio?",
+    "Chi manderebbe un vocale di 10 minuti senza motivo?",
+    "Chi finirebbe per adottare un animale trovato per strada senza pensarci?",
+    "Chi si offrirebbe di guidare e poi si perderebbe comunque?",
+    "Chi comprerebbe l'ultimo modello di telefono solo per moda?",
+    "Chi finirebbe per fare amicizia con uno sconosciuto in fila al supermercato?",
+    "Chi si dimenticherebbe l'anniversario di una relazione?",
+    "Chi accetterebbe di travestirsi in modo ridicolo per vincere una scommessa?",
+    "Chi finirebbe per litigare per l'ultimo pezzo di pizza?",
+    "Chi si iscriverebbe a un corso strano solo per curiosità e poi lo abbandonerebbe subito?",
+    "Chi dimenticherebbe il passaporto il giorno della partenza?",
+    "Chi prenoterebbe un hotel nella città sbagliata?",
+    "Chi tornerebbe da un viaggio con la valigia piena di souvenir inutili?",
+    "Chi farebbe amicizia con tutto il villaggio turistico in due giorni?",
+    "Chi si lamenterebbe del cibo all'estero e cercherebbe subito una pizzeria?",
+    "Chi perderebbe l'aereo per un ultimo caffè in aeroporto?",
+    "Chi partirebbe zaino in spalla per un anno senza un piano?",
+    "Chi si scotterebbe al sole il primo giorno di vacanza?",
+    "Chi organizzerebbe un viaggio con un foglio Excel minuto per minuto?",
+    "Chi si farebbe fregare da un tassista in un paese straniero?",
+    "Chi parlerebbe italiano a voce alta all'estero sperando che lo capiscano comunque?",
+    "Chi porterebbe tre valigie per un weekend?",
+    "Chi si licenzierebbe con un discorso epico davanti a tutti?",
+    "Chi si addormenterebbe durante una riunione importante?",
+    "Chi risponderebbe a una mail di lavoro in vacanza?",
+    "Chi diventerebbe il capo e lo farebbe pesare a tutti?",
+    "Chi aprirebbe un'attività assurda e la farebbe funzionare?",
+    "Chi manderebbe per sbaglio un messaggio sul capo al capo stesso?",
+    "Chi lavorerebbe in pigiama da casa per sempre se potesse?",
+    "Chi andrebbe in pensione per primo?",
+    "Chi si inventerebbe la scusa più creativa per un giorno di malattia?",
+    "Chi cambierebbe lavoro ogni anno?",
+    "Chi vincerebbe alla lotteria e perderebbe tutto in un anno?",
+    "Chi conserverebbe gli scontrini di tutto?",
+    "Chi presterebbe soldi senza mai farseli restituire?",
+    "Chi investirebbe tutto in una criptovaluta sconosciuta?",
+    "Chi comprerebbe qualcosa di inutile solo perché è in offerta?",
+    "Chi dividerebbe il conto al centesimo?",
+    "Chi diventerebbe milionario partendo da zero?",
+    "Chi spenderebbe una fortuna per un'auto e poi mangerebbe pasta in bianco tutto il mese?",
+    "Chi tornerebbe in negozio per un resto di 50 centesimi?",
+    "Chi aprirebbe un conto segreto per gli acquisti online?",
+    "Chi saluterebbe qualcuno che in realtà stava salutando un altro?",
+    "Chi cadrebbe davanti a tutti nel momento meno opportuno?",
+    "Chi chiamerebbe il partner con il nome dell'ex?",
+    "Chi spingerebbe una porta con scritto TIRARE davanti a tutti?",
+    "Chi si incastrerebbe da qualche parte e servirebbero i pompieri?",
+    "Chi riderebbe a un funerale?",
+    "Chi si dimenticherebbe il nome di una persona appena presentata?",
+    "Chi canterebbe a squarciagola in macchina con il finestrino aperto al semaforo?",
+    "Chi dimenticherebbe il microfono acceso in una videochiamata?",
+    "Chi andrebbe a una festa a tema sbagliando il tema?",
+    "Chi si presenterebbe a un appuntamento il giorno sbagliato?",
+    "Chi verrebbe beccato a parlare da solo per strada?",
+    "Chi ha più di 10.000 mail non lette?",
+    "Chi riuscirebbe a passare una giornata intera senza telefono?",
+    "Chi diventerebbe un hacker se fosse più bravo con il computer?",
+    "Chi chiederebbe all'intelligenza artificiale cosa mangiare per cena?",
+    "Chi ha il telefono con lo schermo rotto da più tempo?",
+    "Chi metterebbe like per sbaglio a una foto vecchia di 5 anni?",
+    "Chi usa la stessa password per tutto?",
+    "Chi passerebbe la notte a guardare video di gatti?",
+    "Chi registrerebbe una storia Instagram anche al proprio matrimonio?",
+    "Chi installerebbe una telecamera per spiare il proprio cane?",
+    "Chi resterebbe senza batteria nel momento peggiore?",
+    "Chi lascerebbe un commento polemico sotto il post di un giornale?",
+    "Chi si comprerebbe un robot aspirapolvere e gli darebbe un nome?",
+    "Chi passerebbe più ore a settimana sui videogiochi?",
+    "Chi avrebbe più app di incontri che app di lavoro?",
+    "Chi ha 47 schede del browser aperte in questo momento?"
+  ];
+
+  /* =========================================================
+     PACCHETTO "TRA DI NOI" — abitudini del gruppo o della coppia.
+     ========================================================= */
+  const NOI_QUESTIONS = [
+    "Chi si addormenta per primo sul divano?",
+    "Chi finisce sempre l'ultima fetta senza chiedere?",
+    "Chi ruba le coperte di notte?",
+    "Chi dice 'decidi tu' e poi boccia ogni proposta?",
+    "Chi ci mette più tempo a prepararsi per uscire?",
+    "Chi lascia i bicchieri sparsi per casa?",
+    "Chi cucina meglio il piatto della domenica?",
+    "Chi diventa più nervoso quando ha fame?",
+    "Chi guarda un episodio della serie di nascosto dagli altri?",
+    "Chi ha sempre freddo anche ad agosto?",
+    "Chi organizza le uscite del gruppo?",
+    "Chi arriva sempre in ritardo agli appuntamenti del gruppo?",
+    "Chi ricorda tutti i compleanni?",
+    "Chi scrive nel gruppo WhatsApp solo per mandare meme?",
+    "Chi si offre di guidare la sera?",
+    "Chi propone un ristorante e poi ordina sempre la stessa cosa?",
+    "Chi si lamenta della musica in macchina?",
+    "Chi fa più foto durante una serata insieme?",
+    "Chi fa da mediatore quando qualcuno litiga?",
+    "Chi è il più competitivo ai giochi da tavolo?",
+    "Chi bara a carte senza farsi scoprire?",
+    "Chi dimentica sempre le chiavi di casa?",
+    "Chi ha più vestiti nell'armadio?",
+    "Chi canta sotto la doccia a tutto volume?",
+    "Chi parla nel sonno?",
+    "Chi fa le pulizie solo quando arrivano ospiti?",
+    "Chi si commuove di più ai matrimoni?",
+    "Chi prenota le vacanze di gruppo all'ultimo minuto?",
+    "Chi tiene il telecomando e non lo molla?",
+    "Chi si dimentica di rispondere ai messaggi per giorni?",
+    "Chi porta sempre uno snack in borsa?",
+    "Chi ha più paura dei film horror?",
+    "Chi crolla per primo nei discorsi a tarda notte?",
+    "Chi propone sempre 'l'ultimo giro'?",
+    "Chi dorme di più nel weekend?",
+    "Chi conosce tutti i vicini di casa per nome?",
+    "Chi ricorda le battute di tutti i film visti insieme?",
+    "Chi è il fotografo ufficiale del gruppo?",
+    "Chi ha il gusto musicale più discutibile del gruppo?",
+    "Chi è il più bravo a fare regali?"
+  ];
+
+  /* =========================================================
+     PACCHETTO SPICY / +18 — sezione separata, si attiva dal
+     selettore in alto (con conferma la prima volta).
+     ========================================================= */
+  const SPICY_QUESTIONS = [
+    "Chi ha avuto più partner in assoluto?",
+    "Chi ha mandato più messaggi piccanti di cui si è pentito?",
+    "Chi ha fatto la cosa più audace in un luogo pubblico?",
+    "Chi finirebbe a letto con un ex dopo una serata alcolica?",
+    "Chi ha l'app di incontri più attiva sul telefono in questo momento?",
+    "Chi ha avuto l'avventura di una notte più memorabile?",
+    "Chi farebbe il primo passo senza pensarci due volte?",
+    "Chi ha fatto più \"walk of shame\" la mattina dopo?",
+    "Chi ha ricevuto le foto più imbarazzanti da qualcuno che ci provava?",
+    "Chi avrebbe una relazione segreta senza farsi mai scoprire?",
+    "Chi ha baciato più persone nella stessa serata?",
+    "Chi ha un kink segreto che non confesserebbe mai?",
+    "Chi è stato beccato sul più bello da un coinquilino o da un genitore?",
+    "Chi flirterebbe con il/la barista per avere un drink gratis?",
+    "Chi è più rumoroso/a sotto le lenzuola?",
+    "Chi ha la cronologia del browser più compromettente?",
+    "Chi si è svegliato/a senza ricordarsi con chi era la sera prima?",
+    "Chi ha avuto una cotta per il/la partner di un amico?",
+    "Chi ci proverebbe con qualcuno di questo gruppo dopo qualche drink?",
+    "Chi ha fatto sexting durante l'orario di lavoro?",
+    "Chi farebbe uno spogliarello per scommessa?",
+    "Chi ha il miglior \"body count\" nascosto?",
+    "Chi usa la stessa frase da rimorchio da anni?",
+    "Chi ha mentito sul numero di partner avuti?",
+    "Chi ha fatto la figuraccia peggiore durante un momento intimo?",
+    "Chi accetterebbe una proposta indecente per soldi?",
+    "Chi ha avuto più storie estive da una settimana?",
+    "Chi ha scritto a un ex alle 3 di notte più di una volta?",
+    "Chi ha le fantasie più strane?",
+    "Chi si farebbe un tatuaggio in un punto nascosto per qualcuno?",
+    "Chi proverebbe una serata in un locale per scambisti per curiosità?",
+    "Chi ha lasciato qualcuno con un semplice messaggio (o sparendo nel nulla)?",
+    "Chi ha fatto ghosting dopo il primo appuntamento finito a letto?",
+    "Chi è stato/a con qualcuno molto più grande o molto più giovane?",
+    "Chi ha fatto la cosa più piccante in macchina?",
+    "Chi si innamora di chiunque gli/le faccia un complimento?",
+    "Chi ha usato una scusa assurda per non restare a dormire da qualcuno?",
+    "Chi si metterebbe con due persone contemporaneamente?",
+    "Chi è il/la più esperto/a di giochi di ruolo in camera da letto?",
+    "Chi ha mandato un vocale piccante alla persona sbagliata?",
+    "Chi ha avuto un'avventura in vacanza che non ha mai raccontato a nessuno?",
+    "Chi ha tenuto una relazione nascosta agli amici per mesi?",
+    "Chi si è fatto/a beccare da un vicino di casa?",
+    "Chi ha più ex che gli scrivono ancora?",
+    "Chi ha fatto la proposta più sfacciata a un primo appuntamento?",
+    "Chi girerebbe nudo/a per casa anche con ospiti?",
+    "Chi ha una lista di cose piccanti ancora da provare?",
+    "Chi ha avuto una storia con un/una collega?",
+    "Chi finirebbe su un'app di incontri il giorno dopo una rottura?",
+    "Chi reggerebbe meno una settimana di astinenza?"
+  ];
+
+  /* =========================================================
+     PACCHETTO EXTRA PICCANTE / +18 — ancora più esplicito.
+     ========================================================= */
+  const EXTRA_QUESTIONS = [
+    "Chi ha fatto la cosa più piccante in un posto dove non doveva?",
+    "Chi ha un video compromettente salvato da qualche parte?",
+    "Chi accetterebbe una notte con una celebrità anche se fidanzato/a?",
+    "Chi ha più contatti salvati con nomi in codice?",
+    "Chi conosce la posizione più strana del Kamasutra?",
+    "Chi è stato/a beccato/a in un momento intimo in vacanza?",
+    "Chi è finito/a a letto al primo appuntamento più volte?",
+    "Chi ha avuto storie con due persone dello stesso gruppo di amici?",
+    "Chi proverebbe un trio se ne avesse l'occasione?",
+    "Chi ha un giocattolo per adulti nascosto in un posto improbabile?",
+    "Chi ha fatto la telefonata più piccante della storia?",
+    "Chi ha fatto qualcosa di intimo in un camerino?",
+    "Chi farebbe la prima mossa nel modo più sfacciato?",
+    "Chi ha già pronta la playlist 'per l'occasione'?",
+    "Chi ha fatto la cosa più audace su un aereo o un treno?",
+    "Chi ha mandato una foto osé e se n'è pentito/a subito?",
+    "Chi si è fatto/a beccare dai genitori del partner?",
+    "Chi ha la fantasia più irrealizzabile?",
+    "Chi ha baciato qualcuno di questo gruppo (anche per gioco)?",
+    "Chi ha avuto una storia con il/la vicino/a di casa?",
+    "Chi girerebbe un video spinto se fosse pagato bene?",
+    "Chi ha lasciato il segno più evidente (morso, graffio) su qualcuno?",
+    "Chi ha fatto qualcosa di intimo in spiaggia?",
+    "Chi è uscito/a con qualcuno solo per far ingelosire l'ex?",
+    "Chi ha più storie di una notte tenute segrete?",
+    "Chi ha avuto un flirt con una persona famosa (anche poco)?",
+    "Chi ha detto la bugia più grossa per finire a letto con qualcuno?",
+    "Chi ha fatto qualcosa di piccante in ufficio?",
+    "Chi ha un tatuaggio in un punto che vedono in pochi?",
+    "Chi ha dimenticato qualcosa di intimo a casa di qualcuno?",
+    "Chi ha fatto più tardi a una festa solo per finire con qualcuno?",
+    "Chi ha usato le manette almeno una volta?",
+    "Chi ha la reputazione più pericolosa tra gli ex?",
+    "Chi ha fatto la cosa più piccante a una festa di compleanno?",
+    "Chi si è fatto/a scoprire per colpa di un succhiotto?",
+    "Chi ha avuto un appuntamento al buio finito molto bene?",
+    "Chi ha detto di no a una proposta e se n'è pentito/a?",
+    "Chi ha fatto un gesto romantico finito in modo molto piccante?",
+    "Chi ha più esperienza di tutti in questo gruppo?",
+    "Chi ha la confessione più scottante che stasera non dirà mai?"
+  ];
+
+  /** Mescola l'array in place (Fisher-Yates) */
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const PACKS = {
+    classic: { deck: QUESTIONS,       adult: false, eyebrow: "Chi è più propenso a..." },
+    noi:     { deck: NOI_QUESTIONS,   adult: false, eyebrow: "👫 Tra di noi — Chi è più propenso a..." },
+    spicy:   { deck: SPICY_QUESTIONS, adult: true,  eyebrow: "🌶️ Spicy +18 — Chi è più propenso a..." },
+    extra:   { deck: EXTRA_QUESTIONS, adult: true,  eyebrow: "🔥 Extra piccante +18 — Chi è più propenso a..." }
+  };
+  let pack = "classic";        // pacchetto attivo
+  let adultConfirmed = false;  // conferma +18 chiesta una sola volta per sessione
+  const activeDeck = () => PACKS[pack].deck;
+
+  let order = shuffle([...activeDeck()]);
+  let index = 0;
+
+  const questionText = document.getElementById("questionText");
+  const questionEyebrow = document.getElementById("questionEyebrow");
+  const counter = document.getElementById("counter");
+  const nextBtn = document.getElementById("nextBtn");
+  const voteBtn = document.getElementById("voteBtn");
+  const packButtons = document.querySelectorAll(".pack-btn");
+
+  /* ---- Selettore pacchetto: Classiche / Tra di noi / Spicy +18 / Extra piccante ---- */
+  function setPack(want){
+    if (want === pack) return;
+    if (PACKS[want].adult && !adultConfirmed){
+      if (!confirm("🌶️ Pacchetto Spicy / +18\n\nDomande piccanti per adulti: giocatelo solo se tutti i presenti sono maggiorenni e d'accordo. Continuare?")) return;
+      adultConfirmed = true;
+    }
+    pack = want;
+    document.body.classList.toggle("theme-orange", !PACKS[pack].adult);
+    document.body.classList.toggle("theme-red", PACKS[pack].adult);
+    packButtons.forEach(b => b.classList.toggle("active", b.dataset.pack === pack));
+    questionEyebrow.textContent = PACKS[pack].eyebrow;
+    order = shuffle([...activeDeck()]);
+    index = 0;
+    showQuestion();
+  }
+  packButtons.forEach(b => b.addEventListener("click", () => setPack(b.dataset.pack)));
+
+  function showQuestion(){
+    questionText.textContent = order[index];
+    counter.textContent = `Domanda ${index + 1}/${order.length}`;
+  }
+
+  nextBtn.addEventListener("click", () => {
+    index++;
+    if (index >= order.length){
+      // Fine del mazzo: rimescola e ricomincia
+      order = shuffle([...activeDeck()]);
+      index = 0;
+    }
+    showQuestion();
+  });
+
+  /* =========================================================
+     TIMER DI VOTO: countdown 3-2-1 con beep, poi "INDICA!"
+     ========================================================= */
+  const overlay = document.getElementById("timerOverlay");
+  const timerNumber = document.getElementById("timerNumber");
+  const timerLabel = document.getElementById("timerLabel");
+
+  // Beep generato via Web Audio API: nessun file audio esterno necessario
+  function beep(freq, duration){
+    try{
+      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch(e){ /* Web Audio non disponibile: si prosegue senza audio */ }
+  }
+
+  voteBtn.addEventListener("click", () => {
+    voteBtn.disabled = true;
+    let count = 3;
+    overlay.classList.add("active");
+    timerNumber.textContent = count;
+    timerLabel.textContent = "Preparatevi a indicare...";
+    beep(440, 0.15);
+
+    const interval = setInterval(() => {
+      count--;
+      if (count > 0){
+        timerNumber.textContent = count;
+        beep(440, 0.15);
+      } else {
+        timerNumber.textContent = "👉";
+        timerLabel.textContent = "INDICA!";
+        beep(880, 0.35);
+        clearInterval(interval);
+        setTimeout(() => {
+          overlay.classList.remove("active");
+          voteBtn.disabled = false;
+        }, 1400);
+      }
+    }, 1000);
+  });
+
+  showQuestion();
+</script>
+
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

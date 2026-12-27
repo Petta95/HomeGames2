@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coppia contro Coppia — HomeGames</title>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../css/coppia.css">
+<style>
+.cp canvas{ display:block; width:100%; aspect-ratio:4/3; border:2px solid var(--linea); border-radius:18px; background:#fff; touch-action:none; cursor:crosshair; }
+.cp .parola{ margin:4px 0; font-size:clamp(30px,8vw,46px); line-height:1.1; font-weight:800; } .cp .vietate{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px 0 0; } .cp .vietate span{ padding:6px 14px; border-radius:99px; background:#fff; color:var(--sbagliato); font-weight:700; text-decoration:line-through; }
+.cp .tempo{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; font-weight:700; font-size:20px; } .cp .hg-btn.verde{ background:var(--giusto); }
+</style>
+</head>
+<body class="in-gioco" data-gioco="coppia-contro-coppia">
+<nav class="navbar"><span class="nav-title">Coppia contro Coppia</span><span class="nav-counter" id="conta" hidden></span></nav>
+<main class="cp" id="gioco"></main>
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script>
+(() => {
+  /* Contenuti: per aggiungerne basta una voce negli elenchi. */
+  const CARTE = {
+    mimo: ["Montare una tenda", "Fare il selfie perfetto", "Cambiare un pannolino", "Pescare un pesce enorme", "Parcheggiare in retromarcia", "Mangiare spaghetti bollenti", "Portare a spasso cinque cani", "Perdere l'autobus", "Vestire un bambino che scappa", "Aprire un ombrello nel vento", "Ballare il tango da soli", "Trovare un ragno nella doccia", "Fare la spesa all'ultimo minuto", "Svegliarsi in ritardo", "Imparare a sciare", "Fare una proposta di matrimonio", "Cercare le chiavi nella borsa", "Stappare una bottiglia difficile", "Mettersi i jeans stretti", "Dirigere un'orchestra", "Camminare sul ghiaccio", "Scaldare la cena nel microonde", "Guidare nel traffico", "Montare un mobile senza istruzioni", "Far addormentare un neonato", "Tagliare la cipolla", "Uscire di casa di nascosto", "Andare sulle montagne russe", "Fare la valigia troppo piena", "Salutare la persona sbagliata"],
+    vietate: [["Matrimonio", ["sposa", "anello", "chiesa", "invitati"]], ["Pizza", ["mozzarella", "forno", "Napoli", "margherita"]], ["Telefono", ["chiamare", "schermo", "messaggio", "cellulare"]], ["Vacanza", ["mare", "estate", "viaggio", "ferie"]], ["Cuscino", ["letto", "dormire", "testa", "morbido"]], ["Ombrello", ["pioggia", "bagnato", "aprire", "manico"]], ["Gelato", ["cono", "freddo", "estate", "gusto"]], ["Bacio", ["labbra", "bocca", "amore", "dare"]], ["Dentista", ["denti", "carie", "bocca", "trapano"]], ["Compleanno", ["torta", "candeline", "anni", "festa"]], ["Ascensore", ["piano", "salire", "scale", "pulsante"]], ["Caffè", ["tazzina", "bar", "mattina", "espresso"]], ["Neve", ["bianco", "freddo", "sciare", "inverno"]], ["Specchio", ["riflesso", "vetro", "guardarsi", "bagno"]], ["Cinema", ["film", "schermo", "popcorn", "biglietto"]], ["Gatto", ["miagolare", "animale", "topo", "cane"]], ["Sveglia", ["mattina", "suonare", "dormire", "ora"]], ["Aereo", ["volare", "pilota", "ali", "aeroporto"]], ["Spiaggia", ["sabbia", "mare", "ombrellone", "sole"]], ["Chitarra", ["corde", "suonare", "musica", "strumento"]], ["Divano", ["sedersi", "salotto", "tele", "cuscini"]], ["Vampiro", ["sangue", "denti", "Dracula", "notte"]], ["Lavatrice", ["vestiti", "lavare", "sporco", "girare"]], ["Ladro", ["rubare", "polizia", "banca", "furto"]], ["Palestra", ["pesi", "muscoli", "allenarsi", "corso"]], ["Cioccolato", ["dolce", "fondente", "latte", "cacao"]], ["Traffico", ["auto", "coda", "strada", "fermo"]], ["Barbecue", ["carne", "griglia", "brace", "giardino"]], ["Bugia", ["verità", "Pinocchio", "dire", "falso"]], ["Valigia", ["viaggio", "vestiti", "aeroporto", "preparare"]]],
+    disegno: ["Luna di miele", "Suocera", "Colpo di fulmine", "Lavastoviglie", "Montagne russe", "Pesce fuor d'acqua", "Mal di testa", "Torta di compleanno", "Isola deserta", "Sirena", "Traffico", "Karaoke", "Babysitter", "Orologio a cucù", "Temporale", "Trasloco", "Campeggio", "Fantasma", "Palestra", "Gondola", "Vampiro", "Pista da sci", "Astronauta", "Semaforo", "Anello di fidanzamento", "Grattacielo", "Sonnambulo", "Castello di sabbia", "Cena a lume di candela", "Mongolfiera"],
+    scommessa: ["Cose che si dimenticano in vacanza", "Film romantici", "Cose che si trovano in una borsa", "Scuse per arrivare tardi", "Animali con la coda lunga", "Città italiane di mare", "Cose da dire al primo appuntamento", "Gusti di gelato", "Canzoni d'amore", "Cose rosse", "Regali da non fare mai", "Sport con la palla", "Piatti di pasta", "Cose che fanno rumore di notte", "Mestieri con la divisa", "Attori italiani", "Cose che si perdono in casa", "Nomi di cani", "Verdure", "Cose che si fanno in due", "Serie TV", "Capitali europee", "Cose da portare in campeggio", "Marche di auto", "Strumenti musicali"]
+  };
+  const PROVE = {
+    mimo: { nome: "Mimo", sec: 60, come: "Uno mima senza parlare, l'altro indovina più carte che può." },
+    vietate: { nome: "Parole vietate", sec: 60, come: "Uno fa indovinare la parola senza dire quelle barrate. Gli avversari controllano." },
+    disegno: { nome: "Disegno a tempo", sec: 60, come: "Uno disegna sullo schermo, l'altro indovina. Niente lettere e niente numeri." },
+    scommessa: { nome: "Quanti ne dice?", sec: 30, come: "Uno scommette quante risposte dirà il compagno in trenta secondi. Se ci riesce, sono 2 punti." }
+  };
+  const el = document.getElementById("gioco"), conta = document.getElementById("conta"), esc = HG.esc;
+  const mescola = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let scelte = Object.keys(PROVE), giri = 1, turni = [], t = 0, mazzi = {}, timer = null, punti = 0, scommessa = 3;
+  const coppie = () => { const d = HGSquadre.leggi(); return d.teams.slice(0, d.count); };
+  const nome = i => (coppie()[i] || { name: "Coppia " + (i + 1) }).name;
+  function segna(i, n){ const d = HGSquadre.leggi(); if (!d.teams[i] || !n) return; d.teams[i].score = (Number(d.teams[i].score) || 0) + n; HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget(); }
+  const pesca = k => { if (!mazzi[k] || !mazzi[k].length) mazzi[k] = mescola(CARTE[k]); return mazzi[k].pop(); };
+  const ferma = () => { clearInterval(timer); timer = null; };
+
+  function inizio(){
+    ferma(); conta.hidden = true; const d = HGSquadre.leggi();
+    el.innerHTML = `<h1>Quale coppia vince stasera?</h1><p class="sotto">Quattro prove da fare in due, contro il tempo. Ogni turno vi scambiate i ruoli.</p>
+      <h2>Quante coppie?</h2><div class="scelte" id="q">${[2,3,4].map(n => `<button type="button" data-v="${n}" aria-pressed="${Math.min(d.count, 4) === n}">${n} coppie</button>`).join("")}</div>
+      <div class="nomi" style="margin-top:12px">${d.teams.slice(0, Math.min(d.count, 4)).map((x, i) => `<input maxlength="20" data-i="${i}" value="${esc(x.name)}" aria-label="Nome della coppia ${i + 1}">`).join("")}</div>
+      <h2>Quali prove?</h2><div class="scelte" id="p">${Object.entries(PROVE).map(([k, x]) => `<button type="button" data-v="${k}" aria-pressed="${scelte.includes(k)}">${x.nome}</button>`).join("")}</div>
+      <h2>Quanto dura?</h2><div class="scelte" id="g">${[[1, "Breve"], [2, "Media"], [3, "Lunga"]].map(([n, x]) => `<button type="button" data-v="${n}" aria-pressed="${giri === n}">${x}</button>`).join("")}</div>
+      <button type="button" class="hg-btn via" id="via">Inizia</button>`;
+    document.getElementById("q").onclick = e => { const n = +e.target.dataset.v; if (!n) return; const d = HGSquadre.leggi(); while (d.teams.length < n) d.teams.push(HGSquadre.nuova(d.teams.length)); d.count = n; HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget(); inizio(); };
+    el.querySelector(".nomi").onchange = e => { const d = HGSquadre.leggi(), i = +e.target.dataset.i; d.teams[i].name = e.target.value.trim() || "Coppia " + (i + 1); HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget(); };
+    document.getElementById("p").onclick = e => { const k = e.target.dataset.v; if (!k) return; const l = scelte.includes(k) ? scelte.filter(x => x !== k) : [...scelte, k]; if (l.length) { scelte = Object.keys(PROVE).filter(x => l.includes(x)); inizio(); } };
+    document.getElementById("g").onclick = e => { if (e.target.dataset.v) { giri = +e.target.dataset.v; inizio(); } };
+    document.getElementById("via").onclick = () => {
+      const d = HGSquadre.leggi(); if (d.count > 4) d.count = 4; d.teams.forEach(x => x.score = 0); HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget();
+      turni = []; for (let g = 0; g < giri; g++) scelte.forEach((k, n) => { for (let i = 0; i < d.count; i++) turni.push({ k, i: (i + n) % d.count }); }); t = 0; pronti();
+    };
+  }
+  function pronti(){
+    ferma(); if (t >= turni.length) return fine();
+    const { k, i } = turni[t], p = PROVE[k]; conta.hidden = false; conta.textContent = `Turno ${t + 1} di ${turni.length}`; punti = 0;
+    el.innerHTML = `<h1>${esc(nome(i))}</h1><div class="carta"><small>${p.nome}</small><p style="font-size:21px;font-weight:500">${p.come}</p></div>${k === "scommessa" ? "" : '<p class="sotto">Lo schermo lo guarda solo chi fa indovinare' + (k === "disegno" ? " finché la parola è visibile." : ".") + "</p>"}<button type="button" class="hg-btn via">${k === "scommessa" ? "Scopri la categoria" : "Via!"}</button><div><button type="button" class="testuale" data-salta>Salta questo turno</button></div>`;
+    el.querySelector(".via").onclick = () => ({ mimo: parole, vietate: parole, disegno, scommessa: puntata })[k](k, i, p);
+    el.querySelector("[data-salta]").onclick = () => { t++; pronti(); };
+  }
+  function tempo(sec, finito){
+    ferma(); const fineA = Date.now() + sec * 1000;
+    const su = () => { const r = Math.max(0, (fineA - Date.now()) / 1000), n = document.getElementById("sec"), b = document.getElementById("bar"); if (n) n.textContent = Math.ceil(r); if (b) b.style.width = r / sec * 100 + "%"; if (r <= 0) { ferma(); finito(); } };
+    timer = setInterval(su, 200); su();
+  }
+  const orologio = i => `<div class="tempo"><span>${esc(nome(i))}: <b id="pt">${punti}</b></span><span><span id="sec"></span> s</span></div><div class="barra"><i id="bar"></i></div>`;
+  function parole(k, i, p){
+    el.innerHTML = orologio(i) + '<div class="carta" id="c"></div><div class="riga"><button type="button" class="hg-btn verde via" data-si>✓ Indovinata</button><button type="button" class="hg-btn bordo via" data-no>Passa</button></div>' + (k === "vietate" ? '<button type="button" class="testuale" data-err style="margin-top:14px">Parola vietata: un punto in meno</button>' : "");
+    const carta = () => { const x = pesca(k); document.getElementById("c").innerHTML = k === "mimo" ? `<p class="parola">${esc(x)}</p>` : `<p class="parola">${esc(x[0])}</p><div class="vietate">${x[1].map(v => `<span>${esc(v)}</span>`).join("")}</div>`; };
+    const piu = n => { punti = Math.max(0, punti + n); document.getElementById("pt").textContent = punti; carta(); };
+    carta(); el.querySelector("[data-si]").onclick = () => piu(1); el.querySelector("[data-no]").onclick = () => piu(0);
+    const err = el.querySelector("[data-err]"); if (err) err.onclick = () => piu(-1);
+    tempo(p.sec, () => esito(i, punti));
+  }
+  function disegno(k, i, p){
+    const x = pesca("disegno");
+    el.innerHTML = `<p class="sotto">Solo per chi disegna</p><div class="carta"><p class="parola">${esc(x)}</p></div><button type="button" class="hg-btn via">Ho letto, nascondi e disegna</button><div><button type="button" class="testuale" data-altra>Un'altra parola</button></div>`;
+    el.querySelector("[data-altra]").onclick = () => disegno(k, i, p);
+    el.querySelector(".via").onclick = () => {
+      el.innerHTML = orologio(i) + '<canvas width="960" height="720" aria-label="Foglio da disegno"></canvas><div class="riga"><button type="button" class="hg-btn verde via" data-si>✓ Indovinato</button><button type="button" class="hg-btn bordo via" data-pulisci>Cancella tutto</button></div>';
+      const c = el.querySelector("canvas"), g = c.getContext("2d"); let giu = false; g.lineWidth = 9; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#2e1a12";
+      const punto = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 960, (e.clientY - r.top) / r.height * 720]; };
+      c.onpointerdown = e => { giu = true; try { c.setPointerCapture(e.pointerId); } catch(x){} g.beginPath(); g.moveTo(...punto(e)); g.lineTo(...punto(e)); g.stroke(); };
+      c.onpointermove = e => { if (giu) { g.lineTo(...punto(e)); g.stroke(); } }; c.onpointerup = c.onpointercancel = () => giu = false;
+      el.querySelector("[data-pulisci]").onclick = () => g.clearRect(0, 0, 960, 720);
+      el.querySelector("[data-si]").onclick = () => esito(i, 2, x);
+      tempo(p.sec, () => esito(i, 0, x));
+    };
+  }
+  function puntata(k, i, p){
+    const x = pesca("scommessa"); scommessa = 5;
+    el.innerHTML = `<div class="carta"><small>La categoria</small><p>${esc(x)}</p></div><h2>Quante ne dirà il compagno in ${p.sec} secondi?</h2><div class="riga" style="align-items:center"><button type="button" class="hg-btn bordo via" data-d="-1" aria-label="Una in meno">−</button><span class="grande" id="sc">${scommessa}</span><button type="button" class="hg-btn bordo via" data-d="1" aria-label="Una in più">+</button></div><button type="button" class="hg-btn via" id="ok">Scommessa fatta: via!</button>`;
+    el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { scommessa = Math.min(20, Math.max(3, scommessa + +b.dataset.d)); document.getElementById("sc").textContent = scommessa; });
+    document.getElementById("ok").onclick = () => {
+      el.innerHTML = orologio(i) + `<div class="carta"><small>Ne servono ${scommessa}</small><p>${esc(x)}</p></div><button type="button" class="hg-btn verde via" style="margin-top:0">Conta una risposta</button>`;
+      el.querySelector(".via").onclick = () => { punti++; document.getElementById("pt").textContent = punti; if (punti >= scommessa) esito(i, 2); };
+      tempo(p.sec, () => esito(i, 0));
+    };
+  }
+  function esito(i, n, parola){
+    ferma(); segna(i, n); t++;
+    el.innerHTML = `<h1>${n ? "Bravi, " + esc(nome(i)) + "!" : "Tempo scaduto"}</h1>${parola ? `<p class="sotto">La parola era <b>${esc(parola)}</b>.</p>` : ""}<p class="grande">+${n}</p><button type="button" class="hg-btn via">${t < turni.length ? "Prossimo turno" : "Vedi la classifica"}</button>`;
+    el.querySelector("button").onclick = pronti;
+  }
+  function fine(){
+    conta.textContent = "Fine"; const l = coppie().map(x => ({ n: x.name, p: Number(x.score) || 0 })).sort((a, b) => b.p - a.p), pari = l.filter(x => x.p === l[0].p).length > 1;
+    el.innerHTML = `<h1>${pari ? "Pareggio!" : "Vincono " + esc(l[0].n)}</h1><p class="sotto">Per dare il punto gioco della serata premete Termina Partita nel tabellone.</p><ul class="lista">${l.map(x => `<li><span>${esc(x.n)}</span><b>${x.p} punti</b></li>`).join("")}</ul><button type="button" class="hg-btn via">Altra partita</button>`;
+    el.querySelector("button").onclick = inizio;
+  }
+  inizio();
+})();
+</script>
+</body>
+</html>

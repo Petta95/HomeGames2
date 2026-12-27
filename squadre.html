@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squadre — HomeGames</title>
+<meta name="description" content="Nomi, colori e punteggi delle squadre.">
+<link rel="icon" type="image/png" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+body{ margin:0; background:#fff; }
+h1{ margin:0 0 12px; font-size:clamp(34px,5vw,52px); line-height:1.05; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
+main{ padding-top:32px; padding-bottom:56px; }
+#griglia{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:16px; margin:20px 0; }
+.sq{ padding:18px; border-radius:18px; background:var(--pesca-chiara); border-top:8px solid var(--c); }
+.sq .nome{ display:flex; gap:10px; margin-bottom:14px; } .sq input[type=color]{ flex:none; width:48px; height:48px; padding:4px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; cursor:pointer; }
+.punti{ display:flex; align-items:center; gap:8px; margin-top:8px; } .punti span{ flex:1; } .punti b{ min-width:34px; text-align:center; font-size:24px; }
+.punti button{ width:44px; height:44px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; font-size:20px; cursor:pointer; }
+</style>
+</head>
+<body class="hg" data-pagina="squadre">
+<main class="hg-larga">
+<h1>Le squadre di stasera</h1>
+<p style="max-width:62ch;margin:0 0 18px">I <strong>punti match</strong> valgono per la partita in corso e ripartono da zero a ogni gioco. Con <strong>Termina partita</strong> chi è in testa vince un <strong>punto gioco</strong>: è la classifica della serata.</p>
+<div class="hg-scelte" id="quante" role="group" aria-label="Numero di squadre"></div>
+<div id="griglia"></div>
+<div class="hg-scelte"><button type="button" id="zeroM">Azzera i punti match</button><button type="button" id="zeroG">Azzera la serata</button></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/giochi.js"></script>
+<script src="js/icone.js"></script>
+<script src="js/proposte.js"></script>
+<script src="js/site.js"></script>
+<script src="js/squadre.js"></script>
+<script>
+(() => {
+  let s = HGSquadre.leggi();
+  const $ = i => document.getElementById(i), esc = HG.esc;
+  function disegna(){
+    $("quante").innerHTML = [2,3,4,5,6].map(n => `<button type="button" data-n="${n}" aria-pressed="${s.count === n}">${n} squadre</button>`).join("");
+    $("griglia").innerHTML = s.teams.slice(0, s.count).map((t, i) => `<section class="sq" style="--c:${esc(t.color)}"><div class="nome"><input type="color" value="${esc(t.color)}" data-i="${i}" aria-label="Colore di ${esc(t.name)}"><input class="hg-campo" value="${esc(t.name)}" maxlength="20" data-i="${i}" aria-label="Nome della squadra ${i + 1}"></div>` +
+      [["score", "Punti match"], ["gamePoints", "Punti gioco"]].map(([k, n]) => `<div class="punti"><span>${n}</span><button type="button" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Togli: ${n}">−</button><b>${Number(t[k]) || 0}</b><button type="button" data-i="${i}" data-k="${k}" data-d="1" aria-label="Aggiungi: ${n}">+</button></div>`).join("") + "</section>").join("");
+  }
+  $("quante").onclick = e => { const n = +e.target.dataset.n; if (!n) return; while (s.teams.length < n) s.teams.push(HGSquadre.nuova(s.teams.length)); s.count = n; HGSquadre.scrivi(s); disegna(); };
+  $("griglia").oninput = e => { const t = s.teams[e.target.dataset.i]; if (!t) return;
+    if (e.target.type === "color") { t.color = e.target.value; e.target.closest(".sq").style.setProperty("--c", t.color); } else t.name = e.target.value.trim() || `Squadra ${+e.target.dataset.i + 1}`;
+    HGSquadre.scrivi(s); };
+  $("griglia").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; const t = s.teams[b.dataset.i], k = b.dataset.k; t[k] = Math.max(0, (Number(t[k]) || 0) + +b.dataset.d); HGSquadre.scrivi(s); disegna(); };
+  $("zeroM").onclick = () => { s.teams.forEach(t => t.score = 0); HGSquadre.scrivi(s); disegna(); };
+  $("zeroG").onclick = () => { if (confirm("Azzerare tutti i punti e ricominciare la serata?")) { s.teams.forEach(t => t.score = t.gamePoints = 0); HGSquadre.scrivi(s); disegna(); } };
+  addEventListener("storage", () => { s = HGSquadre.leggi(); disegna(); }); addEventListener("pageshow", e => { if (e.persisted) { s = HGSquadre.leggi(); disegna(); } });
+  disegna();
+})();
+</script>
+</body>
+</html>

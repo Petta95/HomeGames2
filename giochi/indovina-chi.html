@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indovina Chi — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body.theme-guess{
+    --accent: var(--accento); --accent2: var(--accento-scuro);
+    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+  }
+  .ic-head{ text-align: center; padding: 10px 20px 6px; }
+  .ic-title{
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.8rem); text-transform: uppercase; letter-spacing: 1px;
+    background: linear-gradient(90deg, #2e7d32, #c9410c, #c9410c); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .ic-sub{ color: var(--text-muted); margin-top: 8px; font-size: clamp(1rem, 2vw, 1.15rem); }
+  .ic-grid{
+    width: min(1180px, 100%); margin: 26px auto 0; padding: 0 22px 110px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px;
+  }
+  .sec{
+    position: relative; display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit;
+    border-radius: 24px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .sec:hover{ transform: translateY(-6px); border-color: var(--c); box-shadow: 0 18px 45px -12px var(--c); }
+  .sec-img{ height: 190px; background: #fff center/cover no-repeat; position: relative; }
+  .sec-img::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #fff); }
+  .sec-img .q{
+    position: absolute; z-index: 1; right: 14px; top: 12px; font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.4rem;
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--c); color: #fff;
+  }
+  .sec-body{ padding: 0 24px 24px; margin-top: -34px; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .sec-icon{ font-size: 2.6rem; filter: drop-shadow(0 0 14px var(--c)); }
+  .sec-name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.5rem; }
+  .sec-count{ align-self: flex-start; font-weight: 800; font-size: .8rem; color: #fff; background: var(--c); padding: 4px 12px; border-radius: 999px; }
+  .sec-desc{ color: var(--text-muted); line-height: 1.5; flex: 1; }
+  .sec-go{
+    margin-top: 6px; text-align: center; font-family: 'Rubik', sans-serif; font-weight: 800; color: #fff; background: var(--c);
+    padding: 13px; border-radius: 14px;
+  }
+  .sec-seen{ font-size: .8rem; color: var(--text-muted); }
+  .how{
+    width: min(820px, calc(100% - 44px)); margin: 22px auto 0; text-align: center; color: var(--text-muted); line-height: 1.6;
+    background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 14px 20px;
+  }
+  .how strong{ color: #2e1a12; }
+  /* modalità: classica (il master guarda chi grida prima) o Kahoot (si prenota dal telefono) */
+  .mode{
+    width: min(820px, calc(100% - 44px)); margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 12px 18px;
+  }
+  .mode .lab{ font-family: 'Rubik', sans-serif; font-weight: 800; }
+  .seg{ display: inline-flex; border-radius: 999px; border: 1px solid var(--glass-border); overflow: hidden; }
+  .seg button{ font: 800 .95rem 'Rubik', sans-serif; padding: 8px 18px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; }
+  .seg button.on{ background: var(--accent); color: #fff; }
+  .mode .note{ flex-basis: 100%; text-align: center; color: var(--text-muted); font-size: .9rem; line-height: 1.45; }
+</style>
+</head>
+<body class="in-gioco theme-guess" data-gioco="indovina-chi">
+
+<div class="bg-blobs"><span></span><span></span></div>
+
+<nav class="navbar">
+  
+  <span class="nav-title"><span class="dot"></span>📸 Indovina Chi</span>
+  <span class="nav-counter" id="total"></span>
+</nav>
+
+<header class="ic-head">
+  <h1 class="ic-title">Indovina Chi</h1>
+  <p class="ic-sub">Scegli la categoria: appare una foto alla volta, chi dice per primo il nome giusto prende il punto!</p>
+</header>
+
+<div class="how">
+  <strong>Come si gioca:</strong> Petta proietta la foto, le squadre gridano la risposta. Premi <strong>Rivela</strong> per mostrare il nome,
+  poi tocca la squadra che ha indovinato per prima (+1). In Città e Cibo si danno due punti: uno per il nome e uno per lo stato. Le foto già viste non tornano finché non avete finito la categoria.
+</div>
+
+<div class="mode">
+  <span class="lab">📱 Modalità Kahoot</span>
+  <div class="seg" id="kahootSeg"><button type="button" data-v="0">No</button><button type="button" data-v="1">Sì</button></div>
+  <p class="note" id="modeNote"></p>
+</div>
+
+<main class="ic-grid" id="grid"></main>
+
+<script src="indovina-chi-data.js"></script>
+<script>
+  /* Sezioni del gioco: le stesse usate da indovina-chi-gioco.html */
+  const SECTIONS = [
+    { id: "celebrita", icon: "⭐", name: "Celebrità", color: "#89700b", desc: "Attori, cantanti, sportivi, volti della TV e personaggi storici, da Napoleone a Frida Kahlo." },
+    { id: "film",      icon: "🎬", name: "Film e Serie", color: "#df127d", desc: "Un fotogramma, nessun titolo: riconosci film, serie TV e cartoni." },
+    { id: "citta",     icon: "🏙️", name: "Città", color: "#0e7cad", desc: "Skyline, piazze e panorami da tutto il mondo: +1 per la città e +1 per lo stato." },
+    { id: "animali",   icon: "🐾", name: "Animali", color: "#188640", desc: "Dal beagle al pangolino: animali comuni e rarità da documentario." },
+    { id: "cibo",      icon: "🍝", name: "Cibo dal Mondo", color: "#b85b0f", desc: "Piatti tipici di tutto il mondo: +1 per il nome del piatto e +1 per lo stato." },
+    { id: "bandiere",  icon: "🏳️", name: "Bandiere del Mondo", color: "#7e56f1", desc: "Tutti i paesi del mondo, più Scozia, Galles e Groenlandia: dalle facili alle impossibili." },
+    { id: "loghi",     icon: "🏷️", name: "Loghi e Marchi", color: "#e31236", desc: "Solo il simbolo, senza scritte: auto, moda, app, cibo, sport e molto altro." },
+    { id: "bambini",   icon: "👶", name: "Celebrità da Bambini", color: "#1a8174", desc: "Foto d'infanzia di star, sportivi e personaggi storici: riconosci chi sono diventati." }
+  ];
+  const DATA = window.INDOVINA_CHI_DATA || {};
+  let total = 0;
+  document.getElementById("grid").innerHTML = SECTIONS.map(s => {
+    const items = DATA[s.id] || [];
+    total += items.length;
+    let seen = 0;
+    try { seen = (JSON.parse(localStorage.getItem("hg2:indovinaChiSeen:" + s.id)) || []).length; } catch(e) {}
+    const cover = items.length ? items[Math.floor(Math.random() * items.length)] : null;
+    return `
+      <a class="sec" style="--c:${s.color}" data-s="${s.id}" href="indovina-chi-gioco.html?s=${s.id}">
+        <div class="sec-img" style="${cover ? `background-image:url('assets/img/indovina-chi/${s.id}/${encodeURIComponent(cover.f)}')` : ""}"><span class="q">?</span></div>
+        <div class="sec-body">
+          <div class="sec-icon">${s.icon}</div>
+          <div class="sec-name">${s.name}</div>
+          <span class="sec-count">${items.length} foto</span>
+          <p class="sec-desc">${s.desc}</p>
+          ${seen ? `<span class="sec-seen">Già viste: ${Math.min(seen, items.length)} su ${items.length}</span>` : ""}
+          <span class="sec-go">GIOCA ▶</span>
+        </div>
+      </a>`;
+  }).join("");
+  document.getElementById("total").textContent = `${total} foto`;
+
+  /* Kahoot sì/no: si ricorda la scelta e i link alle categorie la portano con sé (&k=1) */
+  const KAHOOT_KEY = "hg2:indovinaChiKahoot";
+  function renderMode(){
+    const on = localStorage.getItem(KAHOOT_KEY) === "1";
+    document.querySelectorAll("#kahootSeg button").forEach(b => b.classList.toggle("on", (b.dataset.v === "1") === on));
+    document.getElementById("modeNote").innerHTML = on
+      ? "📱 <b>Kahoot:</b> ogni giocatore si collega col telefono e sceglie la squadra. Per ogni foto il primo che preme <b>PRENOTA</b> risponde a voce; il master dà il punto, o passa il turno alle altre squadre se sbaglia. Serve internet."
+      : "🗣️ <b>Classica:</b> le squadre gridano la risposta, il master dà il punto a chi ha detto per primo il nome giusto.";
+    document.querySelectorAll(".sec[data-s]").forEach(a => { a.href = `indovina-chi-gioco.html?s=${a.dataset.s}${on ? "&k=1" : ""}`; });
+  }
+  document.getElementById("kahootSeg").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    localStorage.setItem(KAHOOT_KEY, b.dataset.v);
+    renderMode();
+  });
+  renderMode();
+</script>
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

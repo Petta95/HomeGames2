@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Feud — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+  /* =========================================================
+     TOP 10 CHALLENGE — stile dedicato (oltre a shared.css)
+     ========================================================= */
+  #setupView.stage, #gameView.stage, #endView.stage{ max-width: 1180px; }
+
+  /* ---- Vista di gioco compatta: entra tutta in una sola schermata,
+     senza scorrimento, anche con il tabellone completo visibile ---- */
+  #gameView.stage{
+    padding: 14px 20px 22px;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  #gameView .turn-banner{ padding: 8px 20px; }
+  #gameView .turn-banner .mic{ font-size: 1.2rem; }
+  #gameView .turn-label{ font-size: clamp(0.9rem, 1.8vw, 1.15rem); }
+  #gameView .top-controls-row{ gap: 10px; }
+  #gameView .score-grid{ gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  #gameView .score-card{ padding: 8px; gap: 2px; }
+  #gameView .team-name{ font-size: 0.82rem; padding: 2px; }
+  #gameView .score-value{ font-size: 1.35rem; }
+  #gameView .turn-badge{ top: -9px; right: 8px; font-size: 0.58rem; padding: 2px 8px; }
+  #gameView .end-game-btn{ padding: 9px 16px; font-size: 0.8rem; }
+  #gameView .category-card{ padding: 10px 20px; }
+  #gameView .category-eyebrow{ margin-bottom: 2px; font-size: 0.72rem; }
+  #gameView .category-title{ font-size: clamp(1rem, 2.2vw, 1.5rem); }
+  #gameView .board-grid{ gap: 8px; }
+  #gameView .board-box{ aspect-ratio: 5 / 2.7; }
+  #gameView .board-num{ font-size: clamp(1rem, 2.2vw, 1.5rem); }
+  #gameView .board-answer{ font-size: clamp(0.6rem, 1.1vw, 0.78rem); }
+  #gameView .board-points{ font-size: clamp(0.68rem, 1.3vw, 0.9rem); }
+  #gameView .gm-feedback{ min-height: 20px; font-size: 0.88rem; }
+  #gameView .gm-console{ padding: 14px 18px; gap: 8px; max-width: 820px; }
+  #gameView .gm-input-row input{ padding: 11px 16px; font-size: 0.98rem; }
+  #gameView .gm-submit-btn{ font-size: 0.9rem; padding: 0 20px; }
+  #gameView .gm-hint{ font-size: 0.74rem; }
+  #gameView .console-actions{ gap: 10px; }
+  #gameView .console-actions .btn{ padding: 9px 18px; font-size: 0.82rem; }
+
+  /* ---- Pulsante info rotondo in navbar ---- */
+  .nav-info-btn{
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.15rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .nav-info-btn:hover{ border-color: var(--accent); color: var(--accent); transform: scale(1.08); }
+  .nav-right{ display: flex; align-items: center; gap: 12px; }
+
+  /* ---- Setup: numero squadre + nomi ---- */
+  .rules-link-btn{ margin-top: -6px; }
+  .teams-setup{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .setup-row{ display: flex; gap: 10px; align-items: center; width: 100%; }
+  .setup-row input{
+    flex: 1;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-family: 'Rubik', sans-serif;
+    font-size: 1rem;
+  }
+  .setup-row input:focus{ outline: none; border-color: var(--accent); }
+
+  /* ---- Overlay modali generici (regole / round completato) ---- */
+  .modal-overlay{
+    position: fixed; inset: 0;
+    background: rgba(46,26,18,0.55);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-overlay.active{ opacity: 1; pointer-events: all; }
+  .modal-card{
+    background: linear-gradient(160deg, #fff5ec, #fff);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    padding: 36px;
+    max-width: 640px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    transform: translateY(18px) scale(0.97);
+    transition: transform 0.25s ease;
+    text-align: left;
+  }
+  .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
+  .modal-title{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: 1.6rem; color: var(--accent); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-card ol, .modal-card ul{
+    padding-left: 22px; display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 24px; line-height: 1.5; color: var(--text-main); font-size: 0.98rem;
+  }
+  .modal-card li strong{ color: var(--accent); }
+  .modal-card p.modal-note{ color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px; }
+
+  /* ---- Riga superiore in game view: punteggi + termina partita ---- */
+  .top-controls-row{
+    display: flex; align-items: flex-start; gap: 16px;
+    width: 100%; flex-wrap: wrap;
+  }
+  .top-controls-row .score-grid{ flex: 1; min-width: 260px; }
+  .end-game-btn{
+    background: rgba(179,38,30,0.084);
+    border: 2px solid #b3261e;
+    color: #b3261e;
+    font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.9rem;
+    padding: 12px 20px; border-radius: 14px; cursor: pointer;
+    white-space: nowrap; transition: all 0.2s ease; flex-shrink: 0;
+  }
+  .end-game-btn:hover{ background: #b3261e; color: #fff; }
+
+  /* ---- Scoreboard con evidenza turno ---- */
+  .score-card{ position: relative; transition: all 0.3s ease; }
+  .score-card.active-turn{
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 30px -6px var(--accent-glow);
+    transform: translateY(-4px);
+  }
+  .team-dot{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+  .team-name-row{ display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+  .team-name-row .team-name{ width: auto; flex: 0 1 auto; min-width: 0; }
+  .turn-badge{
+    position: absolute; top: -12px; right: 12px;
+    background: var(--accent); color: #fff;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px;
+    padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  /* ---- Banner turno ---- */
+  .turn-banner{
+    width: 100%;
+    background: linear-gradient(120deg, var(--accent-soft), transparent 70%);
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    padding: 16px 26px;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    box-shadow: 0 0 40px -12px var(--accent-glow);
+    animation: turnPulse 2.4s ease-in-out infinite;
+  }
+  .turn-banner .mic{ font-size: 1.6rem; }
+  .turn-label{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .turn-team-name{ font-weight: 800; }
+  @keyframes turnPulse{
+    0%, 100%{ box-shadow: 0 0 40px -12px var(--accent-glow); }
+    50%{ box-shadow: 0 0 60px -6px var(--accent-glow); }
+  }
+
+  /* ---- Titolo categoria ---- */
+  .category-card{
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 26px 30px;
+    width: 100%;
+    box-shadow: 0 0 50px -14px var(--accent-glow);
+  }
+  .category-eyebrow{
+    font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent); font-size: 0.85rem; margin-bottom: 8px;
+  }
+  .category-title{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(1.3rem, 3.4vw, 2.1rem); line-height: 1.25;
+  }
+
+  /* ---- "i" con il significato della categoria e la fonte dei dati ---- */
+  .category-card{ position: relative; }
+  .cat-info-btn{
+    position: absolute; top: 8px; right: 8px;
+    width: 22px; height: 22px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent);
+    font: italic 700 0.8rem/1 Georgia, serif; cursor: pointer;
+  }
+  .cat-info-btn:hover, .cat-info-btn[aria-expanded="true"]{ background: var(--accent); color: #fff; }
+  .cat-info-pop{
+    display: none; position: absolute; z-index: 30;
+    top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    width: min(560px, 92vw); padding: 12px 16px; border-radius: 12px; text-align: left;
+    background: #fff; border: 1px solid var(--accent); box-shadow: 0 12px 30px rgba(46,26,18,0.121);
+    font-size: 0.9rem; line-height: 1.4;
+  }
+  .cat-info-pop.open{ display: block; }
+  .cat-info-pop p{ margin: 0; }
+  .cat-info-pop p + p{ margin-top: 6px; opacity: 0.8; font-size: 0.82rem; }
+
+  /* ---- Tabellone 10 box con flip ---- */
+  .board-grid{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .board-box{ perspective: 1200px; aspect-ratio: 5 / 4; }
+  .board-box-inner{
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(.34,.2,.2,1);
+  }
+  .board-box.flipped .board-box-inner{ transform: rotateY(180deg); }
+  .board-box-face{
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px; text-align: center; gap: 4px;
+  }
+  .board-box-front{
+    background: #fff;
+    border: 2px solid var(--glass-border);
+  }
+  .board-num{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+    color: var(--text-muted);
+  }
+  .board-box-back{
+    background: linear-gradient(145deg, var(--accent), var(--accent2));
+    color: #fff;
+    transform: rotateY(180deg);
+    box-shadow: 0 0 30px -8px var(--accent-glow);
+  }
+  .board-box-back.shown-only{
+    background: rgba(179,38,30,0.098);
+    color: var(--text-main);
+    border: 2px solid rgba(179,38,30,0.6);
+    box-shadow: none;
+  }
+  .board-answer{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(0.72rem, 1.4vw, 0.92rem); line-height: 1.2;
+  }
+  .board-points{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(0.85rem, 1.8vw, 1.15rem);
+  }
+
+  @media (max-width: 900px){
+    .board-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ---- Feedback Petta ---- */
+  .gm-feedback{
+    min-height: 30px;
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.02rem;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    text-align: center;
+  }
+  .gm-feedback.show{ opacity: 1; transform: translateY(0); }
+  .gm-feedback.correct{ color: #2e7d32; }
+  .gm-feedback.wrong{ color: #b3261e; }
+  .gm-feedback.duplicate{ color: #c9410c; }
+
+  /* ---- Effetto X a schermo per risposta errata ---- */
+  .wrong-flash{
+    position: fixed; inset: 0; z-index: 998;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0;
+  }
+  .wrong-flash.active{ animation: wrongFlash 0.7s ease; }
+  .wrong-flash .x-mark{
+    font-size: min(38vw, 16rem);
+    color: #b3261e;
+    text-shadow: none;
+  }
+  @keyframes wrongFlash{
+    0%{ opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    30%{ opacity: 1; transform: scale(1.12) rotate(6deg); }
+    60%{ opacity: 1; transform: scale(1) rotate(0deg); }
+    100%{ opacity: 0; transform: scale(1.25); }
+  }
+
+  /* ---- Console Petta ---- */
+  .gm-console{
+    width: 100%; max-width: 860px;
+    display: flex; flex-direction: column; gap: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 24px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .gm-input-row{ display: flex; gap: 12px; }
+  .gm-input-row input{
+    flex: 1;
+    background: #fff5ec;
+    border: 2px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    color: var(--text-main);
+    font-family: 'Rubik', sans-serif;
+    font-size: 1.1rem; font-weight: 600;
+  }
+  .gm-input-row input:focus{
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 20px -4px var(--accent-glow);
+  }
+  .gm-input-row input:disabled{ opacity: 0.5; }
+  .gm-submit-btn{
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    color: #fff; border: none; border-radius: 14px;
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1rem;
+    padding: 0 26px; cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .gm-submit-btn:hover:not(:disabled){ transform: translateY(-2px); filter: brightness(1.08); }
+  .gm-submit-btn:disabled{ opacity: 0.4; cursor: not-allowed; }
+  .gm-hint{ color: var(--text-muted); font-size: 0.82rem; text-align: center; }
+  .gm-hint kbd{
+    background: #fff5ec; border: 1px solid var(--glass-border);
+    border-radius: 5px; padding: 1px 6px; font-family: 'Rubik', sans-serif; font-size: 0.78rem;
+  }
+
+  .console-actions{ display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .console-actions .btn{ padding: 13px 22px; font-size: 0.92rem; }
+
+  /* ---- Pulsante "Prossima Categoria" in evidenza dopo "Mostra Tutto" ---- */
+  @keyframes pulseAttention{
+    0%, 100%{ box-shadow: 0 0 25px var(--accent-glow); transform: scale(1); }
+    50%{ box-shadow: 0 0 45px var(--accent-glow); transform: scale(1.05); }
+  }
+  .pulse-attention{ animation: pulseAttention 1s ease-in-out infinite; }
+
+  /* ---- Overlay round completato ---- */
+  .round-complete-card{ text-align: center; }
+  .round-complete-card .modal-title{ justify-content: center; font-size: 1.9rem; }
+  .round-complete-card p{ color: var(--text-muted); margin-bottom: 24px; }
+
+  /* ---- Schermata finale ---- */
+  .winner-card{
+    background: linear-gradient(160deg, rgba(201,65,12,0.098), #fff);
+    border: 2px solid #c9410c;
+    border-radius: 28px;
+    padding: 40px 30px;
+    width: 100%;
+    box-shadow: 0 0 70px -14px rgba(46,26,18,0.121);
+    animation: fadeIn 0.5s ease;
+  }
+  .winner-trophy{ font-size: clamp(3rem, 8vw, 5rem); filter: drop-shadow(0 0 24px rgba(46,26,18,0.132)); }
+  .winner-title{
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    color: #c9410c; margin-top: 10px; line-height: 1.3;
+  }
+  .winner-score{ color: var(--text-muted); font-weight: 600; margin-top: 8px; font-size: 1.05rem; }
+
+  .final-rank-list{
+    width: 100%; max-width: 560px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .final-rank-row{
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    border-radius: 14px; padding: 14px 20px;
+  }
+  .final-rank-row.first{
+    border-color: #c9410c;
+    box-shadow: 0 0 30px -10px rgba(46,26,18,0.132);
+    background: rgba(201,65,12,0.056);
+  }
+  .final-rank-left{ display: flex; align-items: center; gap: 12px; font-family: 'Rubik', sans-serif; font-weight: 700; }
+  .rank-medal{ font-size: 1.3rem; }
+  .final-rank-score{ font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--accent); font-size: 1.2rem; }
+
+  /* ---- Confetti / Fuochi d'artificio ---- */
+  #confettiLayer{ position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow: hidden; }
+  .confetti-piece{
+    position: fixed; top: -20px; width: 10px; height: 16px; opacity: 0.9;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{ transform: translateY(112vh) rotate(720deg); opacity: 0.15; }
+  }
+  .firework{
+    position: fixed; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--fw-color, #c9410c);
+    animation: fireworkBurst 1.1s ease-out forwards;
+  }
+  @keyframes fireworkBurst{
+    0%{ box-shadow: 0 0 0 0 var(--fw-color); opacity: 1; transform: scale(1); }
+    100%{
+      box-shadow:
+        0 -64px 0 -1px var(--fw-color),
+        45px -45px 0 -1px var(--fw-color),
+        64px 0 0 -1px var(--fw-color),
+        45px 45px 0 -1px var(--fw-color),
+        0 64px 0 -1px var(--fw-color),
+        -45px 45px 0 -1px var(--fw-color),
+        -64px 0 0 -1px var(--fw-color),
+        -45px -45px 0 -1px var(--fw-color);
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  @media (max-width: 700px){
+    .top-controls-row{ flex-direction: column; }
+    .end-game-btn{ width: 100%; }
+    .gm-input-row{ flex-direction: column; }
+    .gm-submit-btn{ padding: 14px; }
+  }
+</style>
+</head>
+<body class="in-gioco theme-amber" data-gioco="top10">
+
+<div class="bg-blobs"><span></span><span></span></div>
+<div class="wrong-flash" id="wrongFlash"><span class="x-mark">❌</span></div>
+<div id="confettiLayer"></div>
+
+<nav class="navbar">
+  
+  <span class="nav-title"><span class="dot"></span>🏆 Family Feud</span>
+  <div class="nav-right">
+    <span class="nav-counter" id="counter" style="display:none;">Turno 1</span>
+    <button class="nav-info-btn openInfoBtn" type="button" title="Regole del gioco">ℹ️</button>
+  </div>
+</nav>
+
+<!-- ============ MODAL REGOLE ============ -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal-card">
+    <div class="modal-title">📖 Come si Gioca</div>
+    <p class="modal-note">Stile "Family Feud / Intesa Vincente": Petta gestisce tutto da tastiera, proiettando questa schermata sulla TV.</p>
+    <ol>
+      <li><strong>Squadre a turno:</strong> a ogni manche viene mostrata una categoria (es. "I 10 Paesi più Visitati al Mondo") con 10 caselle coperte, numerate dalla posizione #1 alla #10.</li>
+      <li><strong>Una squadra alla volta</strong> dice ad alta voce un elemento che pensa sia in classifica. Petta digita la risposta nel campo in basso e preme <strong>Invio</strong>.</li>
+      <li><strong>Risposta esatta e presente in classifica:</strong> la casella corrispondente si scopre con un'animazione, la squadra di turno guadagna subito i punti (posizione #1 = 10 punti, #2 = 9 punti… fino a #10 = 1 punto).</li>
+      <li><strong>Risposta sbagliata o non in classifica:</strong> compare una grande ❌ e il turno passa automaticamente alla squadra successiva.</li>
+      <li><strong>Risposta già indovinata</strong> da qualcun altro in precedenza: il gioco avvisa ma <em>non</em> toglie il turno né penalizza — si può riprovare.</li>
+      <li>Il turno ruota sempre alla squadra successiva dopo ogni tentativo (giusto o sbagliato), tranne quando la risposta era già stata trovata.</li>
+      <li>Quando tutte le 10 caselle sono scoperte compare un messaggio di tabellone completato. Petta può anche usare <strong>"Mostra Tutto"</strong> per svelare le caselle rimaste (in un colore diverso, senza punti assegnati): il tabellone resta visibile per essere controllato, poi si preme <strong>"Prossima Categoria"</strong> (evidenziato) quando si è pronti — <strong>senza azzerare</strong> i punteggi.</li>
+      <li>In qualsiasi istante Petta può premere <strong>"🏁 Termina Partita"</strong> (in basso a destra) per chiudere il gioco, proclamare la squadra vincitrice e darle +1 punto gioco 🏆.</li>
+    </ol>
+    <button class="btn btn-primary" id="closeInfoBtn" style="width:100%;">Ho Capito, si Gioca! ▶</button>
+  </div>
+</div>
+
+<!-- ============ OVERLAY ROUND COMPLETATO ============ -->
+<div class="modal-overlay" id="roundCompleteOverlay">
+  <div class="modal-card round-complete-card">
+    <div class="modal-title">🎉 Tabellone Completato! 🎉</div>
+    <p>Tutti gli elementi della categoria sono stati svelati. Punteggi salvi, si va avanti!</p>
+    <button class="btn btn-primary" id="continueBtn" style="width:100%;">Prossima Categoria ▶</button>
+  </div>
+</div>
+
+<!-- ============ SCHERMATA DI SETUP ============ -->
+<main class="stage" id="setupView">
+  <h2 class="question-text">🏆 Family Feud</h2>
+  <button class="btn btn-outline rules-link-btn openInfoBtn" type="button">📖 Leggi le Regole del Gioco</button>
+
+  <h2 class="question-text" style="font-size: clamp(1.2rem, 3vw, 1.7rem);">Quante squadre giocano?</h2>
+  <div class="mode-grid" id="teamCountGrid">
+    <div class="mode-card" data-count="2">2 Squadre</div>
+    <div class="mode-card" data-count="3">3 Squadre</div>
+    <div class="mode-card" data-count="4">4 Squadre</div>
+    <div class="mode-card" data-count="5">5 Squadre</div>
+    <div class="mode-card" data-count="6">6 Squadre</div>
+  </div>
+
+  <div class="teams-setup" id="teamsSetup" style="display:none;"></div>
+
+  <button class="btn btn-primary" id="startBtn" style="display:none;">INIZIA IL GIOCO ▶</button>
+</main>
+
+<!-- ============ SCHERMATA DI GIOCO ============ -->
+<main class="stage" id="gameView" style="display:none;">
+
+  <div class="turn-banner" id="turnBanner"></div>
+
+  <div class="top-controls-row">
+    <div class="score-grid" id="scoreGrid"></div>
+    <button class="end-game-btn" id="endGameBtn" type="button" hidden style="display:none">🏁 Termina Partita</button>
+  </div>
+
+  <div class="category-card">
+    <div class="category-eyebrow">Categoria</div>
+    <div class="category-title" id="categoryTitle">Caricamento…</div>
+    <button class="cat-info-btn" id="catInfoBtn" type="button" title="Cosa si intende e fonte dei dati" aria-label="Cosa si intende e fonte dei dati" aria-expanded="false">i</button>
+    <div class="cat-info-pop" id="catInfoPop"><p id="catInfoCosa"></p><p id="catInfoFonte"></p></div>
+  </div>
+
+  <div class="board-grid" id="boardGrid"></div>
+
+  <div class="gm-feedback" id="gmFeedback"></div>
+
+  <div class="gm-console">
+    <div class="gm-input-row">
+      <input type="text" id="answerInput" placeholder="Risposta della squadra…" maxlength="60" autocomplete="off">
+      <button class="gm-submit-btn" id="submitBtn" type="button">Invia ✔</button>
+    </div>
+    <p class="gm-hint">💡 <kbd>Invio</kbd> per inviare la risposta (vuoto = risposta sbagliata) · <kbd>Esc</kbd> per segnare subito una risposta sbagliata</p>
+    <div class="console-actions">
+      <button class="btn btn-outline" id="wrongBtn">❌ Risposta Sbagliata / Salta Turno</button>
+      <button class="btn btn-outline" id="showAllBtn">👁 Mostra Tutto</button>
+      <button class="btn btn-primary" id="nextCategoryBtn">PROSSIMA CATEGORIA ▶</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ SCHERMATA FINALE ============ -->
+<main class="stage" id="endView" style="display:none;">
+  <div class="winner-card">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-title" id="winnerTitle">La Squadra X Vince!</div>
+    <div class="winner-score" id="winnerScoreLine"></div>
+  </div>
+
+  <div class="final-rank-list" id="finalRankList"></div>
+
+  <button class="btn btn-primary" id="newGameBtn">🔁 Nuova Partita</button>
+</main>
+
+<script>
+  /* =========================================================
+     DATABASE CATEGORIE — ogni voce ha id, titolo mostrato a
+     schermo, info (cosa si intende e fonte, senza nomi in lista
+     per non svelare le risposte) e una Top 10 già ordinata dalla posizione #1
+     (10 punti) alla posizione #10 (1 punto). Ogni elemento ha
+     un nome canonico "name" e un elenco opzionale di risposte
+     alternative accettate "alt" (sinonimi, nomi in inglese,
+     abbreviazioni). Aggiungi nuove categorie qui per espandere
+     il gioco: non serve toccare altro codice.
+     ========================================================= */
+  const CATEGORIES = [
+    {
+      id: "paesi-popolosi",
+      title: "I 10 Paesi più Popolosi al Mondo",
+      info: { cosa: "Abitanti totali di ogni Paese, stima 2024.", fonte: "ONU, World Population Prospects 2024." },
+      items: [
+        { name: "India" },
+        { name: "Cina", alt: ["Repubblica Popolare Cinese"] },
+        { name: "Stati Uniti", alt: ["USA", "America", "Stati Uniti d'America"] },
+        { name: "Indonesia" },
+        { name: "Pakistan" },
+        { name: "Nigeria" },
+        { name: "Brasile" },
+        { name: "Bangladesh" },
+        { name: "Russia", alt: ["Federazione Russa"] },
+        { name: "Etiopia", alt: ["Ethiopia"] }
+      ]
+    },
+    {
+      id: "paesi-visitati",
+      title: "I 10 Paesi più Visitati al Mondo",
+      info: { cosa: "Arrivi di turisti stranieri nel 2024, non i turisti interni. Mancano i Paesi che non hanno pubblicato il dato 2024.", fonte: "UN Tourism, tramite Wikipedia (World Tourism rankings)." },
+      items: [
+        { name: "Francia" },
+        { name: "Spagna" },
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Turchia" },
+        { name: "Italia" },
+        { name: "Messico" },
+        { name: "Regno Unito", alt: ["UK", "Inghilterra", "Gran Bretagna"] },
+        { name: "Germania" },
+        { name: "Giappone", alt: ["Japan"] },
+        { name: "Grecia" }
+      ]
+    },
+    {
+      id: "fiumi-lunghi",
+      title: "I 10 Fiumi più Lunghi del Mondo",
+      info: { cosa: "Lunghezza dell'intero sistema fluviale, affluente più lungo compreso. Le misure variano tra le fonti.", fonte: "Wikipedia (List of river systems by length)." },
+      items: [
+        { name: "Nilo" },
+        { name: "Rio delle Amazzoni", alt: ["Amazzoni", "Amazzonia", "Rio Amazzoni"] },
+        { name: "Yangtze", alt: ["Fiume Azzurro", "Chang Jiang"] },
+        { name: "Mississippi", alt: ["Mississippi-Missouri", "Missouri"] },
+        { name: "Yenisei", alt: ["Enisei"] },
+        { name: "Fiume Giallo", alt: ["Huang He", "Fiume Giallo Huang He"] },
+        { name: "Ob-Irtysh", alt: ["Ob", "Irtysh"] },
+        { name: "Rio della Plata", alt: ["Parana", "Paraná"] },
+        { name: "Congo", alt: ["Fiume Congo"] },
+        { name: "Amur", alt: ["Fiume Amur"] }
+      ]
+    },
+    {
+      id: "montagne-alte",
+      title: "Le 10 Montagne più Alte del Mondo",
+      info: { cosa: "Altezza sul livello del mare.", fonte: "Misure ufficiali delle vette, tramite Wikipedia." },
+      items: [
+        { name: "Everest", alt: ["Monte Everest"] },
+        { name: "K2", alt: ["Chogori"] },
+        { name: "Kangchenjunga" },
+        { name: "Lhotse" },
+        { name: "Makalu" },
+        { name: "Cho Oyu" },
+        { name: "Dhaulagiri" },
+        { name: "Manaslu" },
+        { name: "Nanga Parbat" },
+        { name: "Annapurna" }
+      ]
+    },
+    {
+      id: "animali-veloci",
+      title: "I 10 Animali Terrestri più Veloci",
+      info: { cosa: "Velocità massima di punta sulla terraferma. Sono stime e cambiano molto tra le fonti, soprattutto nella parte bassa.", fonte: "Stime divulgative: ordine indicativo." },
+      items: [
+        { name: "Ghepardo", alt: ["Cheetah"] },
+        { name: "Antilope Pronghorn", alt: ["Pronghorn"] },
+        { name: "Springbok" },
+        { name: "Gnu", alt: ["Wildebeest"] },
+        { name: "Leone" },
+        { name: "Gazzella di Thomson", alt: ["Gazzella"] },
+        { name: "Cavallo", alt: ["Cavallo Purosangue"] },
+        { name: "Coyote" },
+        { name: "Iena Maculata", alt: ["Iena"] },
+        { name: "Canguro Rosso", alt: ["Canguro"] }
+      ]
+    },
+    {
+      id: "film-incasso",
+      title: "I 10 Film col Maggior Incasso di Sempre",
+      info: { cosa: "Incasso mondiale in dollari, senza correggere per l'inflazione. Alcuni film erano ancora in sala a novembre 2026.", fonte: "Box Office Mojo, tramite Wikipedia (novembre 2026)." },
+      items: [
+        { name: "Avatar" },
+        { name: "Avengers: Endgame", alt: ["Endgame"] },
+        { name: "Spider-Man: Brand New Day", alt: ["Brand New Day"] },
+        { name: "Avatar: La Via dell'Acqua", alt: ["Avatar 2", "The Way of Water"] },
+        { name: "Titanic" },
+        { name: "Ne Zha 2", alt: ["Nezha 2"] },
+        { name: "Star Wars: Il Risveglio della Forza", alt: ["The Force Awakens", "Star Wars 7"] },
+        { name: "Avengers: Infinity War", alt: ["Infinity War"] },
+        { name: "Spider-Man: No Way Home", alt: ["No Way Home"] },
+        { name: "Zootropolis 2", alt: ["Zootopia 2"] }
+      ]
+    },
+    {
+      id: "lingue-parlate",
+      title: "Le 10 Lingue più Parlate al Mondo",
+      info: { cosa: "Totale dei parlanti, madrelingua e come seconda lingua. Per le lingue con molti dialetti conta la forma standard.", fonte: "Ethnologue, tramite Wikipedia." },
+      items: [
+        { name: "Inglese", alt: ["English"] },
+        { name: "Cinese Mandarino", alt: ["Mandarino", "Cinese"] },
+        { name: "Hindi" },
+        { name: "Spagnolo", alt: ["Castigliano"] },
+        { name: "Arabo", alt: ["Arabo Standard"] },
+        { name: "Francese" },
+        { name: "Bengalese", alt: ["Bengali"] },
+        { name: "Portoghese" },
+        { name: "Indonesiano", alt: ["Indonesian", "Bahasa"] },
+        { name: "Urdu" }
+      ]
+    },
+    {
+      id: "elementi-crosta",
+      title: "I 10 Elementi più Abbondanti nella Crosta Terrestre",
+      info: { cosa: "Percentuale sul peso della crosta terrestre, non sul numero di atomi.", fonte: "CRC Handbook of Chemistry and Physics." },
+      items: [
+        { name: "Ossigeno" },
+        { name: "Silicio" },
+        { name: "Alluminio" },
+        { name: "Ferro" },
+        { name: "Calcio" },
+        { name: "Sodio" },
+        { name: "Magnesio" },
+        { name: "Potassio" },
+        { name: "Titanio" },
+        { name: "Idrogeno" }
+      ]
+    },
+    {
+      id: "citta-italiane-popolose",
+      title: "Le 10 Città più Popolose d'Italia",
+      info: { cosa: "Abitanti del solo Comune, non dell'area metropolitana.", fonte: "ISTAT." },
+      items: [
+        { name: "Roma" },
+        { name: "Milano" },
+        { name: "Napoli" },
+        { name: "Torino" },
+        { name: "Palermo" },
+        { name: "Genova" },
+        { name: "Bologna" },
+        { name: "Firenze" },
+        { name: "Bari" },
+        { name: "Catania" }
+      ]
+    },
+    {
+      id: "aziende-valore",
+      title: "Le 10 Aziende di Maggior Valore in Borsa",
+      info: { cosa: "Capitalizzazione di borsa, che cambia ogni giorno. Foto a fine settembre 2026.", fonte: "Wikipedia (List of public corporations by market capitalization)." },
+      items: [
+        { name: "Nvidia" },
+        { name: "Apple" },
+        { name: "Alphabet", alt: ["Google"] },
+        { name: "Microsoft" },
+        { name: "Amazon" },
+        { name: "TSMC", alt: ["Taiwan Semiconductor"] },
+        { name: "SpaceX", alt: ["Space X"] },
+        { name: "Meta", alt: ["Facebook", "Meta Platforms"] },
+        { name: "Broadcom" },
+        { name: "Tesla" }
+      ]
+    },
+    {
+      id: "corpi-sistema-solare",
+      title: "I 10 Corpi Celesti più Grandi del Sistema Solare",
+      info: { cosa: "Per diametro, non per massa. Comprende stella, pianeti e lune.", fonte: "Dati NASA." },
+      items: [
+        { name: "Sole" },
+        { name: "Giove" },
+        { name: "Saturno" },
+        { name: "Urano" },
+        { name: "Nettuno" },
+        { name: "Terra" },
+        { name: "Venere" },
+        { name: "Marte" },
+        { name: "Ganimede", alt: ["Ganymede"] },
+        { name: "Titano", alt: ["Titan"] }
+      ]
+    },
+    {
+      id: "champions-league-titoli",
+      title: "Le 10 Squadre con più Titoli di Champions League",
+      info: { cosa: "Titoli vinti compresa la vecchia Coppa dei Campioni, fino al 2026. A 2 titoli ci sono altre squadre a pari merito non in lista.", fonte: "UEFA, tramite Wikipedia." },
+      items: [
+        { name: "Real Madrid" },
+        { name: "Milan", alt: ["AC Milan"] },
+        { name: "Liverpool" },
+        { name: "Bayern Monaco", alt: ["Bayern Monaco di Baviera", "Bayern"] },
+        { name: "Barcellona", alt: ["FC Barcellona"] },
+        { name: "Ajax" },
+        { name: "Manchester United", alt: ["Man United", "Man Utd"] },
+        { name: "Inter", alt: ["Inter Milan", "Internazionale"] },
+        { name: "Juventus" },
+        { name: "Chelsea" }
+      ]
+    },
+    {
+      id: "tennisti-slam",
+      title: "I 10 Tennisti con più Titoli Slam (singolare maschile)",
+      info: { cosa: "Titoli Slam in singolare maschile, era pre-Open compresa. All'ultimo posto ci sono altri tennisti a pari merito (8 titoli).", fonte: "Wikipedia (List of Grand Slam men's singles champions)." },
+      items: [
+        { name: "Novak Djokovic", alt: ["Djokovic"] },
+        { name: "Rafael Nadal", alt: ["Nadal"] },
+        { name: "Roger Federer", alt: ["Federer"] },
+        { name: "Pete Sampras", alt: ["Sampras"] },
+        { name: "Roy Emerson", alt: ["Emerson"] },
+        { name: "Björn Borg", alt: ["Bjorn Borg", "Borg"] },
+        { name: "Rod Laver", alt: ["Laver"] },
+        { name: "Bill Tilden", alt: ["Tilden"] },
+        { name: "Andre Agassi", alt: ["Agassi"] },
+        { name: "Jimmy Connors", alt: ["Connors"] }
+      ]
+    },
+    {
+      id: "medaglie-olimpiche-nazioni",
+      title: "Le 10 Nazioni con più Medaglie Olimpiche Estive di Sempre",
+      info: { cosa: "Totale medaglie alle Olimpiadi estive fino a Parigi 2024. Gli Stati scomparsi contano a parte, non si sommano a quelli attuali.", fonte: "Wikipedia (All-time Olympic Games medal table)." },
+      items: [
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Unione Sovietica", alt: ["URSS"] },
+        { name: "Gran Bretagna", alt: ["Regno Unito", "UK"] },
+        { name: "Francia" },
+        { name: "Cina" },
+        { name: "Germania" },
+        { name: "Italia" },
+        { name: "Australia" },
+        { name: "Giappone", alt: ["Japan"] },
+        { name: "Ungheria" }
+      ]
+    },
+    {
+      id: "deserti-grandi",
+      title: "I 10 Deserti più Grandi del Mondo",
+      info: { cosa: "Vale la definizione scientifica di deserto, cioè zone con pochissime precipitazioni: contano anche quelli polari.", fonte: "Wikipedia (List of deserts by area)." },
+      items: [
+        { name: "Antartico", alt: ["Deserto Antartico", "Antartide"] },
+        { name: "Artico", alt: ["Deserto Artico"] },
+        { name: "Sahara" },
+        { name: "Arabico", alt: ["Deserto Arabico", "Arabia"] },
+        { name: "Grande Deserto Australiano", alt: ["Australiano", "Great Australian"] },
+        { name: "Gobi" },
+        { name: "Kalahari" },
+        { name: "Patagonia", alt: ["Deserto della Patagonia"] },
+        { name: "Siria", alt: ["Deserto Siriano"] },
+        { name: "Gran Bacino", alt: ["Great Basin", "Grande Bacino"] }
+      ]
+    },
+    {
+      id: "paesi-grandi-superficie",
+      title: "I 10 Paesi più Grandi del Mondo per Superficie",
+      info: { cosa: "Superficie totale, acque interne comprese. Con altri metodi il 3° e il 4° posto si invertono.", fonte: "CIA World Factbook." },
+      items: [
+        { name: "Russia" },
+        { name: "Canada" },
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Cina" },
+        { name: "Brasile" },
+        { name: "Australia" },
+        { name: "India" },
+        { name: "Argentina" },
+        { name: "Kazakhstan" },
+        { name: "Algeria" }
+      ]
+    },
+    {
+      id: "paesi-piccoli-superficie",
+      title: "I 10 Paesi più Piccoli del Mondo per Superficie",
+      info: { cosa: "Solo Stati sovrani, dal più piccolo.", fonte: "CIA World Factbook." },
+      items: [
+        { name: "Città del Vaticano", alt: ["Vaticano"] },
+        { name: "Monaco" },
+        { name: "Nauru" },
+        { name: "Tuvalu" },
+        { name: "San Marino" },
+        { name: "Liechtenstein" },
+        { name: "Isole Marshall", alt: ["Marshall"] },
+        { name: "Saint Kitts e Nevis", alt: ["Saint Kitts", "San Cristoforo e Nevis"] },
+        { name: "Maldive" },
+        { name: "Malta" }
+      ]
+    },
+    {
+      id: "grattacieli-alti",
+      title: "I 10 Grattacieli più Alti del Mondo",
+      info: { cosa: "Solo grattacieli completati, altezza architettonica (antenne escluse).", fonte: "CTBUH (Council on Tall Buildings)." },
+      items: [
+        { name: "Burj Khalifa" },
+        { name: "Merdeka 118" },
+        { name: "Shanghai Tower" },
+        { name: "Abraj Al-Bait", alt: ["Torre dell'Orologio della Mecca", "Mecca Royal Clock Tower"] },
+        { name: "Ping An Finance Center" },
+        { name: "Lotte World Tower" },
+        { name: "One World Trade Center" },
+        { name: "Guangzhou CTF Finance Centre" },
+        { name: "Tianjin CTF Finance Centre" },
+        { name: "CITIC Tower" }
+      ]
+    },
+    {
+      id: "laghi-grandi",
+      title: "I 10 Laghi più Grandi del Mondo per Superficie",
+      info: { cosa: "Superficie, non volume. Comprende anche specchi d'acqua chiusi chiamati mari.", fonte: "Wikipedia (List of lakes by area)." },
+      items: [
+        { name: "Mar Caspio", alt: ["Caspio"] },
+        { name: "Lago Superiore" },
+        { name: "Lago Vittoria" },
+        { name: "Lago Huron" },
+        { name: "Lago Michigan" },
+        { name: "Lago Tanganica" },
+        { name: "Lago Baikal" },
+        { name: "Grande Lago degli Orsi" },
+        { name: "Lago Malawi", alt: ["Lago Niassa"] },
+        { name: "Grande Lago degli Schiavi" }
+      ]
+    },
+    {
+      id: "oceani-mari-grandi",
+      title: "I 10 Mari e Oceani più Grandi del Mondo",
+      info: { cosa: "Superficie. Prima gli oceani, poi i mari. Le aree dei mari cambiano un po' tra le fonti.", fonte: "Wikipedia (List of seas)." },
+      items: [
+        { name: "Oceano Pacifico", alt: ["Pacifico"] },
+        { name: "Oceano Atlantico", alt: ["Atlantico"] },
+        { name: "Oceano Indiano", alt: ["Indiano"] },
+        { name: "Oceano Antartico", alt: ["Oceano Meridionale", "Antartico"] },
+        { name: "Oceano Artico", alt: ["Artico"] },
+        { name: "Mar delle Filippine", alt: ["Filippine", "Philippine Sea"] },
+        { name: "Mar dei Coralli", alt: ["Coralli", "Coral Sea"] },
+        { name: "Mar Arabico", alt: ["Mare Arabico", "Arabian Sea"] },
+        { name: "Mar dei Sargassi", alt: ["Sargassi"] },
+        { name: "Mar Cinese Meridionale" }
+      ]
+    },
+    {
+      id: "monumenti-visitati",
+      title: "I 10 Monumenti più Visitati al Mondo",
+      info: { cosa: "Visitatori annui. Non esiste una classifica ufficiale e molti siti non contano gli ingressi.", fonte: "Stima: ordine indicativo." },
+      items: [
+        { name: "Grande Muraglia Cinese", alt: ["Muraglia Cinese"] },
+        { name: "Colosseo" },
+        { name: "Torre Eiffel", alt: ["Eiffel"] },
+        { name: "Taj Mahal" },
+        { name: "Statua della Libertà" },
+        { name: "Machu Picchu" },
+        { name: "Petra" },
+        { name: "Piramidi di Giza", alt: ["Piramidi d'Egitto", "Giza"] },
+        { name: "Cristo Redentore" },
+        { name: "Alhambra" }
+      ]
+    },
+    {
+      id: "animali-grandi-peso",
+      title: "I 10 Animali più Grandi del Mondo per Peso",
+      info: { cosa: "Lista semplificata per dare varietà: non è la classifica scientifica, dove i primi posti sarebbero tutti dello stesso gruppo. Peso massimo stimato.", fonte: "Stime divulgative: ordine indicativo." },
+      items: [
+        { name: "Balenottera Azzurra", alt: ["Balena Azzurra"] },
+        { name: "Balena Franca" },
+        { name: "Balenottera Comune" },
+        { name: "Capodoglio" },
+        { name: "Squalo Balena" },
+        { name: "Orca" },
+        { name: "Elefante Africano", alt: ["Elefante"] },
+        { name: "Ippopotamo" },
+        { name: "Rinoceronte Bianco", alt: ["Rinoceronte"] },
+        { name: "Giraffa" }
+      ]
+    },
+    {
+      id: "razze-cane-diffuse",
+      title: "Le 10 Razze di Cane più Diffuse al Mondo",
+      info: { cosa: "Non esiste un censimento mondiale delle razze: i dati nazionali cambiano molto da Paese a Paese.", fonte: "Stima: ordine indicativo." },
+      items: [
+        { name: "Labrador Retriever", alt: ["Labrador"] },
+        { name: "Pastore Tedesco" },
+        { name: "Golden Retriever" },
+        { name: "Bulldog Francese" },
+        { name: "Bulldog Inglese" },
+        { name: "Barboncino", alt: ["Poodle"] },
+        { name: "Beagle" },
+        { name: "Rottweiler" },
+        { name: "Yorkshire Terrier", alt: ["Yorkshire"] },
+        { name: "Boxer" }
+      ]
+    },
+    {
+      id: "social-piu-utenti",
+      title: "I 10 Social Network con più Utenti Attivi al Mondo",
+      info: { cosa: "Utenti attivi al mese dichiarati o stimati. Le app di chat contano come social.", fonte: "Wikipedia (List of social platforms), dati 2025-26." },
+      items: [
+        { name: "Facebook" },
+        { name: "YouTube" },
+        { name: "WhatsApp" },
+        { name: "Instagram" },
+        { name: "TikTok" },
+        { name: "WeChat" },
+        { name: "Facebook Messenger", alt: ["Messenger"] },
+        { name: "Telegram" },
+        { name: "LinkedIn", alt: ["Linked In"] },
+        { name: "Snapchat" }
+      ]
+    },
+    {
+      id: "valute-forti",
+      title: "Le 10 Valute più Forti al Mondo (rispetto al Dollaro USA)",
+      info: { cosa: "Quanti dollari vale 1 unità di valuta. Indica il valore nominale, non la solidità dell'economia.", fonte: "Classifica Forbes Advisor." },
+      items: [
+        { name: "Dinaro Kuwaitiano", alt: ["Dinaro del Kuwait"] },
+        { name: "Dinaro Bahreinita", alt: ["Dinaro del Bahrein"] },
+        { name: "Rial Omanita", alt: ["Rial dell'Oman"] },
+        { name: "Dinaro Giordano", alt: ["Dinaro della Giordania"] },
+        { name: "Sterlina Britannica", alt: ["Sterlina", "Pound"] },
+        { name: "Sterlina di Gibilterra", alt: ["Gibilterra", "Gibraltar"] },
+        { name: "Dollaro delle Cayman", alt: ["Cayman", "Dollaro Cayman"] },
+        { name: "Franco Svizzero" },
+        { name: "Euro" },
+        { name: "Dollaro USA", alt: ["Dollaro Americano", "Dollaro"] }
+      ]
+    },
+    {
+      id: "nobel-nazioni",
+      title: "Le 10 Nazioni con più Premi Nobel nella Storia",
+      info: { cosa: "Premiati per Paese. Chi ha più nazionalità può contare per più Paesi, quindi i conteggi variano tra le fonti. A pari merito 5°-6° e 7°-8°.", fonte: "Wikipedia (List of Nobel laureates by country), ottobre 2026." },
+      items: [
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Regno Unito", alt: ["Gran Bretagna", "UK"] },
+        { name: "Germania" },
+        { name: "Francia" },
+        { name: "Giappone" },
+        { name: "Svezia" },
+        { name: "Russia" },
+        { name: "Canada" },
+        { name: "Svizzera" },
+        { name: "Austria" }
+      ]
+    },
+    {
+      id: "film-animazione-incasso",
+      title: "I 10 Film d'Animazione col Maggior Incasso di Sempre",
+      info: { cosa: "Incasso mondiale in dollari, senza inflazione. Include anche film in CGI fotorealistica, che non tutti considerano animazione.", fonte: "Box Office, tramite Wikipedia (novembre 2026)." },
+      items: [
+        { name: "Ne Zha 2", alt: ["Nezha 2"] },
+        { name: "Zootropolis 2", alt: ["Zootopia 2"] },
+        { name: "Inside Out 2" },
+        { name: "Il Re Leone (2019)", alt: ["Il Re Leone", "Re Leone", "The Lion King"] },
+        { name: "Frozen II", alt: ["Frozen 2"] },
+        { name: "Super Mario Bros. - Il Film", alt: ["Super Mario", "Super Mario Bros", "Mario"] },
+        { name: "Frozen", alt: ["Frozen - Il Regno di Ghiaccio"] },
+        { name: "Gli Incredibili 2", alt: ["Incredibles 2"] },
+        { name: "Minions", alt: ["I Minions"] },
+        { name: "Toy Story 5" }
+      ]
+    },
+    {
+      id: "album-venduti",
+      title: "I 10 Album Musicali più Venduti di Sempre",
+      info: { cosa: "Copie dichiarate nel mondo. Sono stime, molto più alte delle copie certificate.", fonte: "Wikipedia (List of best-selling albums)." },
+      items: [
+        { name: "Thriller", alt: ["Michael Jackson"] },
+        { name: "Back in Black", alt: ["AC/DC"] },
+        { name: "The Bodyguard", alt: ["Whitney Houston"] },
+        { name: "The Dark Side of the Moon", alt: ["Pink Floyd"] },
+        { name: "Their Greatest Hits 1971-1975", alt: ["Eagles"] },
+        { name: "Hotel California" },
+        { name: "Come On Over", alt: ["Shania Twain"] },
+        { name: "Rumours", alt: ["Fleetwood Mac"] },
+        { name: "Bat Out of Hell", alt: ["Meat Loaf"] },
+        { name: "Saturday Night Fever" }
+      ]
+    },
+    {
+      id: "alimenti-prodotti",
+      title: "I 10 Alimenti più Prodotti al Mondo (in tonnellate)",
+      info: { cosa: "Tonnellate di raccolto all'anno. Solo coltivazioni: latte e carne esclusi.", fonte: "FAOSTAT (FAO), dati recenti." },
+      items: [
+        { name: "Canna da Zucchero" },
+        { name: "Mais" },
+        { name: "Grano", alt: ["Frumento"] },
+        { name: "Riso" },
+        { name: "Palma da Olio", alt: ["Olio di Palma", "Palma"] },
+        { name: "Patate" },
+        { name: "Soia" },
+        { name: "Manioca", alt: ["Cassava"] },
+        { name: "Barbabietola da Zucchero" },
+        { name: "Pomodoro" }
+      ]
+    },
+    {
+      id: "aeroporti-trafficati",
+      title: "I 10 Aeroporti più Trafficati al Mondo",
+      info: { cosa: "Passeggeri totali nel 2024, voli interni compresi.", fonte: "ACI World, classifica 2024." },
+      items: [
+        { name: "Hartsfield-Jackson Atlanta", alt: ["Atlanta"] },
+        { name: "Dubai International", alt: ["Dubai"] },
+        { name: "Dallas/Fort Worth", alt: ["Dallas"] },
+        { name: "Tokyo Haneda", alt: ["Haneda", "Tokyo"] },
+        { name: "Londra Heathrow", alt: ["Heathrow", "Londra"] },
+        { name: "Denver International", alt: ["Denver"] },
+        { name: "Istanbul Airport", alt: ["Istanbul"] },
+        { name: "O'Hare Chicago", alt: ["Chicago"] },
+        { name: "Indira Gandhi Delhi", alt: ["Delhi"] },
+        { name: "Shanghai Pudong", alt: ["Shanghai", "Pudong"] }
+      ]
+    },
+    {
+      id: "canali-youtube-iscritti",
+      title: "I 10 Canali YouTube con più Iscritti al Mondo",
+      info: { cosa: "Iscritti al canale a novembre 2026, non visualizzazioni. Cambia di continuo.", fonte: "Wikipedia (List of most-subscribed YouTube channels)." },
+      items: [
+        { name: "MrBeast" },
+        { name: "T-Series" },
+        { name: "Cocomelon" },
+        { name: "SET India" },
+        { name: "Vlad and Niki" },
+        { name: "Stokes Twins", alt: ["Stokes"] },
+        { name: "Kids Diana Show" },
+        { name: "KimPro", alt: ["Kim Pro"] },
+        { name: "Like Nastya" },
+        { name: "Alejo Igoa", alt: ["Alejo"] }
+      ]
+    },
+    {
+      id: "paesi-densita-popolazione",
+      title: "I 10 Paesi più Densamente Popolati al Mondo",
+      info: { cosa: "Abitanti per km². Solo Stati, anche se riconosciuti in parte: esclusi territori come Macao e Hong Kong.", fonte: "Wikipedia (List of countries and dependencies by population density)." },
+      items: [
+        { name: "Monaco" },
+        { name: "Singapore" },
+        { name: "Città del Vaticano", alt: ["Vaticano", "Vatican"] },
+        { name: "Bahrein" },
+        { name: "Maldive" },
+        { name: "Malta" },
+        { name: "Bangladesh" },
+        { name: "Palestina", alt: ["Palestine"] },
+        { name: "Barbados" },
+        { name: "Taiwan" }
+      ]
+    },
+    {
+      id: "isole-grandi",
+      title: "Le 10 Isole più Grandi del Mondo",
+      info: { cosa: "Superficie della sola isola. I continenti non contano.", fonte: "Wikipedia (List of islands by area)." },
+      items: [
+        { name: "Groenlandia" },
+        { name: "Nuova Guinea" },
+        { name: "Borneo" },
+        { name: "Madagascar" },
+        { name: "Isola di Baffin", alt: ["Baffin"] },
+        { name: "Sumatra" },
+        { name: "Honshu" },
+        { name: "Isola di Vittoria", alt: ["Vittoria"] },
+        { name: "Gran Bretagna", alt: ["Regno Unito"] },
+        { name: "Terra di Ellesmere", alt: ["Ellesmere"] }
+      ]
+    },
+    {
+      id: "paesi-produttori-petrolio",
+      title: "I 10 Paesi Produttori di Petrolio più Grandi al Mondo",
+      info: { cosa: "Produzione del 2023 in barili al giorno, compresi altri liquidi petroliferi e biocarburanti.", fonte: "EIA (agenzia USA per l'energia)." },
+      items: [
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Arabia Saudita" },
+        { name: "Russia" },
+        { name: "Canada" },
+        { name: "Cina" },
+        { name: "Iraq" },
+        { name: "Brasile" },
+        { name: "Emirati Arabi Uniti", alt: ["Emirati Arabi"] },
+        { name: "Iran" },
+        { name: "Kuwait" }
+      ]
+    },
+    {
+      id: "citta-popolose-mondo",
+      title: "Le 10 Città più Popolose al Mondo (Area Metropolitana)",
+      info: { cosa: "Area metropolitana, non Comune. Con il nuovo metodo ONU del 2025 l'ordine cambia molto: Giacarta sarebbe prima.", fonte: "ONU, World Urbanization Prospects 2018 (stime al 2025)." },
+      items: [
+        { name: "Tokyo" },
+        { name: "Delhi" },
+        { name: "Shanghai" },
+        { name: "Dhaka" },
+        { name: "San Paolo", alt: ["Sao Paulo"] },
+        { name: "Il Cairo", alt: ["Cairo"] },
+        { name: "Città del Messico", alt: ["Mexico City"] },
+        { name: "Pechino", alt: ["Beijing"] },
+        { name: "Mumbai" },
+        { name: "Osaka" }
+      ]
+    },
+    {
+      id: "sport-piu-seguiti",
+      title: "Gli Sport più Seguiti al Mondo (per tifosi stimati)",
+      info: { cosa: "Tifosi stimati nel mondo. Sono cifre approssimative, senza una misura ufficiale.", fonte: "Stime WorldAtlas: ordine indicativo." },
+      items: [
+        { name: "Calcio" },
+        { name: "Cricket" },
+        { name: "Hockey su Prato" },
+        { name: "Tennis" },
+        { name: "Pallavolo" },
+        { name: "Tennis Tavolo", alt: ["Ping Pong"] },
+        { name: "Basket", alt: ["Pallacanestro"] },
+        { name: "Baseball" },
+        { name: "Rugby" },
+        { name: "Golf" }
+      ]
+    },
+    {
+      id: "auto-vendute",
+      title: "Le 10 Auto più Vendute di Sempre (modelli)",
+      info: { cosa: "Modelli venduti in tutte le generazioni dello stesso nome, a livello mondiale.", fonte: "Wikipedia (List of best-selling automobiles)." },
+      items: [
+        { name: "Toyota Corolla", alt: ["Corolla"] },
+        { name: "Ford F-Series", alt: ["Ford F-150"] },
+        { name: "Volkswagen Golf", alt: ["VW Golf", "Golf"] },
+        { name: "Volkswagen Passat", alt: ["Passat"] },
+        { name: "Honda Civic", alt: ["Civic"] },
+        { name: "Toyota Camry", alt: ["Camry"] },
+        { name: "Ford Fiesta", alt: ["Fiesta"] },
+        { name: "Volkswagen Maggiolino", alt: ["VW Beetle", "Maggiolino", "Beetle"] },
+        { name: "Toyota Hilux", alt: ["Hilux"] },
+        { name: "Honda Accord", alt: ["Accord"] }
+      ]
+    },
+    {
+      id: "fiumi-lunghi-italia",
+      title: "I 10 Fiumi più Lunghi d'Italia",
+      info: { cosa: "Lunghezza totale del corso, anche fuori dall'Italia se il fiume nasce all'estero.", fonte: "Wikipedia (Fiumi d'Italia)." },
+      items: [
+        { name: "Po" },
+        { name: "Adige" },
+        { name: "Tevere" },
+        { name: "Adda" },
+        { name: "Oglio" },
+        { name: "Tanaro" },
+        { name: "Ticino" },
+        { name: "Arno" },
+        { name: "Piave" },
+        { name: "Reno" }
+      ]
+    },
+    {
+      id: "vette-alte-italia",
+      title: "Le 10 Vette più Alte d'Italia",
+      info: { cosa: "Una vetta per ogni grande gruppo montuoso: i 4000 italiani sono molti di più. Comprende vette di confine.", fonte: "Lista semplificata, altezze da Wikipedia." },
+      items: [
+        { name: "Monte Bianco" },
+        { name: "Monte Rosa", alt: ["Punta Dufour"] },
+        { name: "Cervino" },
+        { name: "Gran Paradiso" },
+        { name: "Bernina", alt: ["Pizzo Bernina"] },
+        { name: "Ortles" },
+        { name: "Monviso", alt: ["Monte Viso"] },
+        { name: "Presanella" },
+        { name: "Adamello" },
+        { name: "Marmolada" }
+      ]
+    },
+    {
+      id: "isole-italiane-grandi",
+      title: "Le 10 Isole Italiane più Grandi",
+      info: { cosa: "Superficie della singola isola.", fonte: "Wikipedia (Isole d'Italia)." },
+      items: [
+        { name: "Sicilia" },
+        { name: "Sardegna" },
+        { name: "Elba", alt: ["Isola d'Elba"] },
+        { name: "Sant'Antioco" },
+        { name: "Pantelleria" },
+        { name: "Isola di San Pietro", alt: ["San Pietro"] },
+        { name: "Ischia", alt: ["Isola d'Ischia"] },
+        { name: "Lipari" },
+        { name: "Salina", alt: ["Isola di Salina"] },
+        { name: "Vulcano", alt: ["Isola di Vulcano"] }
+      ]
+    },
+    {
+      id: "paesi-piu-isole",
+      title: "I 10 Paesi con il Maggior Numero di Isole",
+      info: { cosa: "Conteggio stimato: dipende da cosa si considera isola, e alcune fonti danno numeri diversi.", fonte: "Stime WorldAtlas: ordine indicativo." },
+      items: [
+        { name: "Svezia" },
+        { name: "Norvegia" },
+        { name: "Finlandia" },
+        { name: "Canada" },
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Indonesia" },
+        { name: "Australia" },
+        { name: "Filippine" },
+        { name: "Giappone" },
+        { name: "Cile" }
+      ]
+    },
+    {
+      id: "alimenti-consumati-volume",
+      title: "I 10 Alimenti più Consumati al Mondo per Volume",
+      info: { cosa: "Quantità mangiate o usate nel mondo. Non c'è una classifica ufficiale unica.", fonte: "Stima: ordine indicativo." },
+      items: [
+        { name: "Riso" },
+        { name: "Grano", alt: ["Frumento"] },
+        { name: "Mais" },
+        { name: "Patate" },
+        { name: "Canna da Zucchero" },
+        { name: "Cassava", alt: ["Manioca"] },
+        { name: "Semi di Soia", alt: ["Soia"] },
+        { name: "Pomodori", alt: ["Pomodoro"] },
+        { name: "Banane", alt: ["Banana"] },
+        { name: "Cipolle", alt: ["Cipolla"] }
+      ]
+    },
+    {
+      id: "alimenti-piu-caloriche",
+      title: "I 10 Alimenti con più Calorie (Kcal per 100g)",
+      info: { cosa: "Kcal per 100 g. È una selezione di alimenti comuni, non l'elenco completo: esistono altri grassi e frutta secca altrettanto calorici.", fonte: "USDA FoodData Central." },
+      items: [
+        { name: "Lardo" },
+        { name: "Olio d'Oliva", alt: ["Olio Vegetale", "Olio"] },
+        { name: "Burro Chiarificato", alt: ["Ghee"] },
+        { name: "Noci di Macadamia", alt: ["Macadamia"] },
+        { name: "Burro" },
+        { name: "Noci del Brasile" },
+        { name: "Cioccolato Fondente 85%", alt: ["Cioccolato Fondente"] },
+        { name: "Burro di Arachidi", alt: ["Peanut Butter"] },
+        { name: "Semi di Girasole" },
+        { name: "Anacardi" }
+      ]
+    },
+    {
+      id: "marcatori-prolifici-calcio",
+      title: "I 10 Marcatori più Prolifici della Storia del Calcio",
+      info: { cosa: "Gol ufficiali in carriera tra club e nazionale, amichevoli escluse. I totali storici sono discussi.", fonte: "Wikipedia (List of footballers with 500 or more goals)." },
+      items: [
+        { name: "Cristiano Ronaldo" },
+        { name: "Lionel Messi" },
+        { name: "Josef Bican" },
+        { name: "Romário" },
+        { name: "Pelé" },
+        { name: "Ferenc Puskás" },
+        { name: "Robert Lewandowski" },
+        { name: "Jimmy Jones" },
+        { name: "Gerd Müller" },
+        { name: "Ferenc Deák" }
+      ]
+    },
+    {
+      id: "musei-piu-visitati",
+      title: "I 10 Musei più Visitati al Mondo",
+      info: { cosa: "Visitatori in un anno, 2024 o 2025 secondo l'ultimo dato. Esclusi i siti storici come la Città Proibita, che altre classifiche contano.", fonte: "Wikipedia (List of most-visited museums)." },
+      items: [
+        { name: "Louvre", alt: ["Museo del Louvre"] },
+        { name: "Museo Nazionale della Cina" },
+        { name: "Musei Vaticani", alt: ["Vaticano"] },
+        { name: "Museo di Shenzhen" },
+        { name: "Museo Nazionale della Corea" },
+        { name: "British Museum" },
+        { name: "Museo della Scienza e Tecnologia di Pechino", alt: ["China Science and Technology Museum", "Museo della Scienza di Pechino"] },
+        { name: "Natural History Museum", alt: ["Museo di Storia Naturale di Londra"] },
+        { name: "Metropolitan Museum of Art", alt: ["Met"] },
+        { name: "Museo di Nanchino" }
+      ]
+    },
+    {
+      id: "artisti-rinascimento-italiano",
+      title: "I 10 Artisti Simbolo del Rinascimento Italiano",
+      info: { cosa: "Non è una misura: è una scelta degli artisti più rappresentativi, compresi alcuni precursori.", fonte: "Scelta soggettiva." },
+      items: [
+        { name: "Leonardo da Vinci", alt: ["Leonardo"] },
+        { name: "Michelangelo Buonarroti", alt: ["Michelangelo"] },
+        { name: "Raffaello Sanzio", alt: ["Raffaello"] },
+        { name: "Donatello" },
+        { name: "Sandro Botticelli", alt: ["Botticelli"] },
+        { name: "Tiziano Vecellio", alt: ["Tiziano"] },
+        { name: "Filippo Brunelleschi", alt: ["Brunelleschi"] },
+        { name: "Giotto" },
+        { name: "Masaccio" },
+        { name: "Andrea Mantegna", alt: ["Mantegna"] }
+      ]
+    },
+    {
+      id: "franchise-piu-redditizi",
+      title: "I 10 Franchise Mediatici più Redditizi della Storia",
+      info: { cosa: "Ricavi totali stimati: film, giochi, giocattoli e merchandising.", fonte: "Wikipedia (List of highest-grossing media franchises): stime." },
+      items: [
+        { name: "Pokémon", alt: ["Pokemon"] },
+        { name: "Hello Kitty" },
+        { name: "Winnie the Pooh", alt: ["Winnie Pooh"] },
+        { name: "Topolino & Amici", alt: ["Mickey Mouse", "Topolino"] },
+        { name: "Star Wars", alt: ["Guerre Stellari"] },
+        { name: "Disney Princess", alt: ["Principesse Disney"] },
+        { name: "Anpanman" },
+        { name: "Marvel Cinematic Universe", alt: ["MCU", "Marvel"] },
+        { name: "Barbie" },
+        { name: "Harry Potter", alt: ["Wizarding World"] }
+      ]
+    },
+    {
+      id: "strumenti-orchestra-sinfonica",
+      title: "I 10 Strumenti più Usati nelle Orchestre Sinfoniche",
+      info: { cosa: "Numero tipico di musicisti in un'orchestra sinfonica. Nella seconda metà l'ordine è spesso a pari merito.", fonte: "Organico classico: ordine indicativo." },
+      items: [
+        { name: "Violino" },
+        { name: "Viola" },
+        { name: "Violoncello" },
+        { name: "Contrabbasso" },
+        { name: "Flauto Traverso", alt: ["Flauto"] },
+        { name: "Oboe" },
+        { name: "Clarinetto" },
+        { name: "Fagotto" },
+        { name: "Corno Francese", alt: ["Corno"] },
+        { name: "Tromba" }
+      ]
+    },
+    {
+      id: "unesco-patrimoni",
+      title: "I 10 Paesi con più Siti Patrimonio dell'UNESCO",
+      info: { cosa: "Siti nella Lista del Patrimonio Mondiale, a luglio 2025. Nel 2026 ne sono stati aggiunti altri 25.", fonte: "UNESCO World Heritage Centre." },
+      items: [
+        { name: "Italia" },
+        { name: "Cina" },
+        { name: "Germania" },
+        { name: "Francia" },
+        { name: "Spagna" },
+        { name: "India" },
+        { name: "Messico" },
+        { name: "Regno Unito", alt: ["UK"] },
+        { name: "Russia" },
+        { name: "Iran" }
+      ]
+    },
+    {
+      id: "f1-costruttori-titoli",
+      title: "Le 10 Scuderie con più Titoli Costruttori in Formula 1",
+      info: { cosa: "Mondiali Costruttori, dal 1958 a fine 2025. In fondo ci sono altre scuderie a pari merito con un titolo.", fonte: "FIA, tramite Wikipedia." },
+      items: [
+        { name: "Ferrari" },
+        { name: "McLaren" },
+        { name: "Williams" },
+        { name: "Mercedes" },
+        { name: "Lotus" },
+        { name: "Red Bull Racing", alt: ["Red Bull"] },
+        { name: "Brabham" },
+        { name: "Cooper" },
+        { name: "Renault" },
+        { name: "Benetton" }
+      ]
+    },
+    {
+      id: "serie-a-scudetti",
+      title: "Le 10 Squadre più Titolate della Serie A (Scudetti)",
+      info: { cosa: "Scudetti ufficiali fino al 2025-26, anche di prima della Serie A a girone unico.", fonte: "Albo d'oro FIGC." },
+      items: [
+        { name: "Juventus" },
+        { name: "Inter", alt: ["Inter Milan", "Internazionale"] },
+        { name: "Milan", alt: ["AC Milan"] },
+        { name: "Genoa" },
+        { name: "Torino" },
+        { name: "Bologna" },
+        { name: "Pro Vercelli" },
+        { name: "Napoli" },
+        { name: "Roma", alt: ["AS Roma"] },
+        { name: "Fiorentina" }
+      ]
+    },
+    {
+      id: "cani-piu-intelligenti",
+      title: "I 10 Cani più Intelligenti al Mondo (per razza)",
+      info: { cosa: "Facilità di addestramento e obbedienza, secondo un sondaggio tra giudici. Non è l'intelligenza in generale.", fonte: "Stanley Coren, The Intelligence of Dogs." },
+      items: [
+        { name: "Border Collie" },
+        { name: "Barbone", alt: ["Poodle"] },
+        { name: "Pastore Tedesco" },
+        { name: "Golden Retriever" },
+        { name: "Dobermann", alt: ["Doberman"] },
+        { name: "Shetland Sheepdog", alt: ["Pastore Shetland"] },
+        { name: "Labrador Retriever", alt: ["Labrador"] },
+        { name: "Papillon" },
+        { name: "Rottweiler" },
+        { name: "Bovaro Australiano", alt: ["Australian Cattle Dog", "Cattle Dog", "Cane da Pastore Australiano", "Pastore Australiano"] }
+      ]
+    },
+    {
+      id: "metalli-preziosi-costosi",
+      title: "I 10 Metalli più Preziosi al Mondo (per grammo)",
+      info: { cosa: "Prezzo al grammo a fine ottobre 2026, che cambia spesso. Gli ultimi posti non hanno tutti una quotazione ufficiale.", fonte: "Listino Umicore (26/10/2026); ultimi posti indicativi." },
+      items: [
+        { name: "Iridio" },
+        { name: "Rodio" },
+        { name: "Oro" },
+        { name: "Rutenio" },
+        { name: "Platino" },
+        { name: "Palladio" },
+        { name: "Osmio" },
+        { name: "Renio" },
+        { name: "Argento" },
+        { name: "Indio" }
+      ]
+    },
+    {
+      id: "pallone-oro-vittorie",
+      title: "I 10 Calciatori con più Palloni d'Oro Vinti",
+      info: { cosa: "Palloni d'Oro vinti fino al 2025. Da 2 vittorie in giù è un pari merito.", fonte: "France Football." },
+      items: [
+        { name: "Lionel Messi" },
+        { name: "Cristiano Ronaldo" },
+        { name: "Johan Cruyff" },
+        { name: "Michel Platini" },
+        { name: "Marco van Basten" },
+        { name: "Franz Beckenbauer" },
+        { name: "Alfredo Di Stéfano" },
+        { name: "Kevin Keegan" },
+        { name: "Karl-Heinz Rummenigge" },
+        { name: "Ronaldo", alt: ["Ronaldo Nazário", "Ronaldo Fenomeno"] }
+      ]
+    },
+    {
+      id: "nomi-maschili-2024",
+      title: "I 10 Nomi Maschili più Dati in Italia nel 2024",
+      info: { cosa: "Nomi scelti per i bambini nati nel 2024, non i più diffusi tra tutti gli italiani.", fonte: "ISTAT, Natalità e fecondità (ottobre 2025)." },
+      items: [
+        { name: "Leonardo" },
+        { name: "Edoardo" },
+        { name: "Tommaso" },
+        { name: "Mattia" },
+        { name: "Alessandro" },
+        { name: "Francesco" },
+        { name: "Lorenzo" },
+        { name: "Gabriele" },
+        { name: "Riccardo" },
+        { name: "Andrea" }
+      ]
+    },
+    {
+      id: "nomi-femminili-2024",
+      title: "I 10 Nomi Femminili più Dati in Italia nel 2024",
+      info: { cosa: "Nomi scelti per le bambine nate nel 2024, non i più diffusi tra tutte le italiane.", fonte: "ISTAT, Natalità e fecondità (ottobre 2025)." },
+      items: [
+        { name: "Sofia", alt: ["Sophia"] },
+        { name: "Aurora" },
+        { name: "Ginevra" },
+        { name: "Vittoria" },
+        { name: "Giulia" },
+        { name: "Beatrice" },
+        { name: "Ludovica" },
+        { name: "Matilde" },
+        { name: "Alice" },
+        { name: "Emma" }
+      ]
+    },
+    {
+      id: "cognomi-italia",
+      title: "I 10 Cognomi più Diffusi in Italia",
+      info: { cosa: "Numero di persone o famiglie con quel cognome. L'ordine cambia un po' tra le fonti.", fonte: "Stime da elenchi anagrafici: ordine indicativo." },
+      items: [
+        { name: "Rossi" },
+        { name: "Russo" },
+        { name: "Ferrari" },
+        { name: "Esposito" },
+        { name: "Bianchi" },
+        { name: "Romano" },
+        { name: "Colombo" },
+        { name: "Ricci" },
+        { name: "Marino" },
+        { name: "Greco" }
+      ]
+    },
+    {
+      id: "videogiochi-venduti",
+      title: "I 10 Videogiochi più Venduti di Sempre",
+      info: { cosa: "Copie vendute di un singolo gioco, tutte le piattaforme. Il dato del 1° e 2° posto è contestato perché dipende dalle versioni contate.", fonte: "Wikipedia (List of best-selling video games)." },
+      items: [
+        { name: "Minecraft" },
+        { name: "Tetris" },
+        { name: "Grand Theft Auto V", alt: ["GTA V", "GTA 5", "GTA", "Grand Theft Auto 5"] },
+        { name: "Red Dead Redemption 2", alt: ["RDR2", "Red Dead Redemption", "Red Dead"] },
+        { name: "Wii Sports" },
+        { name: "Mario Kart 8 Deluxe", alt: ["Mario Kart 8", "Mario Kart"] },
+        { name: "PUBG: Battlegrounds", alt: ["PUBG", "PlayerUnknown's Battlegrounds"] },
+        { name: "Terraria" },
+        { name: "The Witcher 3", alt: ["Witcher 3", "The Witcher", "Witcher"] },
+        { name: "The Elder Scrolls V: Skyrim", alt: ["Skyrim", "Elder Scrolls"] }
+      ]
+    },
+    {
+      id: "serie-netflix",
+      title: "Le 10 Serie Netflix più Viste di Sempre (per stagione)",
+      info: { cosa: "Visualizzazioni nei primi 91 giorni, stagione per stagione, in tutte le lingue.", fonte: "Netflix Top 10, tramite Wikipedia." },
+      items: [
+        { name: "Squid Game (Stagione 1)", alt: ["Squid Game"] },
+        { name: "Mercoledì (Stagione 1)", alt: ["Mercoledì", "Wednesday", "Mercoledi"] },
+        { name: "Squid Game (Stagione 2)", alt: ["Squid Game"] },
+        { name: "Squid Game (Stagione 3)", alt: ["Squid Game"] },
+        { name: "Adolescence" },
+        { name: "Stranger Things (Stagione 4)", alt: ["Stranger Things"] },
+        { name: "Stranger Things (Stagione 5)", alt: ["Stranger Things"] },
+        { name: "Mercoledì (Stagione 2)", alt: ["Mercoledì", "Wednesday", "Mercoledi"] },
+        { name: "Dahmer - Mostro: La storia di Jeffrey Dahmer", alt: ["Dahmer", "Monster", "Mostro"] },
+        { name: "Bridgerton (Stagione 1)", alt: ["Bridgerton"] }
+      ]
+    },
+    {
+      id: "auto-vendute-italia",
+      title: "Le 10 Marche di Auto più Vendute in Italia",
+      info: { cosa: "Auto nuove immatricolate in un anno recente, non da sempre. Il 1° posto è confermato per il 2025, il resto dell'ordine è indicativo.", fonte: "UNRAE; classifica completa per marca non verificata." },
+      items: [
+        { name: "Fiat" },
+        { name: "Volkswagen", alt: ["VW"] },
+        { name: "Toyota" },
+        { name: "Dacia" },
+        { name: "Peugeot" },
+        { name: "Renault" },
+        { name: "Ford" },
+        { name: "Jeep" },
+        { name: "BMW" },
+        { name: "Audi" }
+      ]
+    },
+    {
+      id: "f1-gp-vinti",
+      title: "I 10 Piloti di Formula 1 con più GP Vinti",
+      info: { cosa: "Vittorie in carriera fino a fine 2025, Sprint escluse. All'ultimo posto c'è un altro pilota a pari merito.", fonte: "FIA, tramite Wikipedia." },
+      items: [
+        { name: "Lewis Hamilton", alt: ["Hamilton"] },
+        { name: "Michael Schumacher", alt: ["Schumacher"] },
+        { name: "Max Verstappen", alt: ["Verstappen"] },
+        { name: "Sebastian Vettel", alt: ["Vettel"] },
+        { name: "Alain Prost", alt: ["Prost"] },
+        { name: "Ayrton Senna", alt: ["Senna"] },
+        { name: "Fernando Alonso", alt: ["Alonso"] },
+        { name: "Nigel Mansell", alt: ["Mansell"] },
+        { name: "Jackie Stewart", alt: ["Stewart"] },
+        { name: "Jim Clark", alt: ["Clark", "Niki Lauda", "Lauda"] }
+      ]
+    },
+    {
+      id: "fobie-comuni",
+      title: "Le 10 Fobie più Comuni",
+      info: { cosa: "Non esiste una classifica mondiale ufficiale: gli studi misurano cose diverse.", fonte: "Stima: ordine indicativo." },
+      items: [
+        { name: "Aracnofobia", alt: ["Ragni", "Paura dei ragni", "Aracnidi"] },
+        { name: "Ofiofobia", alt: ["Ofidiofobia", "Serpenti", "Paura dei serpenti"] },
+        { name: "Acrofobia", alt: ["Altezze", "Paura delle altezze", "Vertigini"] },
+        { name: "Aerofobia", alt: ["Aviofobia", "Volare", "Paura di volare", "Aereo"] },
+        { name: "Cinofobia", alt: ["Cani", "Paura dei cani"] },
+        { name: "Astrafobia", alt: ["Tuoni", "Fulmini", "Temporali", "Paura dei tuoni"] },
+        { name: "Tripanofobia", alt: ["Trypanofobia", "Aghi", "Punture", "Siringhe", "Paura degli aghi"] },
+        { name: "Claustrofobia", alt: ["Spazi chiusi", "Paura degli spazi chiusi"] },
+        { name: "Agorafobia", alt: ["Spazi aperti", "Luoghi affollati", "Folla"] },
+        { name: "Glossofobia", alt: ["Parlare in pubblico", "Paura di parlare in pubblico"] }
+      ]
+    },
+    {
+      id: "gusti-gelato",
+      title: "I 10 Gusti di Gelato Preferiti dagli Italiani",
+      info: { cosa: "Non esiste una classifica ufficiale. I sondaggi cambiano di anno in anno.", fonte: "Stima: ordine indicativo." },
+      items: [
+        { name: "Cioccolato" },
+        { name: "Nocciola" },
+        { name: "Pistacchio" },
+        { name: "Stracciatella" },
+        { name: "Fior di Latte", alt: ["Panna"] },
+        { name: "Crema" },
+        { name: "Fragola" },
+        { name: "Limone" },
+        { name: "Bacio" },
+        { name: "Caffè" }
+      ]
+    },
+    {
+      id: "app-scaricate",
+      title: "Le 10 App più Scaricate al Mondo (2025)",
+      info: { cosa: "Download stimati nel 2025 su App Store e Google Play, non gli utenti attivi.", fonte: "AppTweak, report 2025." },
+      items: [
+        { name: "ChatGPT", alt: ["Chat GPT"] },
+        { name: "Instagram" },
+        { name: "TikTok" },
+        { name: "WhatsApp" },
+        { name: "CapCut" },
+        { name: "TikTok Lite", alt: ["TikTok"] },
+        { name: "Netflix" },
+        { name: "Facebook" },
+        { name: "Temu" },
+        { name: "Snapchat" }
+      ]
+    },
+    {
+      id: "pokemon-popolari",
+      title: "I 10 Pokémon più Votati di Sempre (Pokémon of the Year)",
+      info: { cosa: "Voti dei fan al sondaggio ufficiale Pokémon of the Year del 2020.", fonte: "The Pokémon Company." },
+      items: [
+        { name: "Greninja" },
+        { name: "Lucario" },
+        { name: "Mimikyu" },
+        { name: "Charizard" },
+        { name: "Umbreon" },
+        { name: "Sylveon" },
+        { name: "Garchomp" },
+        { name: "Rayquaza" },
+        { name: "Gengar" },
+        { name: "Dragapult" }
+      ]
+    },
+    {
+      id: "stati-usa-grandi",
+      title: "I 10 Stati USA più Grandi (superficie)",
+      info: { cosa: "Superficie totale, acque comprese.", fonte: "US Census Bureau." },
+      items: [
+        { name: "Alaska" },
+        { name: "Texas" },
+        { name: "California" },
+        { name: "Montana" },
+        { name: "Nuovo Messico", alt: ["New Mexico"] },
+        { name: "Arizona" },
+        { name: "Nevada" },
+        { name: "Colorado" },
+        { name: "Oregon" },
+        { name: "Wyoming" }
+      ]
+    },
+    {
+      id: "stati-usa-piccoli",
+      title: "I 10 Stati USA più Piccoli (superficie, dal più piccolo)",
+      info: { cosa: "Superficie totale, acque comprese. Dal più piccolo.", fonte: "US Census Bureau." },
+      items: [
+        { name: "Rhode Island" },
+        { name: "Delaware" },
+        { name: "Connecticut" },
+        { name: "New Jersey" },
+        { name: "New Hampshire" },
+        { name: "Vermont" },
+        { name: "Massachusetts" },
+        { name: "Hawaii", alt: ["Hawai"] },
+        { name: "Maryland" },
+        { name: "Virginia Occidentale", alt: ["West Virginia"] }
+      ]
+    },
+    {
+      id: "stati-usa-popolosi",
+      title: "I 10 Stati USA più Popolosi",
+      info: { cosa: "Residenti, stima 2024.", fonte: "US Census Bureau." },
+      items: [
+        { name: "California" },
+        { name: "Texas" },
+        { name: "Florida" },
+        { name: "New York", alt: ["Stato di New York"] },
+        { name: "Pennsylvania", alt: ["Pensilvania"] },
+        { name: "Illinois" },
+        { name: "Ohio" },
+        { name: "Georgia" },
+        { name: "Carolina del Nord", alt: ["North Carolina"] },
+        { name: "Michigan" }
+      ]
+    },
+    {
+      id: "regioni-popolose",
+      title: "Le 10 Regioni Italiane più Popolose",
+      info: { cosa: "Residenti in ciascuna regione.", fonte: "ISTAT." },
+      items: [
+        { name: "Lombardia" },
+        { name: "Lazio" },
+        { name: "Campania" },
+        { name: "Veneto" },
+        { name: "Sicilia" },
+        { name: "Emilia-Romagna", alt: ["Emilia Romagna", "Emilia"] },
+        { name: "Piemonte" },
+        { name: "Puglia", alt: ["Puglie"] },
+        { name: "Toscana" },
+        { name: "Calabria" }
+      ]
+    },
+    {
+      id: "regioni-grandi",
+      title: "Le 10 Regioni Italiane più Grandi (superficie)",
+      info: { cosa: "Superficie in km².", fonte: "ISTAT." },
+      items: [
+        { name: "Sicilia" },
+        { name: "Piemonte" },
+        { name: "Sardegna" },
+        { name: "Lombardia" },
+        { name: "Toscana" },
+        { name: "Emilia-Romagna", alt: ["Emilia Romagna", "Emilia"] },
+        { name: "Puglia", alt: ["Puglie"] },
+        { name: "Veneto" },
+        { name: "Lazio" },
+        { name: "Calabria" }
+      ]
+    },
+    {
+      id: "capoluoghi-popolosi",
+      title: "I 10 Capoluoghi di Regione più Popolosi",
+      info: { cosa: "Solo capoluoghi di regione: abitanti del Comune.", fonte: "ISTAT." },
+      items: [
+        { name: "Roma" },
+        { name: "Milano" },
+        { name: "Napoli" },
+        { name: "Torino" },
+        { name: "Palermo" },
+        { name: "Genova" },
+        { name: "Bologna" },
+        { name: "Firenze" },
+        { name: "Bari" },
+        { name: "Venezia", alt: ["Venezia Mestre", "Mestre"] }
+      ]
+    },
+    {
+      id: "ue-popolosi",
+      title: "I 10 Paesi dell'Unione Europea più Popolosi",
+      info: { cosa: "Solo Stati dell'Unione Europea, residenti.", fonte: "Eurostat." },
+      items: [
+        { name: "Germania" },
+        { name: "Francia" },
+        { name: "Italia" },
+        { name: "Spagna" },
+        { name: "Polonia" },
+        { name: "Romania" },
+        { name: "Paesi Bassi", alt: ["Olanda"] },
+        { name: "Belgio" },
+        { name: "Repubblica Ceca", alt: ["Cechia"] },
+        { name: "Portogallo" }
+      ]
+    },
+    {
+      id: "europa-grandi",
+      title: "I 10 Paesi più Grandi d'Europa (esclusa la Russia)",
+      info: { cosa: "Superficie in Europa, senza territori d'oltremare. Esclusi i Paesi soprattutto asiatici. Alcune misure cambiano con le isole artiche.", fonte: "CIA World Factbook." },
+      items: [
+        { name: "Ucraina" },
+        { name: "Francia" },
+        { name: "Spagna" },
+        { name: "Svezia" },
+        { name: "Norvegia" },
+        { name: "Germania" },
+        { name: "Finlandia" },
+        { name: "Polonia" },
+        { name: "Italia" },
+        { name: "Regno Unito", alt: ["UK", "Inghilterra", "Gran Bretagna"] }
+      ]
+    },
+    {
+      id: "africa-grandi",
+      title: "I 10 Paesi più Grandi dell'Africa",
+      info: { cosa: "Superficie totale.", fonte: "CIA World Factbook." },
+      items: [
+        { name: "Algeria" },
+        { name: "Repubblica Democratica del Congo", alt: ["Congo", "RD Congo", "Congo Kinshasa"] },
+        { name: "Sudan" },
+        { name: "Libia" },
+        { name: "Ciad" },
+        { name: "Niger" },
+        { name: "Angola" },
+        { name: "Mali" },
+        { name: "Sudafrica", alt: ["Sud Africa"] },
+        { name: "Etiopia" }
+      ]
+    },
+    {
+      id: "sudamerica-grandi",
+      title: "I 10 Paesi più Grandi del Sud America",
+      info: { cosa: "Superficie totale, solo Stati sovrani.", fonte: "CIA World Factbook." },
+      items: [
+        { name: "Brasile" },
+        { name: "Argentina" },
+        { name: "Perù", alt: ["Peru"] },
+        { name: "Colombia" },
+        { name: "Bolivia" },
+        { name: "Venezuela" },
+        { name: "Cile" },
+        { name: "Paraguay" },
+        { name: "Ecuador" },
+        { name: "Guyana" }
+      ]
+    },
+    {
+      id: "pil-paesi",
+      title: "I 10 Paesi con il PIL più Alto (2024)",
+      info: { cosa: "PIL nominale 2024 in dollari, non a parità di potere d'acquisto.", fonte: "Fondo Monetario Internazionale." },
+      items: [
+        { name: "Stati Uniti", alt: ["USA", "America"] },
+        { name: "Cina" },
+        { name: "Germania" },
+        { name: "Giappone" },
+        { name: "India" },
+        { name: "Regno Unito", alt: ["UK", "Inghilterra", "Gran Bretagna"] },
+        { name: "Francia" },
+        { name: "Italia" },
+        { name: "Canada" },
+        { name: "Brasile" }
+      ]
+    },
+    {
+      id: "isole-mediterraneo",
+      title: "Le 10 Isole più Grandi del Mediterraneo",
+      info: { cosa: "Superficie della singola isola.", fonte: "Wikipedia (Isole del Mediterraneo)." },
+      items: [
+        { name: "Sicilia" },
+        { name: "Sardegna" },
+        { name: "Cipro" },
+        { name: "Corsica" },
+        { name: "Creta" },
+        { name: "Eubea", alt: ["Evia"] },
+        { name: "Maiorca", alt: ["Mallorca"] },
+        { name: "Lesbo", alt: ["Lesbos"] },
+        { name: "Rodi" },
+        { name: "Chio", alt: ["Chios"] }
+      ]
+    },
+    {
+      id: "laghi-italiani",
+      title: "I 10 Laghi Italiani più Grandi",
+      info: { cosa: "Superficie. Comprende laghi condivisi con la Svizzera e lagune costiere chiamate lago.", fonte: "Wikipedia (Laghi d'Italia)." },
+      items: [
+        { name: "Lago di Garda", alt: ["Garda", "Benaco"] },
+        { name: "Lago Maggiore", alt: ["Maggiore", "Verbano"] },
+        { name: "Lago di Como", alt: ["Como", "Lario"] },
+        { name: "Lago Trasimeno", alt: ["Trasimeno"] },
+        { name: "Lago di Bolsena", alt: ["Bolsena"] },
+        { name: "Lago d'Iseo", alt: ["Iseo", "Sebino"] },
+        { name: "Lago di Varano", alt: ["Varano"] },
+        { name: "Lago di Bracciano", alt: ["Bracciano"] },
+        { name: "Lago di Lesina", alt: ["Lesina"] },
+        { name: "Lago di Lugano", alt: ["Lugano", "Ceresio"] }
+      ]
+    },
+    {
+      id: "lune-grandi",
+      title: "Le 10 Lune più Grandi del Sistema Solare",
+      info: { cosa: "Per diametro, non per massa.", fonte: "Dati NASA." },
+      items: [
+        { name: "Ganimede" },
+        { name: "Titano" },
+        { name: "Callisto" },
+        { name: "Io" },
+        { name: "Luna", alt: ["La Luna"] },
+        { name: "Europa" },
+        { name: "Tritone" },
+        { name: "Titania" },
+        { name: "Rea", alt: ["Rhea"] },
+        { name: "Oberon" }
+      ]
+    },
+    {
+      id: "costellazioni-grandi",
+      title: "Le 10 Costellazioni più Grandi",
+      info: { cosa: "Area nel cielo secondo i confini ufficiali delle 88 costellazioni.", fonte: "Unione Astronomica Internazionale." },
+      items: [
+        { name: "Idra", alt: ["Hydra"] },
+        { name: "Vergine" },
+        { name: "Orsa Maggiore", alt: ["Grande Carro"] },
+        { name: "Balena", alt: ["Cetus"] },
+        { name: "Ercole" },
+        { name: "Eridano" },
+        { name: "Pegaso" },
+        { name: "Dragone", alt: ["Drago"] },
+        { name: "Centauro" },
+        { name: "Acquario" }
+      ]
+    },
+    {
+      id: "elementi-leggeri",
+      title: "I 10 Elementi Chimici più Leggeri",
+      info: { cosa: "Massa atomica, cioè l'ordine della tavola periodica. Non è la densità.", fonte: "Tavola periodica IUPAC." },
+      items: [
+        { name: "Idrogeno", alt: ["H"] },
+        { name: "Elio", alt: ["He"] },
+        { name: "Litio", alt: ["Li"] },
+        { name: "Berillio", alt: ["Be"] },
+        { name: "Boro", alt: ["B"] },
+        { name: "Carbonio", alt: ["C"] },
+        { name: "Azoto", alt: ["N"] },
+        { name: "Ossigeno", alt: ["O"] },
+        { name: "Fluoro", alt: ["F"] },
+        { name: "Neon", alt: ["Ne"] }
+      ]
+    },
+    {
+      id: "elementi-corpo-umano",
+      title: "I 10 Elementi più Abbondanti nel Corpo Umano (per massa)",
+      info: { cosa: "Percentuale sul peso del corpo.", fonte: "Testi di biochimica, dati standard." },
+      items: [
+        { name: "Ossigeno" },
+        { name: "Carbonio" },
+        { name: "Idrogeno" },
+        { name: "Azoto" },
+        { name: "Calcio" },
+        { name: "Fosforo" },
+        { name: "Potassio" },
+        { name: "Zolfo" },
+        { name: "Sodio" },
+        { name: "Cloro" }
+      ]
+    },
+    {
+      id: "lettere-italiano",
+      title: "Le 10 Lettere più Usate nella Lingua Italiana",
+      info: { cosa: "Frequenza media delle lettere nei testi in italiano, non le iniziali delle parole.", fonte: "Wikipedia (Frequenza delle lettere)." },
+      items: [
+        { name: "E" },
+        { name: "A" },
+        { name: "I" },
+        { name: "O" },
+        { name: "N" },
+        { name: "L" },
+        { name: "R" },
+        { name: "T" },
+        { name: "S" },
+        { name: "C" }
+      ]
+    },
+    {
+      id: "pixar-incassi",
+      title: "I 10 Film Pixar col Maggior Incasso",
+      info: { cosa: "Incasso mondiale in dollari, senza inflazione.", fonte: "Box Office, tramite Wikipedia (novembre 2026)." },
+      items: [
+        { name: "Inside Out 2" },
+        { name: "Gli Incredibili 2", alt: ["Incredibles 2", "Incredibili 2"] },
+        { name: "Toy Story 5" },
+        { name: "Toy Story 4" },
+        { name: "Toy Story 3" },
+        { name: "Alla ricerca di Dory", alt: ["Dory", "Finding Dory"] },
+        { name: "Alla ricerca di Nemo", alt: ["Nemo", "Finding Nemo"] },
+        { name: "Inside Out" },
+        { name: "Coco" },
+        { name: "Monsters University" }
+      ]
+    },
+    {
+      id: "marvel-incassi",
+      title: "I 10 Film Marvel col Maggior Incasso",
+      info: { cosa: "Solo film del Marvel Cinematic Universe, incasso mondiale in dollari.", fonte: "Box Office, tramite Wikipedia (novembre 2026)." },
+      items: [
+        { name: "Avengers: Endgame", alt: ["Endgame"] },
+        { name: "Spider-Man: Brand New Day", alt: ["Brand New Day"] },
+        { name: "Avengers: Infinity War", alt: ["Infinity War"] },
+        { name: "Spider-Man: No Way Home", alt: ["No Way Home"] },
+        { name: "The Avengers", alt: ["Avengers"] },
+        { name: "Avengers: Age of Ultron", alt: ["Age of Ultron"] },
+        { name: "Black Panther" },
+        { name: "Deadpool & Wolverine", alt: ["Deadpool e Wolverine"] },
+        { name: "Iron Man 3" },
+        { name: "Captain America: Civil War", alt: ["Civil War"] }
+      ]
+    },
+    {
+      id: "sondaggio-spiaggia",
+      title: "Sondaggio: cosa si porta in spiaggia?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Asciugamano", alt: ["Telo", "Telo mare"] },
+        { name: "Crema solare", alt: ["Crema", "Protezione solare"] },
+        { name: "Costume" },
+        { name: "Occhiali da sole", alt: ["Occhiali"] },
+        { name: "Ombrellone" },
+        { name: "Acqua", alt: ["Bottiglia d'acqua"] },
+        { name: "Cappello", alt: ["Cappellino"] },
+        { name: "Libro", alt: ["Rivista"] },
+        { name: "Telefono", alt: ["Cellulare", "Smartphone"] },
+        { name: "Pallone", alt: ["Racchettoni", "Palla"] }
+      ]
+    },
+    {
+      id: "sondaggio-sveglia",
+      title: "Sondaggio: la prima cosa che si fa appena svegli",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Guardare il telefono", alt: ["Telefono", "Cellulare"] },
+        { name: "Andare in bagno", alt: ["Bagno", "Pipì"] },
+        { name: "Bere il caffè", alt: ["Caffè"] },
+        { name: "Lavarsi i denti", alt: ["Denti"] },
+        { name: "Fare colazione", alt: ["Colazione"] },
+        { name: "Spegnere la sveglia", alt: ["Sveglia", "Snooze"] },
+        { name: "Stiracchiarsi", alt: ["Stirarsi"] },
+        { name: "Fare la doccia", alt: ["Doccia"] },
+        { name: "Bere acqua", alt: ["Acqua"] },
+        { name: "Aprire le finestre", alt: ["Finestra", "Tapparelle"] }
+      ]
+    },
+    {
+      id: "sondaggio-ritardo",
+      title: "Sondaggio: una scusa per arrivare in ritardo",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Traffico", alt: ["Coda", "Incidente"] },
+        { name: "La sveglia non ha suonato", alt: ["Sveglia"] },
+        { name: "Treno o bus in ritardo", alt: ["Treno", "Bus", "Autobus", "Mezzi"] },
+        { name: "Non trovavo parcheggio", alt: ["Parcheggio"] },
+        { name: "Ho perso le chiavi", alt: ["Chiavi"] },
+        { name: "Un imprevisto", alt: ["Imprevisto", "Contrattempo"] },
+        { name: "Lavoro", alt: ["Riunione"] },
+        { name: "Stavo male", alt: ["Malessere", "Mal di testa"] },
+        { name: "Il cane", alt: ["Cane", "Gatto", "Animale"] },
+        { name: "Benzina", alt: ["Rifornimento", "Ero in riserva"] }
+      ]
+    },
+    {
+      id: "sondaggio-grigliata",
+      title: "Sondaggio: cosa non può mancare a una grigliata?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Salsicce", alt: ["Salsiccia"] },
+        { name: "Costine", alt: ["Costolette"] },
+        { name: "Birra" },
+        { name: "Pane" },
+        { name: "Carbone", alt: ["Carbonella", "Brace"] },
+        { name: "Patate" },
+        { name: "Vino" },
+        { name: "Verdure grigliate", alt: ["Verdure", "Peperoni", "Zucchine"] },
+        { name: "Salse", alt: ["Ketchup", "Maionese"] },
+        { name: "Amici", alt: ["Compagnia"] }
+      ]
+    },
+    {
+      id: "sondaggio-frigo-studente",
+      title: "Sondaggio: cosa c'è nel frigo di uno studente?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Birra" },
+        { name: "Uova" },
+        { name: "Latte" },
+        { name: "Avanzi", alt: ["Pizza avanzata", "Pizza"] },
+        { name: "Formaggio" },
+        { name: "Prosciutto", alt: ["Affettati"] },
+        { name: "Burro" },
+        { name: "Ketchup", alt: ["Maionese", "Salse"] },
+        { name: "Yogurt" },
+        { name: "Niente", alt: ["Vuoto", "Nulla"] }
+      ]
+    },
+    {
+      id: "sondaggio-litigi-coppia",
+      title: "Sondaggio: un motivo per litigare in coppia",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Soldi", alt: ["Spese"] },
+        { name: "Gelosia" },
+        { name: "Faccende di casa", alt: ["Pulizie", "Piatti"] },
+        { name: "Telefono", alt: ["Cellulare", "Social"] },
+        { name: "Suoceri", alt: ["Famiglia", "Suocera"] },
+        { name: "Ritardi", alt: ["Ritardo"] },
+        { name: "Vacanze", alt: ["Dove andare in vacanza"] },
+        { name: "Amici" },
+        { name: "Disordine" },
+        { name: "Ex", alt: ["L'ex"] }
+      ]
+    },
+    {
+      id: "sondaggio-valigia",
+      title: "Sondaggio: cosa porti in vacanza e poi non usi?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Vestiti eleganti", alt: ["Vestito elegante", "Vestiti"] },
+        { name: "Libri", alt: ["Libro"] },
+        { name: "Scarpe in più", alt: ["Scarpe", "Tacchi"] },
+        { name: "Medicine", alt: ["Farmaci"] },
+        { name: "Costume di riserva", alt: ["Costume"] },
+        { name: "Ombrello" },
+        { name: "Phon", alt: ["Asciugacapelli", "Fon"] },
+        { name: "Giacca pesante", alt: ["Giacca", "Felpa", "Maglione"] },
+        { name: "Trucchi", alt: ["Trucco", "Makeup"] },
+        { name: "Caricabatterie in più", alt: ["Caricabatterie", "Powerbank"] }
+      ]
+    },
+    {
+      id: "sondaggio-capodanno",
+      title: "Sondaggio: cosa si fa a Capodanno allo scoccare della mezzanotte?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Brindare", alt: ["Brindisi", "Spumante", "Stappare"] },
+        { name: "Baciarsi", alt: ["Bacio"] },
+        { name: "Fuochi d'artificio", alt: ["Fuochi", "Botti"] },
+        { name: "Esprimere un desiderio", alt: ["Desiderio"] },
+        { name: "Conto alla rovescia", alt: ["Countdown", "Contare"] },
+        { name: "Mangiare le lenticchie", alt: ["Lenticchie", "Cotechino", "Zampone"] },
+        { name: "Abbracciarsi", alt: ["Abbracci"] },
+        { name: "Telefonare ai parenti", alt: ["Telefonare", "Messaggi", "Auguri"] },
+        { name: "Ballare" },
+        { name: "Fare foto", alt: ["Foto", "Video"] }
+      ]
+    },
+    {
+      id: "sondaggio-supermercato",
+      title: "Sondaggio: cosa compri sempre al supermercato?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Pane" },
+        { name: "Latte" },
+        { name: "Acqua" },
+        { name: "Pasta" },
+        { name: "Frutta" },
+        { name: "Verdura", alt: ["Insalata"] },
+        { name: "Uova" },
+        { name: "Caffè" },
+        { name: "Carta igienica" },
+        { name: "Formaggio", alt: ["Parmigiano"] }
+      ]
+    },
+    {
+      id: "sondaggio-volante",
+      title: "Sondaggio: cosa fa arrabbiare al volante?",
+      info: { cosa: "Domanda di gioco, non un vero sondaggio: le risposte sono quelle più probabili.", fonte: "Nessuna fonte: classifica inventata per il gioco." },
+      items: [
+        { name: "Chi non mette la freccia", alt: ["Freccia", "Frecce"] },
+        { name: "Traffico", alt: ["Coda"] },
+        { name: "Chi suona il clacson", alt: ["Clacson"] },
+        { name: "Chi va piano a sinistra", alt: ["Corsia di sorpasso", "Chi va piano"] },
+        { name: "Buche", alt: ["Strade rotte"] },
+        { name: "Semaforo rosso", alt: ["Semafori", "Semaforo"] },
+        { name: "Doppia fila", alt: ["Parcheggio in doppia fila"] },
+        { name: "Monopattini", alt: ["Monopattino"] },
+        { name: "Chi usa il telefono alla guida", alt: ["Telefono", "Cellulare"] },
+        { name: "Ciclisti", alt: ["Bici"] }
+      ]
+    }
+  ];
+
+  const TEAM_COLORS = ["#c9410c", "#0f6e74", "#7b2d5b", "#8a6100", "#2f5da8", "#5a3a2a", "#2e7d32", "#b3261e"];
+
+  /* ---- Squadre globali (nomi/colori/punteggio impostati in index.html) ----
+     Se presenti, la partita parte subito con quei nomi/colori (niente più
+     richiesta ad ogni partita) e il punteggio generale resta sincronizzato
+     tra i giochi. scoreBaseline tiene il punteggio già accumulato prima di
+     questa partita, così "Nuova Partita" riparte da 0 punti locali senza
+     perdere il totale di serata. */
+  const GLOBAL_TEAMS_KEY = "hg2:homeGamesTeams";
+  let scoreBaseline = [];
+  function loadGlobalTeams(){
+    try {
+      const raw = localStorage.getItem(GLOBAL_TEAMS_KEY);
+      if (raw){
+        const data = JSON.parse(raw);
+        if (data && Array.isArray(data.teams) && data.teams.length >= 2) return data;
+      }
+    } catch(e) { /* dati corrotti: si ignora */ }
+    return null;
+  }
+  function saveGlobalScore(index, score){
+    const data = loadGlobalTeams();
+    if (!data || !data.teams[index]) return;
+    data.teams[index].score = score;
+    localStorage.setItem(GLOBAL_TEAMS_KEY, JSON.stringify(data));
+  }
+
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /* =========================================================
+     FUZZY MATCHING — normalizzazione testo + distanza di
+     Levenshtein, per accettare risposte scritte con maiuscole
+     diverse, accenti mancanti o 1-2 lettere sbagliate.
+     ========================================================= */
+  // Range Unicode dei segni diacritici combinanti (accenti scomposti
+  // dopo normalize("NFD")), costruito da code point per evitare
+  // ambiguità di codifica del carattere backslash nel sorgente.
+  const DIACRITICS_RE = new RegExp("[" + String.fromCharCode(0x0300) + "-" + String.fromCharCode(0x036f) + "]", "g");
+
+  function normalizeText(s){
+    return (s || "")
+      .toString()
+      .toLowerCase()
+      .normalize("NFD").replace(DIACRITICS_RE, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function levenshtein(a, b){
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = [];
+    for (let i = 0; i <= m; i++){ dp.push(new Array(n + 1).fill(0)); dp[i][0] = i; }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++){
+      for (let j = 1; j <= n; j++){
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  function maxAllowedDistance(len){
+    if (len <= 3) return 0;
+    if (len <= 5) return 1;
+    if (len <= 9) return 2;
+    return 3;
+  }
+
+  function textMatches(input, target){
+    const a = normalizeText(input);
+    const b = normalizeText(target);
+    if (!a || !b) return false;
+    if (a === b) return true;
+
+    // Risposta parziale su nomi composti: accetta se le parole del
+    // termine più corto sono tutte contenute nell'altro (es. "everest"
+    // per "Monte Everest", oppure "monte everest" per "Everest").
+    const aWords = a.split(" ").filter(Boolean);
+    const bWords = b.split(" ").filter(Boolean);
+    if (aWords.length > 1 || bWords.length > 1){
+      const [shorter, longer] = aWords.length <= bWords.length ? [aWords, bWords] : [bWords, aWords];
+      if (shorter.join("").length >= 4 && shorter.every(w => longer.includes(w))) return true;
+    }
+
+    return levenshtein(a, b) <= maxAllowedDistance(b.length);
+  }
+
+  // Punteggio di somiglianza tra risposta ed elemento: 3 = identica al
+  // nome, 2 = identica a un'alternativa, 1 = simile al nome, 0.5 = simile
+  // a un'alternativa, 0 = nessuna corrispondenza.
+  function matchScore(input, item){
+    const a = normalizeText(input);
+    const alts = item.alt || [];
+    if (a === normalizeText(item.name)) return 3;
+    if (alts.some(c => a === normalizeText(c))) return 2;
+    if (textMatches(input, item.name)) return 1;
+    if (alts.some(c => textMatches(input, c))) return 0.5;
+    return 0;
+  }
+
+  // Sceglie l'elemento più somigliante; a parità (es. due stagioni della
+  // stessa serie) preferisce il primo non ancora scoperto.
+  function findMatchingItem(input, items, revealed){
+    if (!normalizeText(input)) return -1;
+    let best = -1, bestScore = 0;
+    for (let i = 0; i < items.length; i++){
+      const score = matchScore(input, items[i]);
+      if (score === 0) continue;
+      const better = score > bestScore ||
+        (score === bestScore && revealed && revealed[best] && !revealed[i]);
+      if (better){ best = i; bestScore = score; }
+    }
+    return best;
+  }
+
+  /* ---- Elementi DOM ---- */
+  const setupView = document.getElementById("setupView");
+  const gameView = document.getElementById("gameView");
+  const endView = document.getElementById("endView");
+  const counter = document.getElementById("counter");
+
+  const teamCountGrid = document.getElementById("teamCountGrid");
+  const teamsSetup = document.getElementById("teamsSetup");
+  const startBtn = document.getElementById("startBtn");
+
+  const scoreGrid = document.getElementById("scoreGrid");
+  const turnBanner = document.getElementById("turnBanner");
+  const categoryTitle = document.getElementById("categoryTitle");
+  const catInfoBtn = document.getElementById("catInfoBtn");
+  const catInfoPop = document.getElementById("catInfoPop");
+  const boardGrid = document.getElementById("boardGrid");
+  const gmFeedback = document.getElementById("gmFeedback");
+  const answerInput = document.getElementById("answerInput");
+  const submitBtn = document.getElementById("submitBtn");
+  const wrongBtn = document.getElementById("wrongBtn");
+  const showAllBtn = document.getElementById("showAllBtn");
+  const nextCategoryBtn = document.getElementById("nextCategoryBtn");
+  const endGameBtn = document.getElementById("endGameBtn");
+  const wrongFlash = document.getElementById("wrongFlash");
+
+  const infoModal = document.getElementById("infoModal");
+  const closeInfoBtn = document.getElementById("closeInfoBtn");
+  const roundCompleteOverlay = document.getElementById("roundCompleteOverlay");
+  const continueBtn = document.getElementById("continueBtn");
+
+  const winnerTitle = document.getElementById("winnerTitle");
+  const winnerScoreLine = document.getElementById("winnerScoreLine");
+  const finalRankList = document.getElementById("finalRankList");
+  const newGameBtn = document.getElementById("newGameBtn");
+  const confettiLayer = document.getElementById("confettiLayer");
+
+  let state = null;
+  let feedbackTimer = null;
+
+  /* ---- Modal Regole ---- */
+  document.querySelectorAll(".openInfoBtn").forEach(btn => {
+    btn.addEventListener("click", () => infoModal.classList.add("active"));
+  });
+  closeInfoBtn.addEventListener("click", () => infoModal.classList.remove("active"));
+  infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.remove("active"); });
+
+  /* ---- Setup: numero squadre ---- */
+  teamCountGrid.addEventListener("click", (e) => {
+    const card = e.target.closest(".mode-card");
+    if (!card) return;
+    teamCountGrid.querySelectorAll(".mode-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    buildTeamNameInputs(Number(card.dataset.count));
+    startBtn.style.display = "inline-block";
+  });
+
+  function buildTeamNameInputs(count){
+    const existing = Array.from(teamsSetup.querySelectorAll("input")).map(i => i.value);
+    teamsSetup.style.display = "flex";
+    teamsSetup.innerHTML = "";
+    for (let i = 0; i < count; i++){
+      const row = document.createElement("div");
+      row.className = "setup-row";
+      const value = existing[i] || `Squadra ${i + 1}`;
+      row.innerHTML = `<input type="text" placeholder="Nome Squadra ${i + 1}" maxlength="22" value="${value}">`;
+      teamsSetup.appendChild(row);
+    }
+  }
+
+  /* ---- Avvio partita ---- */
+  function startGame(names, colors){
+    state = {
+      teams: names.map((name, i) => ({ name, score: 0, color: colors[i] || TEAM_COLORS[i % TEAM_COLORS.length] })),
+      currentTeamIndex: 0,
+      queue: shuffle(CATEGORIES.map((_, i) => i)),
+      queuePos: 0,
+      round: 1,
+      category: null,
+      revealed: [],
+      roundComplete: false
+    };
+
+    loadCategory();
+    renderScoreboard();
+
+    setupView.style.display = "none";
+    endView.style.display = "none";
+    gameView.style.display = "flex";
+    counter.style.display = "inline-block";
+    answerInput.focus();
+  }
+
+  startBtn.addEventListener("click", () => {
+    const names = Array.from(teamsSetup.querySelectorAll("input"))
+      .map((inp, i) => inp.value.trim() || `Squadra ${i + 1}`);
+    const colors = names.map((_, i) => TEAM_COLORS[i % TEAM_COLORS.length]);
+    const global = loadGlobalTeams();
+    scoreBaseline = global ? names.map((_, i) => (global.teams[i] ? global.teams[i].score : 0)) : names.map(() => 0);
+    if (global){
+      names.forEach((name, i) => {
+        if (global.teams[i]){ global.teams[i].name = name; }
+      });
+      localStorage.setItem(GLOBAL_TEAMS_KEY, JSON.stringify(global));
+    }
+    startGame(names, colors);
+  });
+
+  /* ---- Se le squadre globali sono già impostate, si parte subito ---- */
+  (function autoStartFromGlobalTeams(){
+    const global = loadGlobalTeams();
+    if (!global) return;
+    const n = Math.min(global.count || global.teams.length, 6);
+    const names = global.teams.slice(0, n).map(t => t.name);
+    const colors = global.teams.slice(0, n).map(t => t.color);
+    scoreBaseline = global.teams.slice(0, n).map(t => t.score || 0);
+    startGame(names, colors);
+  })();
+
+  /* ---- Info categoria: si apre sopra il tabellone senza spostare il layout ---- */
+  function setCatInfoOpen(open){
+    catInfoPop.classList.toggle("open", open);
+    catInfoBtn.setAttribute("aria-expanded", open);
+  }
+  catInfoBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setCatInfoOpen(!catInfoPop.classList.contains("open"));
+  });
+  document.addEventListener("click", (e) => {
+    if (catInfoPop.classList.contains("open") && !catInfoPop.contains(e.target)) setCatInfoOpen(false);
+  });
+
+  /* ---- Caricamento categoria ---- */
+  function loadCategory(){
+    if (state.queuePos >= state.queue.length){
+      state.queue = shuffle(CATEGORIES.map((_, i) => i));
+      state.queuePos = 0;
+    }
+    state.category = CATEGORIES[state.queue[state.queuePos]];
+    state.revealed = new Array(state.category.items.length).fill(null);
+    state.roundComplete = false;
+
+    categoryTitle.textContent = state.category.title;
+    document.getElementById("catInfoCosa").textContent = state.category.info.cosa;
+    document.getElementById("catInfoFonte").textContent = "Fonte: " + state.category.info.fonte;
+    setCatInfoOpen(false);
+    counter.textContent = `Turno ${state.round}`;
+    renderBoard();
+    roundCompleteOverlay.classList.remove("active");
+    nextCategoryBtn.classList.remove("pulse-attention");
+    clearFeedback();
+    answerInput.value = "";
+    answerInput.disabled = false;
+    answerInput.focus();
+  }
+
+  function renderBoard(){
+    boardGrid.innerHTML = "";
+    state.category.items.forEach((item, i) => {
+      const box = document.createElement("div");
+      box.className = "board-box";
+      box.innerHTML = `
+        <div class="board-box-inner">
+          <div class="board-box-face board-box-front">
+            <span class="board-num">${i + 1}</span>
+          </div>
+          <div class="board-box-face board-box-back">
+            <span class="board-answer">${item.name}</span>
+            <span class="board-points">${10 - i} pt</span>
+          </div>
+        </div>`;
+      boardGrid.appendChild(box);
+    });
+  }
+
+  function flipBox(idx, scored){
+    const box = boardGrid.children[idx];
+    if (!box) return;
+    box.classList.add("flipped");
+    if (!scored) box.querySelector(".board-box-back").classList.add("shown-only");
+  }
+
+  /* ---- Tabellone punteggi + banner turno ---- */
+  function renderScoreboard(){
+    scoreGrid.innerHTML = "";
+    state.teams.forEach((team, i) => {
+      const isActive = i === state.currentTeamIndex;
+      const card = document.createElement("div");
+      card.className = "score-card" + (isActive ? " active-turn" : "");
+      card.innerHTML = `
+        ${isActive ? '<span class="turn-badge">🎙️ In Gioco</span>' : ""}
+        <div class="team-name-row">
+          <span class="team-dot" style="background:${team.color}; color:${team.color};"></span>
+          <input class="team-name" type="text" value="${team.name}" data-index="${i}" maxlength="22">
+        </div>
+        <div class="score-value">${(scoreBaseline[i] || 0) + team.score}</div>
+      `;
+      scoreGrid.appendChild(card);
+    });
+
+    const current = state.teams[state.currentTeamIndex];
+    turnBanner.innerHTML = `<span class="mic">🎙️</span><span class="turn-label">Tocca a <span class="turn-team-name" style="color:${current.color}">${current.name}</span></span>`;
+  }
+
+  scoreGrid.addEventListener("change", (e) => {
+    if (!e.target.classList.contains("team-name")) return;
+    const i = Number(e.target.dataset.index);
+    state.teams[i].name = e.target.value.trim() || `Squadra ${i + 1}`;
+    renderScoreboard();
+  });
+
+  /* ---- Feedback testuale Petta ---- */
+  function showFeedback(type, text){
+    clearTimeout(feedbackTimer);
+    gmFeedback.className = `gm-feedback show ${type}`;
+    gmFeedback.textContent = text;
+    feedbackTimer = setTimeout(() => gmFeedback.classList.remove("show"), 2600);
+  }
+  function clearFeedback(){
+    clearTimeout(feedbackTimer);
+    gmFeedback.className = "gm-feedback";
+    gmFeedback.textContent = "";
+  }
+
+  function showWrongFlash(){
+    wrongFlash.classList.remove("active");
+    void wrongFlash.offsetWidth; // riavvia l'animazione
+    wrongFlash.classList.add("active");
+  }
+
+  /* ---- Invio risposta ---- */
+  function submitAnswer(){
+    if (!state || state.roundComplete) return;
+    const raw = answerInput.value;
+
+    if (!normalizeText(raw)){
+      handleWrong();
+      return;
+    }
+
+    const idx = findMatchingItem(raw, state.category.items, state.revealed);
+    if (idx === -1){
+      handleWrong();
+      return;
+    }
+
+    if (state.revealed[idx]){
+      showFeedback("duplicate", `⚠️ "${state.category.items[idx].name}" è già stata indovinata! Nessuna penalità.`);
+      answerInput.value = "";
+      answerInput.focus();
+      return;
+    }
+
+    handleCorrect(idx);
+  }
+
+  function handleCorrect(idx){
+    const points = 10 - idx;
+    const team = state.teams[state.currentTeamIndex];
+    state.revealed[idx] = "scored";
+    team.score += points;
+    saveGlobalScore(state.currentTeamIndex, (scoreBaseline[state.currentTeamIndex] || 0) + team.score);
+    if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
+    flipBox(idx, true);
+    showFeedback("correct", `✅ Esatto! +${points} punti per ${team.name}`);
+    answerInput.value = "";
+
+    const allDone = state.revealed.every(r => r);
+    rotateTurn();
+    renderScoreboard();
+
+    if (allDone){
+      triggerRoundComplete();
+    } else {
+      answerInput.focus();
+    }
+  }
+
+  function handleWrong(){
+    if (!state || state.roundComplete) return;
+    showWrongFlash();
+    showFeedback("wrong", "❌ Risposta non in classifica — turno alla prossima squadra");
+    answerInput.value = "";
+    rotateTurn();
+    renderScoreboard();
+    answerInput.focus();
+  }
+
+  function rotateTurn(){
+    state.currentTeamIndex = (state.currentTeamIndex + 1) % state.teams.length;
+  }
+
+  function revealAllRemaining(){
+    if (!state || state.roundComplete) return;
+    let anyHidden = false;
+    state.category.items.forEach((item, i) => {
+      if (!state.revealed[i]){
+        anyHidden = true;
+        state.revealed[i] = "shown";
+        flipBox(i, false);
+      }
+    });
+    showFeedback("duplicate", anyHidden
+      ? "👁 Elementi non indovinati svelati — nessun punto assegnato. Guardate il tabellone, poi premete \"Prossima Categoria\""
+      : "Tabellone già completo — premete \"Prossima Categoria\" per andare avanti");
+
+    // A differenza del completamento naturale, qui NON si apre l'overlay:
+    // Petta deve prima vedere gli elementi svelati sul tabellone,
+    // poi decide da solo quando premere "Prossima Categoria" (evidenziato).
+    state.roundComplete = true;
+    answerInput.disabled = true;
+    nextCategoryBtn.classList.add("pulse-attention");
+  }
+
+  function triggerRoundComplete(){
+    state.roundComplete = true;
+    answerInput.disabled = true;
+    roundCompleteOverlay.classList.add("active");
+  }
+
+  function advanceCategory(){
+    if (!state) return;
+    roundCompleteOverlay.classList.remove("active");
+    state.round++;
+    state.queuePos++;
+    loadCategory();
+  }
+
+  /* ---- Eventi console Petta ---- */
+  submitBtn.addEventListener("click", submitAnswer);
+  answerInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){
+      e.preventDefault();
+      if (state && state.roundComplete){ advanceCategory(); return; }
+      submitAnswer();
+    } else if (e.key === "Escape"){
+      e.preventDefault();
+      handleWrong();
+    }
+  });
+  wrongBtn.addEventListener("click", handleWrong);
+  showAllBtn.addEventListener("click", revealAllRemaining);
+  nextCategoryBtn.addEventListener("click", advanceCategory);
+  continueBtn.addEventListener("click", advanceCategory);
+
+  /* ---- Termina partita ---- */
+  endGameBtn.addEventListener("click", () => {
+    if (!confirm("Terminare la partita adesso e mostrare la classifica finale?")) return;
+    endGame();
+  });
+
+  /* il pulsante comune "🏁 Termina Partita" (riquadro punteggi) assegna il punto gioco:
+     qui si mostra solo la classifica finale di Family Feud */
+  window.addEventListener("gameTerminated", () => {
+    if (state && gameView.style.display !== "none") endGame();
+  });
+
+  function endGame(){
+    gameView.style.display = "none";
+    counter.style.display = "none";
+    endView.style.display = "flex";
+    renderEndView();
+    launchCelebration();
+  }
+
+  function renderEndView(){
+    const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+    const topScore = ranked[0].score;
+    const winners = ranked.filter(t => t.score === topScore);
+
+    winnerTitle.textContent = winners.length > 1
+      ? `${winners.map(w => w.name).join(" e ")} vincono a pari merito!`
+      : `${winners[0].name} vince la partita!`;
+    winnerScoreLine.textContent = `con ${topScore} punti`;
+
+    finalRankList.innerHTML = "";
+    const medals = ["🥇", "🥈", "🥉"];
+    ranked.forEach((team, i) => {
+      const row = document.createElement("div");
+      row.className = "final-rank-row" + (i === 0 ? " first" : "");
+      row.innerHTML = `
+        <span class="final-rank-left">
+          <span class="rank-medal">${medals[i] || `#${i + 1}`}</span>
+          <span class="team-dot" style="background:${team.color}; color:${team.color};"></span>
+          ${team.name}
+        </span>
+        <span class="final-rank-score">${team.score} pt</span>
+      `;
+      finalRankList.appendChild(row);
+    });
+  }
+
+  /* ---- Nuova partita ---- */
+  newGameBtn.addEventListener("click", () => {
+    stopCelebration();
+    state = null;
+    endView.style.display = "none";
+    gameView.style.display = "none";
+    counter.style.display = "none";
+    setupView.style.display = "flex";
+  });
+
+  /* ---- Se il punteggio viene cambiato dal widget flottante, si aggiorna qui ---- */
+  window.addEventListener("globalScoreChanged", () => {
+    const global = loadGlobalTeams();
+    if (!global || !state || !state.teams) return;
+    scoreBaseline = state.teams.map((_, i) => (global.teams[i] ? global.teams[i].score : 0));
+    renderScoreboard();
+  });
+
+  /* =========================================================
+     CELEBRAZIONE FINALE — coriandoli che cadono + piccoli
+     fuochi d'artificio generati via CSS, per qualche secondo.
+     ========================================================= */
+  let celebrationInterval = null;
+  const CELEBRATION_COLORS = ["#ffd60a", "#fb5607", "#4dd9ff", "#00e676", "#ff2d55", "#d500f9"];
+
+  function launchCelebration(){
+    stopCelebration();
+    let ticks = 0;
+    celebrationInterval = setInterval(() => {
+      for (let i = 0; i < 6; i++) spawnConfetti();
+      if (Math.random() < 0.5) spawnFirework();
+      ticks++;
+      if (ticks > 45) stopCelebration();
+    }, 160);
+  }
+
+  function spawnConfetti(){
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = (Math.random() * 100) + "vw";
+    piece.style.background = CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)];
+    piece.style.animationDuration = (2.4 + Math.random() * 2.2) + "s";
+    piece.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    confettiLayer.appendChild(piece);
+    piece.addEventListener("animationend", () => piece.remove());
+  }
+
+  function spawnFirework(){
+    const burst = document.createElement("div");
+    burst.className = "firework";
+    burst.style.left = (12 + Math.random() * 76) + "vw";
+    burst.style.top = (10 + Math.random() * 45) + "vh";
+    burst.style.setProperty("--fw-color", CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)]);
+    confettiLayer.appendChild(burst);
+    burst.addEventListener("animationend", () => burst.remove());
+  }
+
+  function stopCelebration(){
+    if (celebrationInterval) clearInterval(celebrationInterval);
+    celebrationInterval = null;
+  }
+</script>
+
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

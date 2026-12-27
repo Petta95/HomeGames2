@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battaglia all'Asta — HomeGames</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Rubik', 'sans-serif'],
+          body: ['Rubik', 'sans-serif'],
+        },
+        colors: {
+          white: '#2e1a12',  // le classi *-white del vecchio tema scuro diventano inchiostro
+          'bg-deep': '#ffffff',
+          'bg-panel': '#fff5ec',
+          'cyan-neon': '#c9410c',
+          'pink-neon': '#0f6e74',
+          'gold-neon': '#a93407',
+        },
+        boxShadow: {
+          'glow-cyan': '0 8px 24px -10px rgba(46,26,18,.4)',
+          'glow-pink': '0 8px 24px -10px rgba(46,26,18,.4)',
+          'glow-gold': '0 8px 24px -10px rgba(46,26,18,.4)',
+        }
+      }
+    }
+  }
+</script>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<style>
+  html, body{ background:#fff; font-family:'Rubik', sans-serif; overflow-x:hidden; }
+  .font-display{ font-family:'Rubik', sans-serif; }
+
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:#ffe9d6; border-radius:10px; }
+
+  .bg-blobs span{
+    position:absolute; border-radius:50%; filter:blur(100px); opacity:0.28;
+    animation: float 20s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%{ transform:translate(40px,-30px) scale(1.08); }
+    66%{ transform:translate(-30px,25px) scale(0.95); }
+  }
+
+  .glass{
+    background: #fff;
+    border: 1px solid #f0ddcd;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .team-slot{
+    flex:1 1 0; min-width:0; min-height:0; border-radius:10px;
+    border:2px dashed #f0ddcd;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff; overflow:hidden; cursor:default;
+  }
+  .team-slot.filled{ border-style:solid; cursor:zoom-in; }
+  .team-slot img{ width:100%; height:100%; object-fit:cover; }
+
+  .item-fallback{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 30% 20%, #fff5ec, transparent 60%), #fff;
+  }
+
+  .dream-scene-wrap{ border-radius:14px; overflow:hidden; border:1px solid #f0ddcd; }
+  .dream-scene-wrap svg{ display:block; }
+  .dream-scene-caption{ text-align:center; font-weight:800; font-size:0.85rem; margin-top:6px; }
+
+  /* Vista centrale dell'elemento in asta: sfondo chiaro, immagine intera senza tagli.
+     Larghezza/altezza vengono calcolate in JS (fitMainFrame) in base alle proporzioni
+     reali della foto, cosi' le immagini verticali non lasciano grandi bordi bianchi. */
+  .main-item-frame{
+    position:relative; max-width:100%; max-height:100%; border-radius:18px; overflow:hidden;
+    background:#f4f5fa; display:flex; align-items:center; justify-content:center;
+    cursor:zoom-in; margin:auto;
+  }
+  .main-item-frame img{ display:block; width:100%; height:100%; object-fit:contain; }
+  .main-item-frame .item-fallback{ background: radial-gradient(circle at 30% 20%, #fff5ec, transparent 60%), #e9ebf5; }
+  .main-item-frame .item-fallback span{ font-size: clamp(3.5rem, 12vw, 7rem); }
+  .zoom-hint{
+    position:absolute; bottom:8px; right:8px; opacity:0.85;
+    background:rgba(46,26,18,.78); color:#fff; font-size:0.65rem; font-weight:600;
+    padding:4px 10px; border-radius:999px; display:flex; align-items:center; gap:4px;
+    pointer-events:none;
+  }
+  .price-badge{
+    position:absolute; bottom:2px; right:2px;
+    background:#c9410c; color:#fff; font-family:'Rubik', sans-serif;
+    font-size:0.62rem; font-weight:800; line-height:1;
+    padding:2.5px 5px; border-radius:6px;
+    box-shadow:0 1px 4px rgba(46,26,18,0.088);
+    pointer-events:none;
+  }
+
+  /* Su schermi grandi la vista asta occupa tutta l'altezza disponibile, senza scroll */
+  @media (min-width: 1024px){
+    body.auction-mode{ height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+    body.auction-mode nav{ flex:0 0 auto; }
+    body.auction-mode #auctionView{ flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; }
+    body.auction-mode footer{ display:none; }
+  }
+
+  /* Scene dei giocatori (immagine della categoria + polaroid degli elementi vinti) */
+  .scene-frame{ display:block; width:100%; border-radius:12px; overflow:hidden; background:#fff; cursor:zoom-in; position:relative; }
+  .scene-frame canvas{ display:block; width:100%; height:auto; }
+  .calib-rect{ position:absolute; border:2px solid #c9410c; background:rgba(201,65,12,0.126); pointer-events:none; }
+  .calib-rect span{ position:absolute; top:2px; left:4px; font:800 14px Rubik,sans-serif; color:#2e1a12; text-shadow:none; }
+
+  .cat-card{ transition: all .2s ease; }
+  .cat-card:hover{ border-color: rgba(201,65,12,0.6); transform: translateY(-2px); }
+  .cat-section-title{
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.95rem;
+    color: rgba(46,26,18,0.75); margin: 0 0 10px 4px; letter-spacing: 0.02em;
+  }
+  .cat-card.selected{ border-color:#c9410c; box-shadow:0 0 25px -6px rgba(46,26,18,0.132); background:rgba(201,65,12,0.056); }
+
+  .bid-btn:active{ transform:scale(0.94); }
+
+  .pulse-offer{ animation: pulseOffer .35s ease; }
+  @keyframes pulseOffer{ 0%{ transform:scale(1);} 50%{ transform:scale(1.12);} 100%{ transform:scale(1);} }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(46,26,18,0.55);
+    backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;
+    z-index:1000; padding:20px; opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .modal-overlay.active{ opacity:1; pointer-events:all; }
+  .modal-card{ transform:translateY(18px) scale(0.97); transition:transform .25s ease; }
+  .modal-overlay.active .modal-card{ transform:translateY(0) scale(1); }
+  @media (max-width:600px){ body > nav{ flex-wrap:wrap; gap:8px; } }
+</style>
+</head>
+<body class="in-gioco text-white min-h-screen relative" data-gioco="battaglia-asta" data-pieno>
+
+<!-- Sfondo animato -->
+<div class="bg-blobs fixed inset-0 -z-10 overflow-hidden" style="background:radial-gradient(circle at 20% 20%, #fff 0%, #fff 55%);">
+  <span style="width:480px;height:480px;background:#c9410c;top:-10%;left:-10%;animation-duration:24s;"></span>
+  <span style="width:520px;height:520px;background:#c9410c;bottom:-15%;right:-10%;animation-duration:28s;animation-delay:-6s;"></span>
+  <span style="width:360px;height:360px;background:#c9410c;top:45%;left:55%;animation-duration:22s;animation-delay:-3s;"></span>
+</div>
+
+<!-- NAVBAR -->
+<nav class="w-full max-w-6xl mx-auto flex items-center justify-between px-5 py-4">
+  <a href="../index.html" id="navBack" class="hg-indietro">← Menu</a>
+  <span class="font-display font-extrabold text-sm sm:text-base tracking-wide flex items-center gap-2">
+    <i data-lucide="gavel" class="w-4 h-4 text-gold-neon"></i>
+    BATTAGLIA ALL'ASTA
+  </span>
+  <button id="openInfoBtn" class="w-10 h-10 rounded-full glass flex items-center justify-center hover:border-cyan-neon hover:text-cyan-neon transition">
+    <i data-lucide="info" class="w-4 h-4"></i>
+  </button>
+</nav>
+
+<!-- MODAL REGOLE -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal-card glass rounded-3xl p-7 sm:p-9 max-w-xl w-full max-h-[85vh] overflow-y-auto">
+    <h3 class="font-display font-black text-xl sm:text-2xl mb-4 flex items-center gap-2 text-gold-neon">
+      <i data-lucide="book-open" class="w-5 h-5"></i> Come si Gioca
+    </h3>
+    <ol class="space-y-3 text-sm sm:text-[0.95rem] text-white/85 list-decimal list-inside leading-relaxed">
+      <li>Due giocatori (o squadre) partono con un budget di <strong class="text-white">20€</strong> ciascuno e devono aggiudicarsi <strong class="text-white">esattamente 5 elementi</strong>.</li>
+      <li>Ad ogni turno viene mostrato un elemento della categoria scelta: i giocatori <strong class="text-white">rilanciano ad alta voce</strong>, Petta usa i pulsanti rapidi (+1€/+2€/+5€) o l'importo personalizzato per far salire l'offerta.</li>
+      <li>Quando nessuno rilancia più, Petta clicca <strong class="text-cyan-neon">"Aggiudica a Giocatore 1"</strong> o <strong class="text-pink-neon">"Aggiudica a Giocatore 2"</strong>: il budget viene scalato e l'elemento aggiunto alla rosa.</li>
+      <li>Se nessuno fa offerte, si preme <strong class="text-white">"Passa"</strong>: l'elemento viene messo da parte e potrà tornare più avanti.</li>
+      <li>Non si può offrire più del proprio budget residuo. Chi ha finito i soldi può ancora ricevere elementi, ma a 0€.</li>
+      <li>Quando un giocatore arriva a <strong class="text-white">5 elementi</strong>, l'altro è <strong class="text-gold-neon">obbligato</strong> a prendere gli elementi successivi, uno dopo l'altro e gratis, senza poter passare, finché non arriva anche lui a 5.</li>
+      <li>La partita finisce <strong class="text-white">solo quando entrambi hanno 5 elementi</strong>: a quel punto si apre il <strong class="text-white">Resoconto Finale</strong>. Confrontate le rose e votate ad alta voce il vincitore della manche. Il punteggio si accumula per le sfide successive. Clicca su un'immagine in qualsiasi momento per vederla a schermo intero.</li>
+    </ol>
+    <button id="closeInfoBtn" class="mt-6 w-full py-3 rounded-xl bg-gold-neon text-[#ffffff] font-display font-bold hover:brightness-110 transition">Ho Capito, si Gioca! ▶</button>
+  </div>
+</div>
+
+<!-- MODALE ZOOM IMMAGINE -->
+<div class="modal-overlay" id="zoomModal">
+  <div class="modal-card relative max-w-2xl w-full">
+    <button id="closeZoomBtn" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#ffffff] text-[#2e1a12] flex items-center justify-center shadow-lg text-lg font-bold z-10">✕</button>
+    <div class="rounded-2xl overflow-hidden bg-[#ffffff] flex items-center justify-center" style="max-height:80vh;">
+      <img id="zoomImg" src="" alt="" style="max-width:100%;max-height:80vh;object-fit:contain;">
+    </div>
+    <p id="zoomCaption" class="text-center font-display font-bold text-lg mt-3"></p>
+    <div class="flex justify-center mt-2">
+      <a id="zoomDownloadBtn" href="#" download class="hidden font-display font-bold text-sm px-5 py-2 rounded-full bg-gold-neon text-[#ffffff] hover:brightness-110 transition">⬇️ Scarica</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== SETUP VIEW ===================== -->
+<main id="setupView" class="max-w-5xl mx-auto px-5 pb-24 flex flex-col items-center gap-8 pt-4">
+  <div class="text-center">
+    <h1 class="font-display font-black text-4xl sm:text-5xl uppercase tracking-wide">
+      <span class="bg-gradient-to-r from-cyan-neon to-pink-neon bg-clip-text text-transparent">Battaglia all'Asta</span>
+    </h1>
+    <p class="text-white/75 mt-2 text-sm sm:text-base">20€ di budget, 5 elementi a testa: chi costruisce la rosa migliore?</p>
+  </div>
+
+  <!-- Nomi giocatori -->
+  <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="glass rounded-2xl p-4 flex items-center gap-3">
+      <i data-lucide="user" class="w-5 h-5 text-cyan-neon shrink-0"></i>
+      <input id="teamAInput" maxlength="20" placeholder="Giocatore 1" value="Giocatore 1"
+        class="bg-transparent outline-none w-full font-display font-bold text-cyan-neon placeholder-cyan-neon/40">
+    </div>
+    <div class="glass rounded-2xl p-4 flex items-center gap-3">
+      <i data-lucide="user" class="w-5 h-5 text-pink-neon shrink-0"></i>
+      <input id="teamBInput" maxlength="20" placeholder="Giocatore 2" value="Giocatore 2"
+        class="bg-transparent outline-none w-full font-display font-bold text-pink-neon placeholder-pink-neon/40">
+    </div>
+  </div>
+
+  <!-- Punteggio manche corrente -->
+  <div id="matchScoreBar" class="hidden text-center text-sm text-white/75">
+    Punteggio manche: <span id="matchScoreText" class="font-display font-bold text-white"></span>
+  </div>
+
+  <!-- Categorie -->
+  <div class="w-full">
+    <p class="text-white/75 text-sm font-semibold mb-3 text-center">Scegli la Categoria: l'asta parte subito</p>
+    <div id="categoryGrid" class="flex flex-col gap-6"></div>
+  </div>
+
+  <button id="startBtn" disabled hidden style="display:none"
+    class="font-display font-extrabold text-lg px-10 py-4 rounded-full bg-white/10 text-white/75 cursor-not-allowed transition
+           disabled:cursor-not-allowed">
+    <i data-lucide="gavel" class="w-5 h-5 inline -mt-1 mr-1"></i> INIZIA L'ASTA
+  </button>
+</main>
+
+<!-- ===================== CALIBRAZIONE SLOT (?calibra=1) ===================== -->
+<main id="calibView" class="hidden max-w-6xl mx-auto px-4 pb-16 pt-2 flex flex-col gap-3">
+  <h2 class="font-display font-black text-2xl text-gold-neon">🎯 Calibrazione degli spazi</h2>
+  <div class="flex flex-wrap gap-2 items-center">
+    <select id="calibCat" class="glass rounded-xl px-3 py-2 text-sm bg-[#fff5ec]"></select>
+    <button id="calibUndo" class="glass rounded-full px-4 py-2 text-sm font-bold">↶ Annulla ultimo</button>
+    <button id="calibReset" class="glass rounded-full px-4 py-2 text-sm font-bold">Ricomincia</button>
+    <button id="calibLoad" class="glass rounded-full px-4 py-2 text-sm font-bold">Carica spazi attuali</button>
+  </div>
+  <p id="calibHint" class="text-white/70 text-sm"></p>
+  <div id="calibStage" class="relative select-none rounded-xl overflow-hidden cursor-crosshair" style="touch-action:none">
+    <img id="calibImg" alt="" class="w-full block pointer-events-none" draggable="false">
+    <div id="calibRects" class="absolute inset-0"></div>
+  </div>
+  <div class="flex gap-2 items-start">
+    <textarea id="calibOut" readonly rows="3" class="flex-1 glass rounded-xl p-2 text-xs font-mono bg-[#fff5ec]"></textarea>
+    <button id="calibCopy" class="glass rounded-full px-4 py-2 text-sm font-bold">Copia</button>
+  </div>
+  <p class="text-white/75 text-sm">Anteprima con le polaroid dei primi 5 elementi:</p>
+  <canvas id="calibPreview" class="w-full rounded-xl"></canvas>
+</main>
+
+<!-- ===================== AUCTION VIEW ===================== -->
+<main id="auctionView" class="hidden mx-auto w-full max-w-[1600px] px-2 sm:px-4 pb-3 pt-1 min-h-0">
+
+  <div id="auctionGrid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(380px,1fr)_minmax(0,1.15fr)] gap-2 sm:gap-3 flex-1 min-h-0">
+
+    <!-- Scena Giocatore 1 (sinistra): si riempie con le polaroid degli elementi vinti -->
+    <div class="order-2 lg:order-1 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:#c9410c;">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="boardNameA" class="font-display font-bold text-cyan-neon truncate text-sm sm:text-base"></span>
+        <div class="flex items-baseline gap-1.5 shrink-0">
+          <span id="boardBudgetA" class="font-display font-black text-lg sm:text-xl"></span>
+          <span id="boardSlotsA" class="text-xs text-white/75 font-semibold"></span>
+        </div>
+      </div>
+      <button type="button" class="scene-frame" data-scene-zoom="A" title="Ingrandisci"><canvas data-scene-team="A"></canvas></button>
+    </div>
+
+    <!-- Colonna centrale: elemento in asta + pannello -->
+    <div class="order-1 lg:order-2 flex flex-col gap-2 sm:gap-3 min-h-0 min-w-0">
+      <div class="glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col items-center gap-1.5 sm:gap-2 flex-1 min-h-0">
+        <div class="flex items-center gap-2 text-[0.7rem] sm:text-sm text-white/75 font-semibold shrink-0 text-center">
+          <span id="itemCounter"></span>
+          <span>·</span>
+          <span id="itemCategoryLabel"></span>
+        </div>
+        <p id="categoryNote" class="hidden text-[0.75rem] sm:text-sm font-bold text-center text-pink-neon shrink-0 px-2"></p>
+        <div id="itemImageWrap" class="flex-1 min-h-0 w-full max-w-xs sm:max-w-md lg:max-w-none flex items-center justify-center"></div>
+        <h2 id="itemName" class="font-display font-black text-lg sm:text-2xl text-center shrink-0 px-2 leading-tight"></h2>
+      </div>
+
+      <div class="glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col items-center gap-2 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="text-white/75 text-xs sm:text-sm font-semibold">Offerta Attuale</span>
+          <span id="offerDisplay" class="font-display font-black text-2xl sm:text-3xl text-gold-neon">1€</span>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button data-add="1" class="bid-btn glass rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-sm font-display font-bold hover:border-gold-neon hover:text-gold-neon transition">+1€</button>
+          <button data-add="2" class="bid-btn glass rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-sm font-display font-bold hover:border-gold-neon hover:text-gold-neon transition">+2€</button>
+          <button data-add="5" class="bid-btn glass rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-sm font-display font-bold hover:border-gold-neon hover:text-gold-neon transition">+5€</button>
+          <input id="customOfferInput" type="number" min="1" max="20" placeholder="€"
+            class="glass rounded-lg sm:rounded-xl px-2 py-1.5 sm:py-2 w-14 text-center text-sm font-display font-bold outline-none focus:border-gold-neon">
+          <button id="setCustomBtn" class="bid-btn glass rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-sm font-display font-bold hover:border-gold-neon hover:text-gold-neon transition">Imposta</button>
+          <button id="resetOfferBtn" class="bid-btn glass rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:py-2 text-white/75 hover:text-white transition" title="Azzera offerta a 1€">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-2">
+          <button id="assignABtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-cyan-neon text-[#ffffff] hover:brightness-110 transition shadow-glow-cyan disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
+            Aggiudica a <span id="assignANameLabel"></span>
+          </button>
+          <button id="assignBBtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-pink-neon text-[#ffffff] hover:brightness-110 transition shadow-glow-pink disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
+            Aggiudica a <span id="assignBNameLabel"></span>
+          </button>
+          <button id="passBtn" class="col-span-2 font-display font-bold py-1.5 sm:py-2 text-sm rounded-xl glass text-white/70 hover:text-white transition disabled:opacity-30 disabled:cursor-not-allowed">
+            Passa / Nessuna Offerta
+          </button>
+        </div>
+        <p id="forcedNote" class="hidden text-[0.75rem] sm:text-sm text-gold-neon font-bold text-center animate-pulse"></p>
+        <p id="lastActionNote" class="text-[0.7rem] sm:text-xs text-white/75 text-center"></p>
+      </div>
+    </div>
+
+    <!-- Scena Giocatore 2 (destra): si riempie con le polaroid degli elementi vinti -->
+    <div class="order-3 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:#0f6e74;">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="boardNameB" class="font-display font-bold text-pink-neon truncate text-sm sm:text-base"></span>
+        <div class="flex items-baseline gap-1.5 shrink-0">
+          <span id="boardBudgetB" class="font-display font-black text-lg sm:text-xl"></span>
+          <span id="boardSlotsB" class="text-xs text-white/75 font-semibold"></span>
+        </div>
+      </div>
+      <button type="button" class="scene-frame" data-scene-zoom="B" title="Ingrandisci"><canvas data-scene-team="B"></canvas></button>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== FINAL VIEW ===================== -->
+<main id="finalView" class="hidden max-w-6xl mx-auto px-5 pb-20 flex flex-col items-center gap-7 pt-4">
+  <h2 class="font-display font-black text-3xl sm:text-4xl text-center">
+    <span class="bg-gradient-to-r from-gold-neon to-pink-neon bg-clip-text text-transparent">🏁 Sfida Finale</span>
+  </h2>
+
+  <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:#c9410c;">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="finalNameA" class="font-display font-extrabold text-lg text-cyan-neon"></h3>
+        <span id="finalBudgetA" class="text-sm font-bold text-white/70"></span>
+      </div>
+      <div id="finalItemsA" class="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-3 gap-3"></div>
+    </div>
+    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:#0f6e74;">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="finalNameB" class="font-display font-extrabold text-lg text-pink-neon"></h3>
+        <span id="finalBudgetB" class="text-sm font-bold text-white/70"></span>
+      </div>
+      <div id="finalItemsB" class="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <div id="sceneFinalSection" class="w-full flex flex-col items-center gap-3">
+    <h3 class="font-display font-black text-xl sm:text-2xl text-center">🖼️ Le Vostre Scene</h3>
+    <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div>
+        <button type="button" class="scene-frame border border-white/15" data-scene-zoom="A" title="Ingrandisci"><canvas data-scene-team="A"></canvas></button>
+        <div class="flex items-center justify-between mt-2 gap-2">
+          <span class="font-display font-extrabold text-cyan-neon truncate" data-scene-name="A" id="sceneFinalNameA"></span>
+          <span class="flex items-center gap-2 shrink-0"><button type="button" data-scene-download="A" class="font-display font-bold text-xs px-3 py-1.5 rounded-full glass hover:border-gold-neon hover:text-gold-neon transition">⬇️ Scarica</button></span>
+        </div>
+      </div>
+      <div>
+        <button type="button" class="scene-frame border border-white/15" data-scene-zoom="B" title="Ingrandisci"><canvas data-scene-team="B"></canvas></button>
+        <div class="flex items-center justify-between mt-2 gap-2">
+          <span class="font-display font-extrabold text-pink-neon truncate" data-scene-name="B" id="sceneFinalNameB"></span>
+          <span class="flex items-center gap-2 shrink-0"><button type="button" data-scene-download="B" class="font-display font-bold text-xs px-3 py-1.5 rounded-full glass hover:border-gold-neon hover:text-gold-neon transition">⬇️ Scarica</button></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dreamFinalSection" class="hidden w-full flex flex-col items-center gap-3">
+    <h3 class="font-display font-black text-xl sm:text-2xl text-center">🌅 Il Vostro Stato dei Sogni</h3>
+    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <div id="dreamFinalSceneA" class="dream-scene-wrap"></div>
+        <p id="dreamFinalCaptionA" class="dream-scene-caption text-cyan-neon"></p>
+      </div>
+      <div>
+        <div id="dreamFinalSceneB" class="dream-scene-wrap"></div>
+        <p id="dreamFinalCaptionB" class="dream-scene-caption text-pink-neon"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass rounded-2xl p-5 flex flex-col items-center gap-3 w-full sm:w-auto">
+    <p id="voteHint" class="text-white/75 text-sm font-semibold text-center">Vota il Vincitore della Manche (ad Alta Voce)</p>
+    <div class="flex gap-3">
+      <button id="voteABtn" class="font-display font-bold px-6 py-3 rounded-xl bg-cyan-neon text-[#ffffff] hover:brightness-110 transition">🏆 <span id="voteANameLabel"></span></button>
+      <button id="voteBBtn" class="font-display font-bold px-6 py-3 rounded-xl bg-pink-neon text-[#ffffff] hover:brightness-110 transition">🏆 <span id="voteBNameLabel"></span></button>
+    </div>
+    <p id="matchScoreFinalText" class="text-white/75 text-sm mt-1"></p>
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-3">
+    <button id="rematchBtn" class="font-display font-bold px-6 py-3 rounded-full glass hover:border-gold-neon hover:text-gold-neon transition">
+      <i data-lucide="refresh-cw" class="w-4 h-4 inline -mt-1 mr-1"></i> Nuova Sfida (stesse squadre)
+    </button>
+    <button id="fullResetBtn" class="font-display font-bold px-6 py-3 rounded-full glass text-white/75 hover:text-white transition">
+      Reset Totale
+    </button>
+  </div>
+</main>
+
+<footer class="text-center text-white/75 text-xs pb-8">Battaglia all'Asta · HomeGames</footer>
+
+<script>
+/* =========================================================
+   DATASET — 5 categorie x 20 elementi. Ad ogni partita ne
+   vengono estratti 10 a caso. Se l'immagine locale manca,
+   viene mostrato automaticamente un fallback con emoji.
+   ========================================================= */
+const IMG_BASE = "assets/img/battaglia-asta";
+
+const CATEGORIES = [
+  {
+    key: "animali", label: "Animali Letali", icon: "🦁",
+    items: [
+      { name: "Squalo Bianco", file: "squalo_bianco.jpg", emoji: "🦈" },
+      { name: "Cobra Reale", file: "cobra_reale.jpg", emoji: "🐍" },
+      { name: "Scorpione Killer", file: "scorpione_deathstalker.jpg", emoji: "🦂" },
+      { name: "Coccodrillo del Nilo", file: "coccodrillo_nilo.jpg", emoji: "🐊" },
+      { name: "Leone Africano", file: "leone.jpg", emoji: "🦁" },
+      { name: "Orso Grizzly", file: "orso_grizzly.jpg", emoji: "🐻" },
+      { name: "Piranha", file: "piranha.jpg", emoji: "🐟" },
+      { name: "Medusa Scatola", file: "medusa_scatola.jpg", emoji: "🪼" },
+      { name: "Ragno Vedova Nera", file: "vedova_nera.jpg", emoji: "🕷️" },
+      { name: "Serpente a Sonagli", file: "serpente_sonagli.jpg", emoji: "🐍" },
+      { name: "Ippopotamo", file: "ippopotamo.jpg", emoji: "🦛" },
+      { name: "Squalo Tigre", file: "squalo_tigre.jpg", emoji: "🦈" },
+      { name: "Iena Maculata", file: "iena_maculata.jpg", emoji: "🐺" },
+      { name: "Rana Freccia Dorata", file: "rana_freccia.jpg", emoji: "🐸" },
+      { name: "Anaconda Verde", file: "anaconda_verde.jpg", emoji: "🐍" },
+      { name: "Drago di Komodo", file: "drago_komodo.jpg", emoji: "🦎" },
+      { name: "Casuario", file: "casuario.jpg", emoji: "🦤" },
+      { name: "Squalo Toro", file: "squalo_toro.jpg", emoji: "🦈" },
+      { name: "Formica Proiettile", file: "formica_proiettile.jpg", emoji: "🐜" },
+      { name: "Orca Assassina", file: "orca.jpg", emoji: "🐋" },
+      { name: "Rinoceronte", file: "rinoceronte.jpg", emoji: "🦏" },
+      { name: "Tigre del Bengala", file: "tigre.jpg", emoji: "🐯" },
+      { name: "Elefante Africano", file: "elefante.jpg", emoji: "🐘" },
+      { name: "Bufalo Cafro", file: "bufalo.jpg", emoji: "🐃" },
+      { name: "Gorilla di Montagna", file: "gorilla.jpg", emoji: "🦍" },
+      { name: "Lupo Grigio", file: "lupo.jpg", emoji: "🐺" },
+      { name: "Cinghiale", file: "cinghiale.jpg", emoji: "🐗" },
+      { name: "Leopardo", file: "leopardo.jpg", emoji: "🐆" },
+      { name: "Oca", file: "oca.jpg", emoji: "🪿" },
+      { name: "Coniglio", file: "coniglio.jpg", emoji: "🐰" },
+      { name: "Pecora", file: "pecora.jpg", emoji: "🐑" },
+      { name: "Gallina", file: "gallina.jpg", emoji: "🐔" },
+      { name: "Riccio", file: "riccio.jpg", emoji: "🦔" },
+      { name: "Tartaruga di Terra", file: "tartaruga.jpg", emoji: "🐢" },
+      { name: "Capra", file: "capra.jpg", emoji: "🐐" }
+    ]
+  },
+  {
+    key: "villain", label: "Villain Iconici", icon: "🦹",
+    items: [
+      { name: "Joker", file: "joker.jpg", emoji: "🤡" },
+      { name: "Darth Vader", file: "darth_vader.jpg", emoji: "🖤" },
+      { name: "Voldemort", file: "voldemort.jpg", emoji: "🐍" },
+      { name: "Thanos", file: "thanos.jpg", emoji: "💎" },
+      { name: "Sauron", file: "sauron.jpg", emoji: "👁️" },
+      { name: "Hannibal Lecter", file: "hannibal_lecter.jpg", emoji: "🍽️" },
+      { name: "Freddy Krueger", file: "freddy_krueger.jpg", emoji: "🔪" },
+      { name: "Jason Voorhees", file: "jason_voorhees.jpg", emoji: "🏒" },
+      { name: "Michael Myers", file: "michael_myers.jpg", emoji: "🔪" },
+      { name: "Il Grinch", file: "grinch.jpg", emoji: "💚" },
+      { name: "Ursula", file: "ursula.jpg", emoji: "🐙" },
+      { name: "Malefica", file: "malefica.jpg", emoji: "🐉" },
+      { name: "Scar", file: "scar.jpg", emoji: "🦁" },
+      { name: "Loki", file: "loki.jpg", emoji: "🐍" },
+      { name: "Lex Luthor", file: "lex_luthor.jpg", emoji: "🧠" },
+      { name: "Dottor Destino", file: "dottor_destino.jpg", emoji: "🎭" },
+      { name: "Imperatore Palpatine", file: "palpatine.jpg", emoji: "⚡" },
+      { name: "Il Predatore", file: "predator.jpg", emoji: "👽" },
+      { name: "Xenomorfo", file: "xenomorfo.jpg", emoji: "👾" },
+      { name: "Crudelia De Mon", file: "cruella.jpg", emoji: "🐶" }
+    ]
+  },
+  {
+    key: "celebrita", label: "Attori", icon: "🎬",
+    items: [
+      { name: "Leonardo DiCaprio", file: "leonardo_dicaprio.jpg", emoji: "🎬" },
+      { name: "Dwayne Johnson", file: "dwayne_johnson.jpg", emoji: "💪" },
+      { name: "Tom Cruise", file: "tom_cruise.jpg", emoji: "🎬" },
+      { name: "Brad Pitt", file: "brad_pitt.jpg", emoji: "🎬" },
+      { name: "Will Smith", file: "will_smith.jpg", emoji: "🎬" },
+      { name: "Johnny Depp", file: "johnny_depp.jpg", emoji: "🎬" },
+      { name: "Scarlett Johansson", file: "scarlett_johansson.jpg", emoji: "🎬" },
+      { name: "Keanu Reeves", file: "keanu_reeves.jpg", emoji: "🎬" },
+      { name: "Robert Downey Jr.", file: "robert_downey_jr.jpg", emoji: "🎬" },
+      { name: "Zendaya", file: "zendaya.jpg", emoji: "🎬" },
+      { name: "Chris Hemsworth", file: "chris_hemsworth.jpg", emoji: "🎬" },
+      { name: "Jennifer Lawrence", file: "jennifer_lawrence.jpg", emoji: "🎬" },
+      { name: "Emma Watson", file: "emma_watson.jpg", emoji: "🎬" },
+      { name: "Meryl Streep", file: "meryl_streep.jpg", emoji: "🏆" },
+      { name: "Denzel Washington", file: "denzel_washington.jpg", emoji: "🎬" },
+      { name: "Al Pacino", file: "al_pacino.jpg", emoji: "🎬" },
+      { name: "Anthony Hopkins", file: "anthony_hopkins.jpg", emoji: "🎬" },
+      { name: "Cate Blanchett", file: "cate_blanchett.jpg", emoji: "🏆" },
+      { name: "Tom Hanks", file: "tom_hanks.jpg", emoji: "🎬" },
+      { name: "Morgan Freeman", file: "morgan_freeman.jpg", emoji: "🎬" },
+      { name: "Christian Bale", file: "christian_bale.jpg", emoji: "🎬" },
+      { name: "Joaquin Phoenix", file: "joaquin_phoenix.jpg", emoji: "🎬" },
+      { name: "Natalie Portman", file: "natalie_portman.jpg", emoji: "🎬" },
+      { name: "Margot Robbie", file: "margot_robbie.jpg", emoji: "🎬" },
+      { name: "Ryan Gosling", file: "ryan_gosling.jpg", emoji: "🎬" },
+      { name: "Daniel Day-Lewis", file: "daniel_day_lewis.jpg", emoji: "🏆" },
+      { name: "Nicole Kidman", file: "nicole_kidman.jpg", emoji: "🎬" },
+      { name: "Samuel L. Jackson", file: "samuel_l_jackson.jpg", emoji: "🎬" },
+      { name: "Hugh Jackman", file: "hugh_jackman.jpg", emoji: "🎬" },
+      { name: "Angelina Jolie", file: "angelina_jolie.jpg", emoji: "🎬" }
+    ]
+  },
+  {
+    key: "cantanti", label: "Cantanti & Band", icon: "🎤",
+    items: [
+      { name: "Beyoncé", file: "beyonce.jpg", emoji: "🎤" },
+      { name: "Taylor Swift", file: "taylor_swift.jpg", emoji: "🎤" },
+      { name: "Rihanna", file: "rihanna.jpg", emoji: "🎤" },
+      { name: "Lady Gaga", file: "lady_gaga.jpg", emoji: "🎤" },
+      { name: "Ariana Grande", file: "ariana_grande.jpg", emoji: "🎤" },
+      { name: "Ed Sheeran", file: "ed_sheeran.jpg", emoji: "🎸" },
+      { name: "Michael Jackson", file: "michael_jackson.jpg", emoji: "🕺" },
+      { name: "Whitney Houston", file: "whitney_houston.jpg", emoji: "🎤" },
+      { name: "Freddie Mercury", file: "freddie_mercury.jpg", emoji: "🎤" },
+      { name: "Adele", file: "adele.jpg", emoji: "🎤" },
+      { name: "Bruno Mars", file: "bruno_mars.jpg", emoji: "🎤" },
+      { name: "Elvis Presley", file: "elvis_presley.jpg", emoji: "🎤" },
+      { name: "Mariah Carey", file: "mariah_carey.jpg", emoji: "🎤" },
+      { name: "The Beatles", file: "the_beatles.jpg", emoji: "🎸" },
+      { name: "Queen", file: "queen_band.jpg", emoji: "👑" },
+      { name: "Coldplay", file: "coldplay.jpg", emoji: "🎸" },
+      { name: "Justin Bieber", file: "justin_bieber.jpg", emoji: "🎤" },
+      { name: "Shakira", file: "shakira.jpg", emoji: "💃" },
+      { name: "Bob Marley", file: "bob_marley.jpg", emoji: "🎸" },
+      { name: "Eminem", file: "eminem.jpg", emoji: "🎤" }
+    ]
+  },
+  {
+    key: "serietv", label: "Serie TV", icon: "📺",
+    items: [
+      { name: "Breaking Bad", file: "breaking_bad.jpg", emoji: "🧪" },
+      { name: "Game of Thrones", file: "got.jpg", emoji: "🐉" },
+      { name: "Stranger Things", file: "stranger_things.jpg", emoji: "👾" },
+      { name: "Friends", file: "friends.jpg", emoji: "☕" },
+      { name: "The Office", file: "the_office.jpg", emoji: "📎" },
+      { name: "La Casa di Carta", file: "casa_di_carta.jpg", emoji: "🎭" },
+      { name: "The Walking Dead", file: "walking_dead.jpg", emoji: "🧟" },
+      { name: "Peaky Blinders", file: "peaky_blinders.jpg", emoji: "🎩" },
+      { name: "Squid Game", file: "squid_game.jpg", emoji: "🦑" },
+      { name: "Wednesday", file: "wednesday.jpg", emoji: "🕷️" },
+      { name: "I Simpson", file: "simpsons.jpg", emoji: "🍩" },
+      { name: "How I Met Your Mother", file: "himym.jpg", emoji: "💛" },
+      { name: "Dexter", file: "dexter.jpg", emoji: "🔪" },
+      { name: "Narcos", file: "narcos.jpg", emoji: "🌿" },
+      { name: "Sherlock", file: "sherlock.jpg", emoji: "🔍" },
+      { name: "The Crown", file: "the_crown.jpg", emoji: "👑" },
+      { name: "Vikings", file: "vikings.jpg", emoji: "⚔️" },
+      { name: "Prison Break", file: "prison_break.jpg", emoji: "⛓️" },
+      { name: "Grey's Anatomy", file: "greys_anatomy.jpg", emoji: "🩺" },
+      { name: "Black Mirror", file: "black_mirror.jpg", emoji: "📱" }
+    ]
+  },
+  {
+    key: "supereroi", label: "Supereroi", icon: "🦸",
+    items: [
+      { name: "Spider-Man", file: "spiderman.jpg", emoji: "🕷️" },
+      { name: "Batman", file: "batman.jpg", emoji: "🦇" },
+      { name: "Superman", file: "superman.jpg", emoji: "🦸" },
+      { name: "Iron Man", file: "ironman.jpg", emoji: "🤖" },
+      { name: "Wonder Woman", file: "wonder_woman.jpg", emoji: "⚡" },
+      { name: "Capitan America", file: "capitan_america.jpg", emoji: "🛡️" },
+      { name: "Thor", file: "thor.jpg", emoji: "🔨" },
+      { name: "Hulk", file: "hulk.jpg", emoji: "💚" },
+      { name: "Black Panther", file: "black_panther.jpg", emoji: "🐾" },
+      { name: "Flash", file: "flash.jpg", emoji: "⚡" },
+      { name: "Aquaman", file: "aquaman.jpg", emoji: "🔱" },
+      { name: "Deadpool", file: "deadpool.jpg", emoji: "⚔️" },
+      { name: "Wolverine", file: "wolverine.jpg", emoji: "🐾" },
+      { name: "Capitan Marvel", file: "capitan_marvel.jpg", emoji: "✨" },
+      { name: "Doctor Strange", file: "doctor_strange.jpg", emoji: "🔮" },
+      { name: "Green Lantern", file: "green_lantern.jpg", emoji: "💚" },
+      { name: "Black Widow", file: "black_widow.jpg", emoji: "🕸️" },
+      { name: "Ant-Man", file: "antman.jpg", emoji: "🐜" },
+      { name: "Shazam", file: "shazam.jpg", emoji: "⚡" },
+      { name: "Occhio di Falco", file: "hawkeye.jpg", emoji: "🏹" }
+    ]
+  },
+  {
+    key: "animazione", label: "Disney, Pixar & DreamWorks", icon: "🏰",
+    items: [
+      { name: "Toy Story", file: "toy_story.jpg", emoji: "🤠" },
+      { name: "Frozen", file: "frozen.jpg", emoji: "❄️" },
+      { name: "Il Re Leone", file: "re_leone.jpg", emoji: "🦁" },
+      { name: "Alla Ricerca di Nemo", file: "nemo.jpg", emoji: "🐠" },
+      { name: "Shrek", file: "shrek.jpg", emoji: "🟢" },
+      { name: "Up", file: "up.jpg", emoji: "🎈" },
+      { name: "Coco", file: "coco.jpg", emoji: "💀" },
+      { name: "Inside Out", file: "inside_out.jpg", emoji: "🧠" },
+      { name: "Kung Fu Panda", file: "kung_fu_panda.jpg", emoji: "🐼" },
+      { name: "Madagascar", file: "madagascar.jpg", emoji: "🦒" },
+      { name: "La Sirenetta", file: "sirenetta.jpg", emoji: "🧜‍♀️" },
+      { name: "Aladdin", file: "aladdin.jpg", emoji: "🧞" },
+      { name: "Zootropolis", file: "zootropolis.jpg", emoji: "🐰" },
+      { name: "Oceania", file: "moana.jpg", emoji: "🌊" },
+      { name: "Encanto", file: "encanto.jpg", emoji: "✨" },
+      { name: "Ratatouille", file: "ratatouille.jpg", emoji: "🐀" },
+      { name: "Cars", file: "cars.jpg", emoji: "🏎️" },
+      { name: "Dragon Trainer", file: "dragon_trainer.jpg", emoji: "🐉" },
+      { name: "Wall-E", file: "wall_e.jpg", emoji: "🤖" },
+      { name: "Cattivissimo Me", file: "cattivissimo_me.jpg", emoji: "🍌" },
+      { name: "Biancaneve e i Sette Nani", file: "biancaneve.jpg", emoji: "🍎" },
+      { name: "Cenerentola", file: "cenerentola.jpg", emoji: "👠" },
+      { name: "La Bella e la Bestia", file: "bella_bestia.jpg", emoji: "🌹" },
+      { name: "Mulan", file: "mulan.jpg", emoji: "⚔️" },
+      { name: "Pocahontas", file: "pocahontas.jpg", emoji: "🍂" },
+      { name: "Gli Incredibili", file: "incredibili.jpg", emoji: "🦸" },
+      { name: "Alla Ricerca di Dory", file: "dory.jpg", emoji: "🐠" },
+      { name: "Monsters & Co.", file: "monsters_co.jpg", emoji: "👹" },
+      { name: "Big Hero 6", file: "big_hero_6.jpg", emoji: "🤖" },
+      { name: "Trolls", file: "trolls.jpg", emoji: "🌈" }
+    ]
+  },
+  {
+    key: "film", label: "Film", icon: "🎥",
+    items: [
+      { name: "Titanic", file: "titanic.jpg", emoji: "🚢" },
+      { name: "Il Padrino", file: "padrino.jpg", emoji: "🍊" },
+      { name: "Pulp Fiction", file: "pulp_fiction.jpg", emoji: "💼" },
+      { name: "Inception", file: "inception.jpg", emoji: "🌀" },
+      { name: "Il Cavaliere Oscuro", file: "cavaliere_oscuro.jpg", emoji: "🦇" },
+      { name: "Jurassic Park", file: "jurassic_park.jpg", emoji: "🦖" },
+      { name: "Forrest Gump", file: "forrest_gump.jpg", emoji: "🍫" },
+      { name: "Matrix", file: "matrix.jpg", emoji: "💊" },
+      { name: "Star Wars", file: "star_wars.jpg", emoji: "🌌" },
+      { name: "Il Signore degli Anelli", file: "signore_anelli.jpg", emoji: "💍" },
+      { name: "Avatar", file: "avatar.jpg", emoji: "🔵" },
+      { name: "Il Gladiatore", file: "gladiator.jpg", emoji: "⚔️" },
+      { name: "Fight Club", file: "fight_club.jpg", emoji: "🥊" },
+      { name: "Interstellar", file: "interstellar.jpg", emoji: "🚀" },
+      { name: "La La Land", file: "la_la_land.jpg", emoji: "🎹" },
+      { name: "Joker", file: "joker_film.jpg", emoji: "🃏" },
+      { name: "Avengers: Endgame", file: "avengers_endgame.jpg", emoji: "🧤" },
+      { name: "Parasite", file: "parasite.jpg", emoji: "🪳" },
+      { name: "Oppenheimer", file: "oppenheimer.jpg", emoji: "💥" },
+      { name: "Barbie", file: "barbie.jpg", emoji: "💗" },
+      { name: "Il Silenzio degli Innocenti", file: "silenzio_innocenti.jpg", emoji: "🦋" },
+      { name: "Se7en", file: "seven.jpg", emoji: "🔪" },
+      { name: "Whiplash", file: "whiplash.jpg", emoji: "🥁" },
+      { name: "La Vita è Bella", file: "vita_bella.jpg", emoji: "❤️" },
+      { name: "Schindler's List", file: "schindlers_list.jpg", emoji: "🕯️" },
+      { name: "Il Grande Gatsby", file: "grande_gatsby.jpg", emoji: "🥂" },
+      { name: "Django Unchained", file: "django.jpg", emoji: "🤠" },
+      { name: "Léon", file: "leon.jpg", emoji: "🔫" },
+      { name: "Casablanca", file: "casablanca.jpg", emoji: "🎭" },
+      { name: "Rocky", file: "rocky.jpg", emoji: "🥊" }
+    ]
+  },
+  {
+    key: "moda", label: "Marche di Vestiti", icon: "👕",
+    items: [
+      { name: "Nike", file: "nike.jpg", emoji: "👟" },
+      { name: "Adidas", file: "adidas.jpg", emoji: "👟" },
+      { name: "Gucci", file: "gucci.jpg", emoji: "👜" },
+      { name: "Louis Vuitton", file: "louis_vuitton.jpg", emoji: "👜" },
+      { name: "Chanel", file: "chanel.jpg", emoji: "💄" },
+      { name: "Zara", file: "zara.jpg", emoji: "👕" },
+      { name: "H&M", file: "hm.jpg", emoji: "👕" },
+      { name: "Puma", file: "puma.jpg", emoji: "👟" },
+      { name: "Levi's", file: "levis.jpg", emoji: "👖" },
+      { name: "Ralph Lauren", file: "ralph_lauren.jpg", emoji: "🐎" },
+      { name: "Versace", file: "versace.jpg", emoji: "👗" },
+      { name: "Balenciaga", file: "balenciaga.jpg", emoji: "👜" },
+      { name: "Prada", file: "prada.jpg", emoji: "👜" },
+      { name: "Calvin Klein", file: "calvin_klein.jpg", emoji: "👕" },
+      { name: "Under Armour", file: "under_armour.jpg", emoji: "🏋️" },
+      { name: "The North Face", file: "north_face.jpg", emoji: "🏔️" },
+      { name: "Supreme", file: "supreme.jpg", emoji: "🔴" },
+      { name: "Dolce & Gabbana", file: "dolce_gabbana.jpg", emoji: "👗" },
+      { name: "Armani", file: "armani.jpg", emoji: "🕴️" },
+      { name: "Tommy Hilfiger", file: "tommy_hilfiger.jpg", emoji: "🇺🇸" },
+      { name: "Acne Studios", file: "acne_studios.jpg", emoji: "🧥" },
+      { name: "Alexander McQueen", file: "alexander_mcqueen.jpg", emoji: "💀" },
+      { name: "Balmain", file: "balmain.jpg", emoji: "🎖️" },
+      { name: "Bottega Veneta", file: "bottega_veneta.jpg", emoji: "👜" },
+      { name: "Burberry", file: "burberry.jpg", emoji: "🧣" },
+      { name: "Marcelo Burlon", file: "burlon.jpg", emoji: "🦅" },
+      { name: "Celine", file: "celine.jpg", emoji: "👛" },
+      { name: "Comme des Garçons", file: "comme_des_garcons.jpg", emoji: "🖤" },
+      { name: "Dior", file: "dior.jpg", emoji: "🌸" },
+      { name: "Fendi", file: "fendi.jpg", emoji: "👜" },
+      { name: "Ferragamo", file: "ferragamo.jpg", emoji: "👞" },
+      { name: "Givenchy", file: "givenchy.jpg", emoji: "🖤" },
+      { name: "Hermès", file: "hermes.jpg", emoji: "🧡" },
+      { name: "Kenzo", file: "kenzo.jpg", emoji: "🐯" },
+      { name: "Loewe", file: "loewe.jpg", emoji: "👜" },
+      { name: "Marc Jacobs", file: "marc_jacobs.jpg", emoji: "👛" },
+      { name: "MaxMara", file: "maxmara.jpg", emoji: "🧥" },
+      { name: "Miu Miu", file: "miu_miu.jpg", emoji: "🎀" },
+      { name: "Moschino", file: "moschino.jpg", emoji: "🧸" },
+      { name: "Off-White", file: "off_white.jpg", emoji: "⚠️" },
+      { name: "Stella McCartney", file: "stella_mccartney.jpg", emoji: "🌿" },
+      { name: "Valentino", file: "valentino.jpg", emoji: "❤️" },
+      { name: "Vivienne Westwood", file: "vivienne_westwood.jpg", emoji: "🪐" },
+      { name: "Yves Saint Laurent", file: "yves_saint_laurent.jpg", emoji: "💋" }
+    ]
+  },
+  {
+    key: "viaggi", label: "Destinazioni da Sogno", icon: "✈️",
+    items: [
+      { name: "Maldive", file: "maldive.jpg", emoji: "🏝️" },
+      { name: "Santorini", file: "santorini.jpg", emoji: "🌅" },
+      { name: "Bali", file: "bali.jpg", emoji: "🌺" },
+      { name: "Machu Picchu", file: "machu_picchu.jpg", emoji: "🏔️" },
+      { name: "Grande Barriera Corallina", file: "grande_barriera.jpg", emoji: "🐠" },
+      { name: "Parigi", file: "torre_eiffel.jpg", emoji: "🗼" },
+      { name: "New York", file: "new_york.jpg", emoji: "🗽" },
+      { name: "Dubai", file: "burj_khalifa.jpg", emoji: "🏙️" },
+      { name: "Venezia", file: "venezia.jpg", emoji: "🚤" },
+      { name: "Kyoto", file: "kyoto.jpg", emoji: "⛩️" },
+      { name: "Islanda", file: "islanda.jpg", emoji: "🧊" },
+      { name: "Safari in Kenya", file: "maasai_mara.jpg", emoji: "🦓" },
+      { name: "Parchi Americani", file: "grand_canyon.jpg", emoji: "🏜️" },
+      { name: "Petra", file: "petra.jpg", emoji: "🏛️" },
+      { name: "Bora Bora", file: "bora_bora.jpg", emoji: "🏝️" },
+      { name: "Cappadocia", file: "cappadocia.jpg", emoji: "🎈" },
+      { name: "Marrakech", file: "marrakech.jpg", emoji: "🕌" },
+      { name: "Lapponia", file: "fiordi_norvegia.jpg", emoji: "🏔️" },
+      { name: "Seychelles", file: "seychelles.jpg", emoji: "🏖️" },
+      { name: "Antartide", file: "antartide.jpg", emoji: "🐧" },
+      { name: "Roma", file: "roma_colosseo.jpg", emoji: "🏛️" },
+      { name: "Firenze", file: "firenze.jpg", emoji: "🎨" },
+      { name: "Hawaii", file: "hawaii.jpg", emoji: "🌺" },
+      { name: "Bangkok", file: "bangkok.jpg", emoji: "🛕" },
+      { name: "Singapore", file: "singapore.jpg", emoji: "🌃" },
+      { name: "Nuova Zelanda", file: "nuova_zelanda.jpg", emoji: "🥝" },
+      { name: "Patagonia", file: "patagonia.jpg", emoji: "🏔️" },
+      { name: "Zanzibar", file: "zanzibar.jpg", emoji: "🏝️" },
+      { name: "Deserto del Sahara", file: "sahara.jpg", emoji: "🐫" },
+      { name: "Salar de Uyuni", file: "salar_uyuni.jpg", emoji: "🪞" },
+      { name: "Cina", file: "cina.jpg", emoji: "🏮" },
+      { name: "Crociera", file: "crociera.jpg", emoji: "🚢" },
+      { name: "Egitto", file: "egitto.jpg", emoji: "🐫" }
+    ]
+  },
+  {
+    key: "dreamhouse", label: "Dream House", icon: "🏰",
+    items: [
+      { name: "Piscina Esterna", file: "piscina_esterna.jpg", emoji: "🏊" },
+      { name: "Piscina Interna Riscaldata", file: "piscina_interna.jpg", emoji: "🏊‍♂️" },
+      { name: "Spa Personale (Sauna, Bagno Turco, Idromassaggio)", file: "spa_personale.jpg", emoji: "🧖" },
+      { name: "Sala Cinema IMAX Privata", file: "cinema_imax.jpg", emoji: "🎬" },
+      { name: "Sala Bowling & Arcade/Biliardo", file: "bowling_arcade.jpg", emoji: "🎳" },
+      { name: "Palestra Super Attrezzata con Vista", file: "palestra_vista.jpg", emoji: "🏋️" },
+      { name: "Campo da Tennis Privato", file: "campo_tennis_dh.jpg", emoji: "🎾" },
+      { name: "Accesso Privato alla Spiaggia", file: "accesso_spiaggia.jpg", emoji: "🏖️" },
+      { name: "Terrazza Panoramica", file: "terrazza_dh.jpg", emoji: "🌇" },
+      { name: "Garage Sotterraneo Supercar (Stile Batman)", file: "garage_batman.jpg", emoji: "🚗" },
+      { name: "Cantina di Vini Scavata nella Roccia", file: "cantina_roccia.jpg", emoji: "🍷" },
+      { name: "Giardino Botanico con Cascata Naturale", file: "giardino_botanico.jpg", emoji: "🌳" },
+      { name: "Chef Personale & Cucina Stellata", file: "chef_personale.jpg", emoji: "👨‍🍳" },
+      { name: "Bunker di Lusso Anti-Panico", file: "bunker_lusso.jpg", emoji: "🛡️" },
+      { name: "Scivolo ad Acqua dalla Camera alla Piscina", file: "scivolo_acqua.jpg", emoji: "🛝" },
+      { name: "Elipista Privata sul Tetto", file: "elipista.jpg", emoji: "🚁" },
+      { name: "Casa sull'Albero", file: "casa_albero.jpg", emoji: "🌲" },
+      { name: "Cucina e Barbecue Esterno", file: "cucina_bbq.jpg", emoji: "🍖" },
+      { name: "Sala Giochi Videogame", file: "sala_giochi.jpg", emoji: "🎮" },
+      { name: "Cabina Armadio", file: "cabina_armadio.jpg", emoji: "👗" },
+      { name: "Giardino Zen", file: "giardino_zen.jpg", emoji: "🪴" },
+      { name: "Camino Scoppiettante", file: "camino.jpg", emoji: "🔥" },
+      { name: "Serra per Piante", file: "serra.jpg", emoji: "🌿" },
+      { name: "Vigneto Privato", file: "vigneto_privato.jpg", emoji: "🍇" }
+    ]
+  },
+  {
+    key: "cocktail", label: "Cocktail da Aperitivo", icon: "🍹",
+    items: [
+      { name: "Spritz Aperol", file: "spritz.jpg", emoji: "🍹" },
+      { name: "Gin Tonic", file: "gin_tonic.jpg", emoji: "🍸" },
+      { name: "Mojito", file: "mojito.jpg", emoji: "🍹" },
+      { name: "Negroni", file: "negroni.jpg", emoji: "🥃" },
+      { name: "Espresso Martini", file: "espresso_martini.jpg", emoji: "🍸" },
+      { name: "Margarita", file: "margarita.jpg", emoji: "🍹" },
+      { name: "Caipirinha", file: "caipirinha.jpg", emoji: "🍹" },
+      { name: "Cuba Libre", file: "cuba_libre.jpg", emoji: "🥤" },
+      { name: "Moscow Mule", file: "moscow_mule.jpg", emoji: "🍹" },
+      { name: "Old Fashioned", file: "old_fashioned.jpg", emoji: "🥃" },
+      { name: "Birra", file: "birra.jpg", emoji: "🍺" },
+      { name: "Analcolico alla Frutta", file: "analcolico.jpg", emoji: "🥤" },
+      { name: "Prosecco", file: "prosecco.jpg", emoji: "🥂" },
+      { name: "Daiquiri", file: "daiquiri.jpg", emoji: "🍹" },
+      { name: "Piña Colada", file: "pina_colada.jpg", emoji: "🍍" },
+      { name: "Bellini", file: "bellini.jpg", emoji: "🥂" },
+      { name: "Americano", file: "americano_cocktail.jpg", emoji: "🍸" },
+      { name: "Sex on the Beach", file: "sex_on_beach.jpg", emoji: "🍹" },
+      { name: "Mai Tai", file: "mai_tai.jpg", emoji: "🍹" },
+      { name: "Whisky Sour", file: "whisky_sour.jpg", emoji: "🥃" }
+    ]
+  },
+  {
+    key: "vacanzaperfetta", label: "La Vacanza Perfetta", icon: "🌴",
+    items: [
+      { name: "Volo in Prima Classe / Jet Privato", file: "jet_privato.jpg", emoji: "✈️" },
+      { name: "Hotel 5 Stelle con Maggiordomo h24", file: "hotel_lusso.jpg", emoji: "🏨" },
+      { name: "Cibo e Drink Illimitati e Gratis", file: "allinclusive.jpg", emoji: "🍹" },
+      { name: "Meteo Perfetto Assoluto", file: "meteo_perfetto.jpg", emoji: "☀️" },
+      { name: "Zero File e Zero Attese", file: "zero_file.jpg", emoji: "⏱️" },
+      { name: "Escursione in Yacht Privato", file: "yacht_privato.jpg", emoji: "🛥️" },
+      { name: "Massaggio e SPA Ogni Giorno", file: "massaggio_spa.jpg", emoji: "💆" },
+      { name: "Iscrizione VIP a Party Esclusivi", file: "vip_party.jpg", emoji: "🎉" },
+      { name: "Bagagli Illimitati e Carta Senza Limite", file: "carta_senza_limite.jpg", emoji: "💳" },
+      { name: "Guida Locale Privata e Fotografo Dedicato", file: "guida_fotografo.jpg", emoji: "📸" },
+      { name: "Wifi Satellitare Gratis Ovunque", file: "wifi_satellitare.jpg", emoji: "📶" },
+      { name: "Auto Decappottabile a Noleggio di Lusso", file: "auto_decappottabile.jpg", emoji: "🚗" },
+      { name: "Elicottero Privato per gli Spostamenti", file: "elicottero_privato.jpg", emoji: "🚁" },
+      { name: "Nessun Jet Lag", file: "zero_jetlag.jpg", emoji: "😴" },
+      { name: "Concierge Personale 24/7", file: "concierge.jpg", emoji: "🛎️" },
+      { name: "Vista Mare Garantita in ogni Hotel", file: "vista_mare.jpg", emoji: "🌊" },
+      { name: "Cambio Valuta Senza Commissioni", file: "cambio_valuta.jpg", emoji: "💱" },
+      { name: "Bagagli che si Fanno da Soli", file: "bagagli_smart.jpg", emoji: "🧳" },
+      { name: "Souvenir e Regali Illimitati Gratis", file: "souvenir_gratis.jpg", emoji: "🎁" },
+      { name: "Zero Zanzare o Insetti Fastidiosi", file: "zero_zanzare.jpg", emoji: "🦟" }
+    ]
+  },
+  {
+    key: "dolci", label: "Dolci & Dessert dal Mondo", icon: "🍰",
+    items: [
+      { name: "Tiramisù", file: "tiramisu.jpg", emoji: "🍰" },
+      { name: "Cheesecake", file: "cheesecake.jpg", emoji: "🍰" },
+      { name: "Crepe alla Nutella", file: "crepe_nutella.jpg", emoji: "🥞" },
+      { name: "Gelato Artigianale", file: "gelato.jpg", emoji: "🍨" },
+      { name: "Soufflé al Cioccolato", file: "souffle.jpg", emoji: "🍫" },
+      { name: "Macarons", file: "macarons.jpg", emoji: "🍬" },
+      { name: "Churros", file: "churros.jpg", emoji: "🥖" },
+      { name: "Baklava", file: "baklava.jpg", emoji: "🍯" },
+      { name: "Donut", file: "donut.jpg", emoji: "🍩" },
+      { name: "Profiteroles", file: "profiteroles.jpg", emoji: "🧁" },
+      { name: "Panna Cotta", file: "panna_cotta.jpg", emoji: "🍮" },
+      { name: "Crème Brûlée", file: "creme_brulee.jpg", emoji: "🍮" },
+      { name: "Cannoli Siciliani", file: "cannoli.jpg", emoji: "🥐" },
+      { name: "Mochi", file: "mochi.jpg", emoji: "🍡" },
+      { name: "Pavlova", file: "pavlova.jpg", emoji: "🍰" },
+      { name: "Red Velvet Cake", file: "red_velvet.jpg", emoji: "🎂" },
+      { name: "Waffle", file: "waffle.jpg", emoji: "🧇" },
+      { name: "Strudel di Mele", file: "strudel.jpg", emoji: "🥧" },
+      { name: "Torta Sacher", file: "sacher.jpg", emoji: "🍫" },
+      { name: "Brownie", file: "brownie.jpg", emoji: "🍫" }
+    ]
+  },
+  {
+    key: "oggettimagici", label: "Oggetti Magici & Reliquie", icon: "🪄",
+    items: [
+      { name: "Mantello dell'Invisibilità", file: "mantello_invisibilita.jpg", emoji: "🧥" },
+      { name: "La Pietra Filosofale", file: "pietra_filosofale.jpg", emoji: "🪨" },
+      { name: "Bacchetta Magica", file: "bacchetta_sambuco.jpg", emoji: "🪄" },
+      { name: "Il Tappeto Volante", file: "tappeto_volante.jpg", emoji: "🧞" },
+      { name: "Lo Specchio delle Brame", file: "specchio_brame.jpg", emoji: "🪞" },
+      { name: "La Spada nella Roccia (Excalibur)", file: "excalibur.jpg", emoji: "⚔️" },
+      { name: "La Lampada del Genio", file: "lampada_genio.jpg", emoji: "🧞‍♂️" },
+      { name: "Gli Stivali delle Sette Leghe", file: "stivali_sette_leghe.jpg", emoji: "👢" },
+      { name: "L'Anello del Potere", file: "anello_potere.jpg", emoji: "💍" },
+      { name: "La Sfera di Cristallo dell'Onniscienza", file: "sfera_cristallo.jpg", emoji: "🔮" },
+      { name: "Mjolnir, il Martello di Thor", file: "mjolnir.jpg", emoji: "🔨" },
+      { name: "Il Guanto dell'Infinito", file: "guanto_infinito.jpg", emoji: "🧤" },
+      { name: "L'Occhio di Agamotto", file: "occhio_agamotto.jpg", emoji: "👁️" },
+      { name: "Il Tridente di Poseidone", file: "tridente_poseidone.jpg", emoji: "🔱" },
+      { name: "Lo Scudo di Capitan America", file: "scudo_capitan_america.jpg", emoji: "🛡️" },
+      { name: "Il Necronomicon", file: "necronomicon.jpg", emoji: "📕" },
+      { name: "La Death Note", file: "death_note.jpg", emoji: "📓" },
+      { name: "La Sfera del Drago", file: "sfera_drago.jpg", emoji: "🐉" },
+      { name: "Il Grimorio delle Streghe", file: "grimorio.jpg", emoji: "📜" }
+    ]
+  },
+  {
+    key: "nostrevacanze", label: "Nostre Vacanze", icon: "🧳",
+    items: [
+      { name: "Sicilia", file: "sicilia.jpg", emoji: "🇮🇹" },
+      { name: "Sardegna", file: "sardegna.jpg", emoji: "🏝️" },
+      { name: "Portogallo", file: "portogallo.jpg", emoji: "🇵🇹" },
+      { name: "Puglia", file: "puglia.jpg", emoji: "🌊" },
+      { name: "Costiera Amalfitana", file: "costiera_amalfitana.jpg", emoji: "🌅" },
+      { name: "Liguria", file: "liguria.jpg", emoji: "🌊" },
+      { name: "Costa Azzurra", file: "costa_azzurra.jpg", emoji: "🌴" },
+      { name: "Londra", file: "londra.jpg", emoji: "🇬🇧" },
+      { name: "Amsterdam", file: "amsterdam.jpg", emoji: "🌷" },
+      { name: "Creta", file: "creta.jpg", emoji: "🏛️" },
+      { name: "Barcellona", file: "barcellona.jpg", emoji: "⛱️" },
+      { name: "Parigi", file: "parigi.jpg", emoji: "🗼" },
+      { name: "Berlino", file: "berlino.jpg", emoji: "🐻" },
+      { name: "Elba", file: "elba.jpg", emoji: "🏝️" },
+      { name: "Praga", file: "praga.jpg", emoji: "🏰" },
+    ]
+  },
+  {
+    key: "nana", label: "Personaggi di Nana", icon: "🎸",
+    items: [
+      { name: "Nana Osaki", file: "nana_osaki.jpg", emoji: "🎤" },
+      { name: "Nana Komatsu (Hachi)", file: "nana_komatsu.jpg", emoji: "🎀" },
+      { name: "Ren Honjo", file: "ren_honjo.jpg", emoji: "🎸" },
+      { name: "Nobuo \"Nobu\" Terashima", file: "nobu.jpg", emoji: "🥁" },
+      { name: "Shinichi \"Shin\" Okazaki", file: "shin.jpg", emoji: "🎹" },
+      { name: "Yasushi \"Yasu\" Takagi", file: "yasu.jpg", emoji: "💼" },
+      { name: "Naoki Fujieda", file: "naoki.jpg", emoji: "🎨" },
+      { name: "Junko \"Jun\" Saotome", file: "jun.jpg", emoji: "👗" },
+      { name: "Kyosuke Sano", file: "kyosuke.jpg", emoji: "📷" },
+      { name: "Takumi Ichinose", file: "takumi.jpg", emoji: "💰" },
+      { name: "Reira Serizawa", file: "reira.jpg", emoji: "⭐" },
+      { name: "Sachiko \"Sachi\" Oda", file: "sachi.jpg", emoji: "👠" },
+      { name: "Isabella Yoshii", file: "isabella.jpg", emoji: "💔" },
+      { name: "Miu Ogata", file: "miu.jpg", emoji: "🎵" }
+    ]
+  },
+  {
+    key: "doveri", label: "Doveri di Casa", icon: "🧹",
+    items: [
+      { name: "Fare la Spesa (Scegliendo Snack e Cose Buone)", file: "spesa_snack.jpg", emoji: "🛒" },
+      { name: "Cucinare la Cena (Senza Lavare i Piatti)", file: "cucinare_cena.jpg", emoji: "🍳" },
+      { name: "Scegliere il Film o la Serie TV", file: "scegliere_film.jpg", emoji: "🍿" },
+      { name: "Scegliere la Musica in Macchina", file: "scegliere_musica.jpg", emoji: "🎵" },
+      { name: "Portare a Spasso il Cane", file: "spasso_cane.jpg", emoji: "🐕" },
+      { name: "Annaffiare le Piante e Curare il Terrazzo", file: "annaffiare_piante.jpg", emoji: "🪴" },
+      { name: "Piegare e Sistemare i Vestiti", file: "piegare_vestiti.jpg", emoji: "👕" },
+      { name: "Lavare i Piatti / Lavastoviglie", file: "lavare_piatti.jpg", emoji: "🍽️" },
+      { name: "Passare l'Aspirapolvere / Robot", file: "aspirapolvere.jpg", emoji: "🧹" },
+      { name: "Montare Mobili IKEA / Fai-da-Te", file: "mobili_ikea.jpg", emoji: "🪑" },
+      { name: "Pulire il Bagno", file: "pulire_bagno.jpg", emoji: "🚽" },
+      { name: "Stirare i Vestiti", file: "stirare.jpg", emoji: "👔" },
+      { name: "Pagare le Bollette Online", file: "bollette.jpg", emoji: "🧾" },
+      { name: "Portare Fuori la Spazzatura", file: "spazzatura.jpg", emoji: "🗑️" },
+      { name: "Lavare l'Auto", file: "lavare_auto.jpg", emoji: "🚿" },
+      { name: "Fare il Letto Ogni Mattina", file: "fare_letto.jpg", emoji: "🛏️" },
+      { name: "Organizzare Vacanze e Prenotazioni", file: "organizzare_vacanze.jpg", emoji: "📅" },
+      { name: "Preparare Colazione nel Weekend", file: "colazione_weekend.jpg", emoji: "🥐" },
+      { name: "Pulire i Vetri delle Finestre", file: "pulire_vetri.jpg", emoji: "🪟" },
+      { name: "Fare il Bucato in Lavatrice", file: "bucato.jpg", emoji: "🧺" }
+    ]
+  },
+  {
+    key: "scontrigusto", label: "Scontri di Gusto", icon: "🍕",
+    items: [
+      { name: "Pizza Margherita con Bufala e Basilico", file: "pizza_margherita.jpg", emoji: "🍕" },
+      { name: "Sushi Roll con Salmone e Avocado", file: "sushi_roll.jpg", emoji: "🍣" },
+      { name: "Tacos Messicani con Guacamole", file: "tacos.jpg", emoji: "🌮" },
+      { name: "Pasta alla Carbonara Cremosissima", file: "carbonara.jpg", emoji: "🍝" },
+      { name: "Cheeseburger Doppio con Bacon", file: "cheeseburger.jpg", emoji: "🍔" },
+      { name: "Nutella su Pane Caldo o Crepe", file: "nutella_pane.jpg", emoji: "🍫" },
+      { name: "Poke Bowl con Tonno e Mango", file: "poke_bowl.jpg", emoji: "🥗" },
+      { name: "Tagliere di Formaggi Stagionati", file: "tagliere_formaggi.jpg", emoji: "🧀" },
+      { name: "Tiramisù Classico Fatto in Casa", file: "tiramisu_sg.jpg", emoji: "🍰" },
+      { name: "Fiorentina alla Brace", file: "fiorentina.jpg", emoji: "🥩" },
+      { name: "Ramen Giapponese", file: "ramen.jpg", emoji: "🍜" },
+      { name: "Paella Spagnola", file: "paella.jpg", emoji: "🥘" },
+      { name: "Kebab", file: "kebab.jpg", emoji: "🥙" },
+      { name: "Risotto ai Funghi Porcini", file: "risotto_porcini.jpg", emoji: "🍚" },
+      { name: "Involtini Primavera", file: "involtini_primavera.jpg", emoji: "🥢" },
+      { name: "Pad Thai", file: "pad_thai.jpg", emoji: "🍜" },
+      { name: "Hot Dog Gourmet", file: "hot_dog.jpg", emoji: "🌭" },
+      { name: "Empanadas Argentine", file: "empanadas.jpg", emoji: "🥟" },
+      { name: "Curry Indiano", file: "curry_indiano.jpg", emoji: "🍛" },
+      { name: "Croissant Francese", file: "croissant.jpg", emoji: "🥐" }
+    ]
+  },
+  {
+    key: "trio", label: "Trio / Triplette Iconiche", icon: "🔺",
+    items: [
+      { name: "Trio Fast Food: Hamburger, Patatine e Coca-Cola", file: "trio_fastfood.jpg", emoji: "🍔🍟🥤" },
+      { name: "Trio Magico: Harry, Ron ed Hermione", file: "trio_magico.jpg", emoji: "⚡📚🪄" },
+      { name: "Trio Comico: Aldo, Giovanni e Giacomo", file: "trio_agg.jpg", emoji: "😂" },
+      { name: "Trio da Aperitivo: Spritz, Patatine e Tagliere", file: "trio_aperitivo.jpg", emoji: "🍹🥨🧀" },
+      { name: "Tridente MSN: Messi, Suárez e Neymar", file: "trio_msn.jpg", emoji: "⚽" },
+      { name: "Trio Marvel: Iron Man, Capitan America e Thor", file: "trio_marvel.jpg", emoji: "🦸" },
+      { name: "Trio Chill: Divano, Coperta e Netflix", file: "trio_chill.jpg", emoji: "🛋️📺🍿" },
+      { name: "Trio Colazione Italiana: Cappuccino, Cornetto e Spremuta", file: "trio_colazione_it.jpg", emoji: "☕🥐🍊" },
+      { name: "Trio Serie TV: Ross, Chandler e Joey", file: "trio_friends.jpg", emoji: "📺" },
+      { name: "Trio per Mangiare: Forchetta, Coltello e Cucchiaio", file: "trio_mangiare.jpg", emoji: "😂" },
+      { name: "Trio Condimento: Sale, Pepe e Olio", file: "trio_condimento.jpg", emoji: "🤠" },
+      { name: "Trio Trinità: Padre, Figlio e Spirito Santo", file: "trio_trinita.jpg", emoji: "🌈" },
+      { name: "Trio Tequila", file: "trio_tequila.jpg", emoji: "🎶" },
+      { name: "Trio Colazione Inglese: Uovo, Bacon e Toast", file: "trio_colazione_uk.jpg", emoji: "🍳🥓🍞" }
+    ]
+  },
+  {
+    key: "freeforlife", label: "Free For Life", icon: "♾️",
+    items: [
+      { name: "Voli Aerei Gratis per Tutta la Vita", file: "voli_gratis.jpg", emoji: "✈️" },
+      { name: "Hotel & Resort di Lusso Gratis per Sempre", file: "hotel_gratis.jpg", emoji: "🏨" },
+      { name: "Affitto / Mutuo della Casa Pagato a Vita", file: "casa_pagata.jpg", emoji: "🏠" },
+      { name: "Sushi & Ristoranti Giapponesi Illimitati", file: "sushi_gratis.jpg", emoji: "🍣" },
+      { name: "Alcol, Cocktail & Birra Gratis Ovunque", file: "alcol_gratis.jpg", emoji: "🍻" },
+      { name: "Carburante / Ricarica Elettrica Illimitata", file: "carburante_gratis.jpg", emoji: "⛽" },
+      { name: "Abbigliamento e Moda di Marca Gratis", file: "moda_gratis.jpg", emoji: "👗" },
+      { name: "Spesa al Supermercato Gratis a Vita", file: "spesa_gratis.jpg", emoji: "🛒" },
+      { name: "Concerti, Festival e Stadio in VIP Gratis", file: "concerti_gratis.jpg", emoji: "🎫" },
+      { name: "Tutte le Piattaforme di Streaming Gratis", file: "streaming_gratis.jpg", emoji: "📺" },
+      { name: "Ristoranti Stellati e Cene Gourmet Gratis", file: "ristoranti_gratis.jpg", emoji: "⭐" },
+      { name: "Caffè e Bar del Mattino Gratis a Vita", file: "caffe_gratis.jpg", emoji: "☕" },
+      { name: "Uber / Taxi / Trasporti Illimitati Gratis", file: "taxi_gratis.jpg", emoji: "🚕" },
+      { name: "Trattamenti SPA e Parrucchiere Gratis", file: "spa_gratis.jpg", emoji: "💇" },
+      { name: "Prodotti Tech e Smartphone Nuovi Gratis", file: "tech_gratis.jpg", emoji: "📱" },
+      { name: "Abbonamento Palestra a Vita", file: "palestra_gratis.jpg", emoji: "🏋️" },
+      { name: "Libri ed E-book Illimitati", file: "libri_gratis.jpg", emoji: "📚" },
+      { name: "Videogiochi e Console Nuove Ogni Anno", file: "videogiochi_gratis.jpg", emoji: "🎮" },
+      { name: "Benzina per la Barca Illimitata", file: "barca_gratis.jpg", emoji: "⛵" },
+      { name: "Corsi e Formazione Online Illimitati", file: "corsi_gratis.jpg", emoji: "🎓" }
+    ]
+  },
+  {
+    key: "medievale", label: "Combattimento Medievale", icon: "🗡️",
+    items: [
+      { name: "Elmo", file: "elmo.jpg", emoji: "🪖" },
+      { name: "Scudo", file: "scudo.jpg", emoji: "🛡️" },
+      { name: "Spada a Due Mani", file: "spada_due_mani.jpg", emoji: "⚔️" },
+      { name: "Ascia da Guerra", file: "ascia_guerra.jpg", emoji: "🪓" },
+      { name: "Arco e Freccia", file: "arco_freccia.jpg", emoji: "🏹" },
+      { name: "Cavallo Bardato", file: "cavallo_bardato.jpg", emoji: "🐴" },
+      { name: "Lancia da Giostra", file: "lancia_giostra.jpg", emoji: "🐎" },
+      { name: "Armatura a Piastre", file: "armatura_piastre.jpg", emoji: "🛡️" },
+      { name: "Mazza Chiodata", file: "mazza_chiodata.jpg", emoji: "🔨" },
+      { name: "Balestra", file: "balestra.jpg", emoji: "🏹" },
+      { name: "Catapulta / Trabucco", file: "catapulta.jpg", emoji: "🏰" },
+      { name: "Pugnale Misericordia", file: "pugnale_misericordia.jpg", emoji: "🗡️" },
+      { name: "Cotta di Maglia", file: "cotta_maglia.jpg", emoji: "⛓️" },
+      { name: "Alabarda", file: "alabarda.jpg", emoji: "🪓" },
+      { name: "Olio Bollente", file: "olio_bollente.jpg", emoji: "🔥" },
+      { name: "Corno da Battaglia", file: "corno_battaglia.jpg", emoji: "📯" },
+      { name: "Stendardo di Guerra", file: "stendardo.jpg", emoji: "🚩" },
+      { name: "Fionda", file: "fionda.jpg", emoji: "🎯" },
+      { name: "Ariete da Assedio", file: "ariete_assedio.jpg", emoji: "🪵" },
+      { name: "Giavellotto", file: "giavellotto.jpg", emoji: "🎯" }
+    ]
+  },
+  {
+    key: "futuristico", label: "Combattimento Futuristico", icon: "🤖",
+    items: [
+      { name: "Spada Laser", file: "spada_laser.jpg", emoji: "⚔️" },
+      { name: "Astronave da Caccia", file: "astronave_caccia.jpg", emoji: "🚀" },
+      { name: "Fucile al Plasma", file: "fucile_plasma.jpg", emoji: "🔫" },
+      { name: "Exoscheletro Potenziato", file: "exoscheletro.jpg", emoji: "🦾" },
+      { name: "Scudo a Campo di Forza", file: "scudo_energia.jpg", emoji: "🛡️" },
+      { name: "Droide da Guerra", file: "droide_guerra.jpg", emoji: "🤖" },
+      { name: "Cannone a Rotaia (Railgun)", file: "railgun.jpg", emoji: "🔫" },
+      { name: "Mecha / Robot Gigante", file: "mecha.jpg", emoji: "🤖" },
+      { name: "Dispositivo di Occultamento", file: "occultamento.jpg", emoji: "👻" },
+      { name: "Granata ad Impulsi Elettromagnetici (EMP)", file: "granata_emp.jpg", emoji: "💥" },
+      { name: "Raggio Traente", file: "raggio_traente.jpg", emoji: "🛸" },
+      { name: "Pistola a Disintegrazione", file: "pistola_disintegrazione.jpg", emoji: "🔫" },
+      { name: "Cyber-impianto di Mira", file: "cyber_impianto.jpg", emoji: "🎯" },
+      { name: "Nave Madre per Bombardamenti Orbitali", file: "nave_madre.jpg", emoji: "🛸" },
+      { name: "Nanobots Offensivi", file: "nanobots.jpg", emoji: "🦠" },
+      { name: "Teletrasportatore Tattico", file: "teletrasportatore.jpg", emoji: "🌀" },
+      { name: "Corazza Autorigenerante in Nanofibra", file: "corazza_nanofibra.jpg", emoji: "🥋" },
+      { name: "Drone da Ricognizione Stealth", file: "drone_stealth.jpg", emoji: "🛩️" },
+      { name: "Cannone a Impulsi Gravitazionali", file: "cannone_gravita.jpg", emoji: "🌌" },
+      { name: "Intelligenza Artificiale da Combattimento", file: "ia_combattimento.jpg", emoji: "🤖" }
+    ]
+  },
+  {
+    key: "colleghi", label: "Persone da Avere come Colleghi", icon: "🧑‍💼",
+    items: [
+      { name: "Lunetta", file: "lunetta.jpg", emoji: "🌙" },
+      { name: "Antonino", file: "anto.jpg", emoji: "🎩" },
+      { name: "Alex", file: "alex.jpg", emoji: "😎" },
+      { name: "Steffi", file: "steffi.jpg", emoji: "⭐" },
+      { name: "Luca", file: "luca.jpg", emoji: "💪" },
+      { name: "Anas", file: "anas.jpg", emoji: "🎯" },
+      { name: "Gaia", file: "gaia.jpg", emoji: "🌸" },
+      { name: "Silvi", file: "silvi.jpg", emoji: "💼" },
+      { name: "Flo", file: "flo.jpg", emoji: "🌊" },
+      { name: "Matte", file: "matte.jpg", emoji: "⚡" },
+      { name: "Nonno da Giovane", file: "nonno_da_giovane.jpg", emoji: "🕺" },
+      { name: "Alle", file: "alle.jpg", emoji: "🚀" },
+      { name: "Belloni", file: "belloni.jpg", emoji: "🎉" },
+      { name: "Roli", file: "roli.jpg", emoji: "🔥" },
+      { name: "Ama", file: "ama.jpg", emoji: "✨" },
+      { name: "Poppi", file: "poppi.jpg", emoji: "🎈" }
+    ]
+  },
+  {
+    key: "cibocasuale", label: "Cibo Casuale", icon: "🍽️",
+    items: [
+      { name: "Fonzies", file: "fonzies.jpg", emoji: "🧀" },
+      { name: "Olive Taggiasche", file: "olive_taggiasche.jpg", emoji: "🫒" },
+      { name: "Fichi e Prosciutto", file: "fichi_prosciutto.jpg", emoji: "🍑" },
+      { name: "Banana Split", file: "banana_split.jpg", emoji: "🍌" },
+      { name: "Torta Cocco e Nutella", file: "torta_cocco_nutella.jpg", emoji: "🥥" },
+      { name: "Cozze alla Marinara", file: "cozze_marinara.jpg", emoji: "🦪" },
+      { name: "Kinder Bueno", file: "kinder_bueno.jpg", emoji: "🍫" },
+      { name: "Rosetta", file: "rosetta.jpg", emoji: "🥖" },
+      { name: "Pandoro", file: "pandoro.jpg", emoji: "⭐" },
+      { name: "Pollo Fritto", file: "pollo_fritto.jpg", emoji: "🍗" },
+      { name: "Polpette", file: "polpette.jpg", emoji: "🍖" },
+      { name: "Panzerotto", file: "panzerotto.jpg", emoji: "🥟" },
+      { name: "Arancino", file: "arancino.jpg", emoji: "🍚" },
+      { name: "Tramezzino", file: "tramezzino.jpg", emoji: "🥪" },
+      { name: "Piadina", file: "piadina.jpg", emoji: "🌯" },
+      { name: "Supplì", file: "suppli.jpg", emoji: "🍙" },
+      { name: "Panettone", file: "panettone.jpg", emoji: "🎄" },
+      { name: "Mortadella", file: "mortadella.jpg", emoji: "🥓" },
+      { name: "Parmigiano Reggiano", file: "parmigiano.jpg", emoji: "🧀" },
+      { name: "Lasagna", file: "lasagna.jpg", emoji: "🍝" }
+    ]
+  },
+  {
+    key: "app", label: "App", icon: "📱",
+    items: [
+      { name: "TikTok", file: "tiktok.jpg", emoji: "🎵" },
+      { name: "Instagram", file: "instagram.jpg", emoji: "📷" },
+      { name: "WhatsApp", file: "whatsapp.jpg", emoji: "💬" },
+      { name: "Spotify", file: "spotify.jpg", emoji: "🎧" },
+      { name: "YouTube", file: "youtube.jpg", emoji: "▶️" },
+      { name: "Google Maps", file: "google_maps.jpg", emoji: "🗺️" },
+      { name: "ChatGPT", file: "chatgpt.jpg", emoji: "🤖" },
+      { name: "Netflix", file: "netflix.jpg", emoji: "🎬" },
+      { name: "Amazon", file: "amazon.jpg", emoji: "📦" },
+      { name: "Facebook", file: "facebook.jpg", emoji: "👍" },
+      { name: "Telegram", file: "telegram.jpg", emoji: "✈️" },
+      { name: "Snapchat", file: "snapchat.jpg", emoji: "👻" },
+      { name: "X (Twitter)", file: "x_twitter.jpg", emoji: "🐦" },
+      { name: "LinkedIn", file: "linkedin.jpg", emoji: "💼" },
+      { name: "Pinterest", file: "pinterest.jpg", emoji: "📌" },
+      { name: "Uber", file: "uber.jpg", emoji: "🚗" },
+      { name: "Airbnb", file: "airbnb.jpg", emoji: "🏠" },
+      { name: "Gmail", file: "gmail.jpg", emoji: "📧" },
+      { name: "Duolingo", file: "duolingo.jpg", emoji: "🦉" },
+      { name: "Shazam", file: "shazam_app.jpg", emoji: "🎶" }
+    ]
+  },
+  {
+    key: "natale", label: "Tradizione Natalizia", icon: "🎄",
+    items: [
+      { name: "Scartare i Regali", file: "scartare_regali.jpg", emoji: "🎁" },
+      { name: "Battaglia di Palle di Neve", file: "palle_neve.jpg", emoji: "❄️" },
+      { name: "Pupazzo di Neve", file: "pupazzo_neve.jpg", emoji: "⛄" },
+      { name: "Vigilia in Famiglia", file: "vigilia_famiglia.jpg", emoji: "🕯️" },
+      { name: "Aperitivo con Amici in Centro", file: "aperitivo_centro.jpg", emoji: "🍹" },
+      { name: "Albero di Natale", file: "albero_natale.jpg", emoji: "🎄" },
+      { name: "Presepe", file: "presepe.jpg", emoji: "👼" },
+      { name: "Mercatino di Natale", file: "mercatino_natale.jpg", emoji: "🎪" },
+      { name: "Canti Natalizi", file: "canti_natalizi.jpg", emoji: "🎶" },
+      { name: "Cenone della Vigilia", file: "cenone_vigilia.jpg", emoji: "🍽️" },
+      { name: "Luci e Addobbi", file: "luci_addobbi.jpg", emoji: "💡" },
+      { name: "La Calza della Befana", file: "calza_befana.jpg", emoji: "🧦" },
+      { name: "Slitta e Renne", file: "slitta_renne.jpg", emoji: "🛷" },
+      { name: "Babbo Natale", file: "babbo_natale.jpg", emoji: "🎅" },
+      { name: "Vin Brulé", file: "vin_brule.jpg", emoji: "🍷" },
+      { name: "Tombola in Famiglia", file: "tombola_famiglia.jpg", emoji: "🎲" },
+      { name: "Film di Natale sul Divano", file: "film_natale_divano.jpg", emoji: "📺" },
+      { name: "Corsa ai Regali all'Ultimo Minuto", file: "corsa_regali.jpg", emoji: "🏃" },
+      { name: "Cenone di Capodanno", file: "cenone_capodanno.jpg", emoji: "🥂" },
+      { name: "Fuochi d'Artificio", file: "fuochi_artificio.jpg", emoji: "🎆" }
+    ]
+  },
+  {
+    key: "pelati", label: "Pelati", icon: "🥚",
+    items: [
+      { name: "The Rock", file: "the_rock.jpg", emoji: "💪" },
+      { name: "Vin Diesel", file: "vin_diesel.jpg", emoji: "🚗" },
+      { name: "Jason Statham", file: "jason_statham.jpg", emoji: "🥊" },
+      { name: "Bruce Willis", file: "bruce_willis.jpg", emoji: "🔫" },
+      { name: "Pitbull", file: "pitbull.jpg", emoji: "🎤" },
+      { name: "Claudio Bisio", file: "claudio_bisio.jpg", emoji: "🎭" },
+      { name: "Johnny Sins", file: "johnny_sins.jpg", emoji: "😏" },
+      { name: "Michael Jordan", file: "michael_jordan.jpg", emoji: "🏀" },
+      { name: "Sinéad O'Connor", file: "sinead_oconnor.jpg", emoji: "🎤" },
+      { name: "Stone Cold Steve Austin", file: "stone_cold.jpg", emoji: "🍺" },
+      { name: "Michael Chiklis", file: "michael_chiklis.jpg", emoji: "🚔" },
+      { name: "Larry David", file: "larry_david.jpg", emoji: "😒" },
+      { name: "Mastro Lindo", file: "mastro_lindo.jpg", emoji: "🧽" },
+      { name: "Homer Simpson", file: "homer_simpson.jpg", emoji: "🍩" },
+      { name: "Walter White", file: "walter_white.jpg", emoji: "🧪" },
+      { name: "Kojak", file: "kojak.jpg", emoji: "🍭" },
+      { name: "Zio Fester", file: "uncle_fester.jpg", emoji: "💡" },
+      { name: "Gru", file: "gru.jpg", emoji: "🥸" },
+      { name: "Petta", file: "petta.jpg", emoji: "🥚" },
+      { name: "Lunetta", file: "lunetta_pelata.jpg", emoji: "🌙" }
+    ]
+  },
+  {
+    key: "ristorantimodena", label: "Ristoranti di Modena", icon: "🍷",
+    items: [
+      { name: "Vinicio", file: "vinicio.jpg", emoji: "🍽️" },
+      { name: "Antika Moka", file: "antika_moka.jpg", emoji: "☕" },
+      { name: "La Griglia", file: "la_griglia.jpg", emoji: "🥩" },
+      { name: "Osteria Francescana", file: "osteria_francescana.jpg", emoji: "⭐" },
+      { name: "Masa", file: "masa.jpg", emoji: "🍣" },
+      { name: "Rosticceria Tokyo", file: "rosticceria_tokyo.jpg", emoji: "🍗" },
+      { name: "Penny", file: "penny.jpg", emoji: "🍕" },
+      { name: "Nunziadeina", file: "nunziadeina.jpg", emoji: "🍕" },
+      { name: "Cantinetta", file: "cantinetta.jpg", emoji: "🍕" },
+      { name: "Erba del Re", file: "erba_del_re.jpg", emoji: "🍕" },
+      { name: "Anna", file: "anna.jpg", emoji: "🍕" },
+      { name: "Polisportiva Modena Est", file: "polisportiva.jpg", emoji: "🍕" },
+      { name: "Osteria del Pozzo", file: "osteria_pozzo.jpg", emoji: "🍷" },
+      { name: "Franceschetta 58", file: "franceschetta58.jpg", emoji: "🍝" },
+      { name: "Hosteria Giusti", file: "hosteria_giusti.jpg", emoji: "🧀" },
+      { name: "Mercato Albinelli", file: "mercato_albinelli.jpg", emoji: "🛒" }
+    ]
+  },
+  {
+    key: "attoriitaliani", label: "Attori Italiani", icon: "🎭",
+    items: [
+      { name: "Checco Zalone", file: "checco_zalone.jpg", emoji: "😂" },
+      { name: "Aldo Baglio", file: "aldo_baglio.jpg", emoji: "🎭" },
+      { name: "Giovanni Storti", file: "giovanni_storti.jpg", emoji: "🎭" },
+      { name: "Giacomo Poretti", file: "giacomo_poretti.jpg", emoji: "🎭" },
+      { name: "Christian De Sica", file: "christian_de_sica.jpg", emoji: "🎬" },
+      { name: "Diego Abatantuono", file: "diego_abatantuono.jpg", emoji: "🎬" },
+      { name: "Claudio Bisio", file: "claudio_bisio.jpg", emoji: "🎤" },
+      { name: "Fabio De Luigi", file: "fabio_de_luigi.jpg", emoji: "😄" },
+      { name: "Alessandro Siani", file: "alessandro_siani.jpg", emoji: "😄" },
+      { name: "Leonardo Pieraccioni", file: "leonardo_pieraccioni.jpg", emoji: "🎬" },
+      { name: "Rocco Papaleo", file: "rocco_papaleo.jpg", emoji: "🎭" },
+      { name: "Massimo Boldi", file: "massimo_boldi.jpg", emoji: "😂" },
+      { name: "Carlo Verdone", file: "carlo_verdone.jpg", emoji: "🎬" },
+      { name: "Roberto Benigni", file: "roberto_benigni.jpg", emoji: "🏆" },
+      { name: "Elio Germano", file: "elio_germano.jpg", emoji: "🎬" },
+      { name: "Pierfrancesco Favino", file: "pierfrancesco_favino.jpg", emoji: "🎬" },
+      { name: "Luca Zingaretti", file: "luca_zingaretti.jpg", emoji: "🕵️" },
+      { name: "Raoul Bova", file: "raoul_bova.jpg", emoji: "🎬" },
+      { name: "Alessandro Gassmann", file: "alessandro_gassmann.jpg", emoji: "🎬" },
+      { name: "Valerio Mastandrea", file: "valerio_mastandrea.jpg", emoji: "🎬" }
+    ]
+  },
+  {
+    key: "statodeisogni", label: "Il Tuo Stato dei Sogni", icon: "🌅",
+    items: [
+      { name: "Montagne Maestose", file: "montagne.jpg", emoji: "🏔️", dreamKey: "montagne" },
+      { name: "Foresta Rigogliosa", file: "foresta.jpg", emoji: "🌳", dreamKey: "foresta" },
+      { name: "Metropoli Scintillante", file: "metropoli.jpg", emoji: "🏙️", dreamKey: "metropoli" },
+      { name: "Deserto Sconfinato", file: "deserto.jpg", emoji: "🏜️", dreamKey: "deserto" },
+      { name: "Mare Cristallino", file: "mare.jpg", emoji: "🌊", dreamKey: "mare" },
+      { name: "Neve e Ghiacciai Eterni", file: "neve.jpg", emoji: "❄️", dreamKey: "neve" },
+      { name: "Isole Tropicali", file: "isole.jpg", emoji: "🏝️", dreamKey: "isole" },
+      { name: "Vita di Campagna Tranquilla", file: "campagna.jpg", emoji: "🌾", dreamKey: "campagna" },
+      { name: "Animali Selvatici Ovunque", file: "animali.jpg", emoji: "🦁", dreamKey: "animali" },
+      { name: "Buon Cibo Sempre Disponibile", file: "cibo.jpg", emoji: "🍽️", dreamKey: "cibo" },
+      { name: "Vita Notturna Sfrenata", file: "vitanotturna.jpg", emoji: "🌃", dreamKey: "vitanotturna" },
+      { name: "Storia e Cultura Millenaria", file: "cultura.jpg", emoji: "🏛️", dreamKey: "cultura" },
+      { name: "Sport e Adrenalina", file: "sport.jpg", emoji: "🧗", dreamKey: "sport" },
+      { name: "Relax e Benessere Totale", file: "benessere.jpg", emoji: "🧖", dreamKey: "benessere" },
+      { name: "Musica dal Vivo Ovunque", file: "musica.jpg", emoji: "🎸", dreamKey: "musica" },
+      { name: "Shopping Illimitato", file: "shopping.jpg", emoji: "🛍️", dreamKey: "shopping" }
+    ]
+  },
+  {
+    key: "simpson", label: "Personaggi dei Simpson", icon: "🍩",
+    items: [
+      { name: "Homer Simpson", file: "homer.jpg", emoji: "🍩" },
+      { name: "Bart Simpson", file: "bart.jpg", emoji: "🛹" },
+      { name: "Marge Simpson", file: "marge.jpg", emoji: "💙" },
+      { name: "Lisa Simpson", file: "lisa.jpg", emoji: "🎷" },
+      { name: "Maggie Simpson", file: "maggie.jpg", emoji: "🍼" },
+      { name: "Ned Flanders", file: "ned_flanders.jpg", emoji: "😇" },
+      { name: "Mr. Burns", file: "mr_burns.jpg", emoji: "☢️" },
+      { name: "Waylon Smithers", file: "smithers.jpg", emoji: "🤓" },
+      { name: "Krusty il Clown", file: "krusty.jpg", emoji: "🤡" },
+      { name: "Moe Szyslak", file: "moe.jpg", emoji: "🍺" },
+      { name: "Barney Gumble", file: "barney.jpg", emoji: "🍻" },
+      { name: "Milhouse Van Houten", file: "milhouse.jpg", emoji: "🤓" },
+      { name: "Nelson Muntz", file: "nelson.jpg", emoji: "😈" },
+      { name: "Preside Skinner", file: "skinner.jpg", emoji: "🏫" },
+      { name: "Capo Wiggum", file: "wiggum.jpg", emoji: "🍩" },
+      { name: "Apu Nahasapeemapetilon", file: "apu.jpg", emoji: "🏪" },
+      { name: "Ralph Wiggum", file: "ralph.jpg", emoji: "🐱" },
+      { name: "Sideshow Bob", file: "sideshow_bob.jpg", emoji: "🔪" },
+      { name: "Willie il Giardiniere", file: "willie.jpg", emoji: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+      { name: "Comic Book Guy", file: "comic_book_guy.jpg", emoji: "📚" }
+    ]
+  },
+  {
+    key: "videogiochi", label: "Icone dei Videogiochi", icon: "🎮",
+    items: [
+      { name: "Mario", file: "mario.jpg", emoji: "🍄" },
+      { name: "Sonic", file: "sonic.jpg", emoji: "💨" },
+      { name: "Pikachu", file: "pikachu.jpg", emoji: "⚡" },
+      { name: "Link", file: "link.jpg", emoji: "🗡️" },
+      { name: "Lara Croft", file: "lara_croft.jpg", emoji: "🏺" },
+      { name: "Master Chief", file: "master_chief.jpg", emoji: "🪖" },
+      { name: "Kratos", file: "kratos.jpg", emoji: "🪓" },
+      { name: "Pac-Man", file: "pacman.jpg", emoji: "🟡" },
+      { name: "Solid Snake", file: "solid_snake.jpg", emoji: "🎖️" },
+      { name: "Geralt di Rivia", file: "geralt.jpg", emoji: "🐺" },
+      { name: "Cloud Strife", file: "cloud.jpg", emoji: "⚔️" },
+      { name: "Crash Bandicoot", file: "crash.jpg", emoji: "🦊" },
+      { name: "Donkey Kong", file: "donkey_kong.jpg", emoji: "🍌" },
+      { name: "Yoshi", file: "yoshi.jpg", emoji: "🥚" },
+      { name: "Ryu", file: "ryu.jpg", emoji: "🥋" },
+      { name: "Scorpion", file: "scorpion.jpg", emoji: "💀" },
+      { name: "Samus Aran", file: "samus.jpg", emoji: "🚀" },
+      { name: "Steve (Minecraft)", file: "steve_minecraft.jpg", emoji: "⛏️" }
+    ]
+  },
+  {
+    key: "calciologhi", label: "Loghi di Squadre di Calcio", icon: "⚽",
+    items: [
+      { name: "Juventus", file: "juventus.jpg", emoji: "⚫" },
+      { name: "Real Madrid", file: "real_madrid.jpg", emoji: "⚪" },
+      { name: "FC Barcellona", file: "barcellona.jpg", emoji: "🔵" },
+      { name: "AC Milan", file: "milan.jpg", emoji: "🔴" },
+      { name: "Inter", file: "inter.jpg", emoji: "🔵" },
+      { name: "Manchester United", file: "manchester_united.jpg", emoji: "🔴" },
+      { name: "Liverpool", file: "liverpool.jpg", emoji: "🔴" },
+      { name: "Bayern Monaco", file: "bayern.jpg", emoji: "🔴" },
+      { name: "Paris Saint-Germain", file: "psg.jpg", emoji: "🔵" },
+      { name: "Napoli", file: "napoli.jpg", emoji: "🔵" },
+      { name: "Chelsea", file: "chelsea.jpg", emoji: "🔵" },
+      { name: "Arsenal", file: "arsenal.jpg", emoji: "🔴" },
+      { name: "Manchester City", file: "manchester_city.jpg", emoji: "🩵" },
+      { name: "AS Roma", file: "roma.jpg", emoji: "🟡" },
+      { name: "Atletico Madrid", file: "atletico_madrid.jpg", emoji: "🔴" },
+      { name: "Borussia Dortmund", file: "borussia_dortmund.jpg", emoji: "🟡" }
+    ]
+  },
+  {
+    key: "giochitavolo", label: "Giochi da Tavolo Classici", icon: "🎲",
+    items: [
+      { name: "Monopoly", file: "monopoly.jpg", emoji: "🎩" },
+      { name: "Risiko", file: "risiko.jpg", emoji: "🗺️" },
+      { name: "Cluedo", file: "cluedo.jpg", emoji: "🔍" },
+      { name: "Scarabeo", file: "scarabeo.jpg", emoji: "🔤" },
+      { name: "UNO", file: "uno.jpg", emoji: "🃏" },
+      { name: "Trivial Pursuit", file: "trivial_pursuit.jpg", emoji: "🧠" },
+      { name: "Jenga", file: "jenga.jpg", emoji: "🧱" },
+      { name: "Scacchi", file: "scacchi.jpg", emoji: "♟️" },
+      { name: "Dama", file: "dama.jpg", emoji: "⚫" },
+      { name: "Forza 4", file: "forza4.jpg", emoji: "🔴" },
+      { name: "Backgammon", file: "backgammon.jpg", emoji: "🎯" },
+      { name: "Domino", file: "domino.jpg", emoji: "🁢" },
+      { name: "Mahjong", file: "mahjong.jpg", emoji: "🀄" },
+      { name: "Battaglia Navale", file: "battaglia_navale.jpg", emoji: "🚢" },
+      { name: "Twister", file: "twister.jpg", emoji: "🌀" },
+      { name: "Pictionary", file: "pictionary.jpg", emoji: "✏️" }
+    ]
+  },
+  {
+    key: "superpoteri", label: "Superpoteri", icon: "🌟",
+    items: [
+      { name: "Volare", file: "volare.jpg", emoji: "🕊️" },
+      { name: "Teletrasporto", file: "teletrasporto.jpg", emoji: "🌀" },
+      { name: "Invisibilità", file: "invisibilita.jpg", emoji: "👻" },
+      { name: "Leggere nel Pensiero", file: "telepatia.jpg", emoji: "🧠" },
+      { name: "Super Forza", file: "super_forza.jpg", emoji: "💪" },
+      { name: "Viaggiare nel Tempo", file: "viaggio_tempo.jpg", emoji: "⏳" },
+      { name: "Immortalità", file: "immortalita.jpg", emoji: "♾️" },
+      { name: "Guarigione Istantanea", file: "rigenerazione.jpg", emoji: "🩹" },
+      { name: "Super Velocità", file: "super_velocita.jpg", emoji: "⚡" },
+      { name: "Telecinesi", file: "telecinesi.jpg", emoji: "🪄" },
+      { name: "Mutaforma", file: "mutaforma.jpg", emoji: "🦎" },
+      { name: "Controllare il Meteo", file: "controllo_meteo.jpg", emoji: "🌩️" },
+      { name: "Vista a Raggi X", file: "raggi_x.jpg", emoji: "👁️" },
+      { name: "Parlare con gli Animali", file: "parlare_animali.jpg", emoji: "🐾" },
+      { name: "Prevedere il Futuro", file: "precognizione.jpg", emoji: "🔮" },
+      { name: "Respirare Sott'Acqua", file: "respirare_acqua.jpg", emoji: "🫧" },
+      { name: "Controllo Mentale", file: "controllo_mentale.jpg", emoji: "🌀" }
+    ]
+  },
+  {
+    key: "zombie", label: "Squadra per l'Apocalisse Zombie", icon: "🧟",
+    items: [
+      { name: "Rick Grimes", file: "rick_grimes.jpg", emoji: "🤠" },
+      { name: "Daryl Dixon", file: "daryl_dixon.jpg", emoji: "🏹" },
+      { name: "Michonne", file: "michonne.jpg", emoji: "⚔️" },
+      { name: "Joel Miller", file: "joel_miller.jpg", emoji: "🔫" },
+      { name: "Ellie", file: "ellie.jpg", emoji: "🎒" },
+      { name: "Leon S. Kennedy", file: "leon_kennedy.jpg", emoji: "🧥" },
+      { name: "John Wick", file: "john_wick.jpg", emoji: "🐶" },
+      { name: "John Rambo", file: "rambo.jpg", emoji: "🔪" },
+      { name: "Lara Croft", file: "lara_croft.jpg", emoji: "🏺" },
+      { name: "Bear Grylls", file: "bear_grylls.jpg", emoji: "🏕️" },
+      { name: "MacGyver", file: "macgyver.jpg", emoji: "🧰" },
+      { name: "Ellen Ripley", file: "ripley.jpg", emoji: "👽" },
+      { name: "Terminator (T-800)", file: "terminator.jpg", emoji: "🤖" },
+      { name: "Chuck Norris", file: "chuck_norris.jpg", emoji: "🥋" },
+      { name: "Tallahassee (Zombieland)", file: "tallahassee.jpg", emoji: "🍩" },
+      { name: "Shaun (L'alba dei morti dementi)", file: "shaun.jpg", emoji: "🏏" }
+    ]
+  },
+  {
+    key: "anime", label: "Protagonisti degli Anime", icon: "🗾",
+    items: [
+      { name: "Goku", file: "goku.jpg", emoji: "🐉" },
+      { name: "Naruto Uzumaki", file: "naruto.jpg", emoji: "🍥" },
+      { name: "Monkey D. Luffy", file: "luffy.jpg", emoji: "👒" },
+      { name: "Ichigo Kurosaki", file: "ichigo.jpg", emoji: "🗡️" },
+      { name: "Eren Jaeger", file: "eren.jpg", emoji: "🧱" },
+      { name: "Light Yagami", file: "light_yagami.jpg", emoji: "📓" },
+      { name: "Tanjiro Kamado", file: "tanjiro.jpg", emoji: "🌊" },
+      { name: "Deku (Izuku Midoriya)", file: "deku.jpg", emoji: "💥" },
+      { name: "Gon Freecss", file: "gon.jpg", emoji: "🎣" },
+      { name: "Edward Elric", file: "edward_elric.jpg", emoji: "⚗️" },
+      { name: "Saitama", file: "saitama.jpg", emoji: "👊" },
+      { name: "Sailor Moon", file: "sailor_moon.jpg", emoji: "🌙" },
+      { name: "Ash Ketchum", file: "ash.jpg", emoji: "⚡" },
+      { name: "Lupin III", file: "lupin.jpg", emoji: "🎩" },
+      { name: "Holly (Tsubasa Ozora)", file: "holly.jpg", emoji: "⚽" },
+      { name: "Kenshiro", file: "kenshiro.jpg", emoji: "✊" },
+      { name: "Spike Spiegel", file: "spike_spiegel.jpg", emoji: "🚬" },
+      { name: "Yuji Itadori", file: "yuji_itadori.jpg", emoji: "👹" }
+    ]
+  },
+  {
+    key: "autosogni", label: "Auto dei Sogni", icon: "🏎️",
+    items: [
+      { name: "Ferrari F40", file: "ferrari_f40.jpg", emoji: "🐎" },
+      { name: "Ferrari LaFerrari", file: "laferrari.jpg", emoji: "🔴" },
+      { name: "Lamborghini Aventador", file: "aventador.jpg", emoji: "🐂" },
+      { name: "Lamborghini Countach", file: "countach.jpg", emoji: "🟨" },
+      { name: "Bugatti Chiron", file: "chiron.jpg", emoji: "💎" },
+      { name: "Porsche 911", file: "porsche_911.jpg", emoji: "🏁" },
+      { name: "McLaren P1", file: "mclaren_p1.jpg", emoji: "🧡" },
+      { name: "Ford Mustang", file: "mustang.jpg", emoji: "🐴" },
+      { name: "Aston Martin DB5", file: "db5.jpg", emoji: "🕶️" },
+      { name: "Mercedes Classe G", file: "classe_g.jpg", emoji: "⬛" },
+      { name: "Rolls-Royce Phantom", file: "phantom.jpg", emoji: "👑" },
+      { name: "Koenigsegg Jesko", file: "jesko.jpg", emoji: "🚀" },
+      { name: "Pagani Zonda", file: "zonda.jpg", emoji: "🌪️" },
+      { name: "Range Rover", file: "range_rover.jpg", emoji: "🌲" },
+      { name: "Fiat 500 d'Epoca", file: "fiat_500.jpg", emoji: "🇮🇹" },
+      { name: "DeLorean DMC-12", file: "delorean.jpg", emoji: "⏱️" },
+      { name: "Nissan GT-R", file: "gtr.jpg", emoji: "🗾" }
+    ]
+  },
+  {
+    key: "chef", label: "Chef Famosi", icon: "👨‍🍳",
+    items: [
+      { name: "Gordon Ramsay", file: "gordon_ramsay.jpg", emoji: "🤬" },
+      { name: "Carlo Cracco", file: "cracco.jpg", emoji: "🥚" },
+      { name: "Bruno Barbieri", file: "barbieri.jpg", emoji: "⭐" },
+      { name: "Antonino Cannavacciuolo", file: "cannavacciuolo.jpg", emoji: "🤌" },
+      { name: "Joe Bastianich", file: "bastianich.jpg", emoji: "🍷" },
+      { name: "Massimo Bottura", file: "bottura.jpg", emoji: "🌟" },
+      { name: "Alessandro Borghese", file: "borghese.jpg", emoji: "🍽️" },
+      { name: "Jamie Oliver", file: "jamie_oliver.jpg", emoji: "🥗" },
+      { name: "Anthony Bourdain", file: "bourdain.jpg", emoji: "✈️" },
+      { name: "Gualtiero Marchesi", file: "marchesi.jpg", emoji: "🍚" },
+      { name: "Salt Bae", file: "salt_bae.jpg", emoji: "🧂" },
+      { name: "Heinz Beck", file: "heinz_beck.jpg", emoji: "🏛️" },
+      { name: "Giorgio Locatelli", file: "locatelli.jpg", emoji: "🍝" },
+      { name: "Alain Ducasse", file: "ducasse.jpg", emoji: "🥐" },
+      { name: "Jiro Ono", file: "jiro_ono.jpg", emoji: "🍣" },
+      { name: "Iginio Massari", file: "massari.jpg", emoji: "🍰" }
+    ]
+  },
+  {
+    key: "pizze", label: "Pizze", icon: "🍕",
+    items: [
+      { name: "Margherita", file: "margherita.jpg", emoji: "🍅" },
+      { name: "Marinara", file: "marinara.jpg", emoji: "🧄" },
+      { name: "Diavola", file: "diavola.jpg", emoji: "🌶️" },
+      { name: "Quattro Formaggi", file: "quattro_formaggi.jpg", emoji: "🧀" },
+      { name: "Capricciosa", file: "capricciosa.jpg", emoji: "🍄" },
+      { name: "Quattro Stagioni", file: "quattro_stagioni.jpg", emoji: "🍂" },
+      { name: "Prosciutto e Funghi", file: "prosciutto_funghi.jpg", emoji: "🍖" },
+      { name: "Bufalina", file: "bufalina.jpg", emoji: "🐃" },
+      { name: "Tonno e Cipolla", file: "tonno_cipolla.jpg", emoji: "🐟" },
+      { name: "Hawaiana (Ananas)", file: "hawaiana.jpg", emoji: "🍍" },
+      { name: "Wurstel e Patatine", file: "wurstel_patatine.jpg", emoji: "🍟" },
+      { name: "Salsiccia e Friarielli", file: "salsiccia_friarielli.jpg", emoji: "🥬" },
+      { name: "Calzone", file: "calzone.jpg", emoji: "🥟" },
+      { name: "Pizza Fritta", file: "pizza_fritta.jpg", emoji: "🫓" },
+      { name: "Mortadella e Pistacchio", file: "mortadella_pistacchio.jpg", emoji: "💚" },
+      { name: "Crudo e Rucola", file: "crudo_rucola.jpg", emoji: "🌿" },
+      { name: "Ortolana", file: "ortolana.jpg", emoji: "🥕" }
+    ]
+  },
+  {
+    key: "isoladeserta", label: "Oggetti per l'Isola Deserta", icon: "🏝️",
+    items: [
+      { name: "Coltellino Svizzero", file: "coltellino.jpg", emoji: "🔪" },
+      { name: "Accendino", file: "accendino.jpg", emoji: "🔥" },
+      { name: "Tenda", file: "tenda.jpg", emoji: "⛺" },
+      { name: "Amaca", file: "amaca.jpg", emoji: "🌴" },
+      { name: "Canna da Pesca", file: "canna_pesca.jpg", emoji: "🎣" },
+      { name: "Machete", file: "machete.jpg", emoji: "🗡️" },
+      { name: "Kit di Pronto Soccorso", file: "pronto_soccorso.jpg", emoji: "🩹" },
+      { name: "Filtro per l'Acqua", file: "filtro_acqua.jpg", emoji: "💧" },
+      { name: "Pannello Solare", file: "pannello_solare.jpg", emoji: "☀️" },
+      { name: "Telefono Satellitare", file: "telefono_satellitare.jpg", emoji: "📡" },
+      { name: "Corda", file: "corda.jpg", emoji: "🪢" },
+      { name: "Pentola", file: "pentola.jpg", emoji: "🍲" },
+      { name: "Chitarra", file: "chitarra.jpg", emoji: "🎸" },
+      { name: "Pallone Wilson", file: "wilson.jpg", emoji: "🏐" },
+      { name: "Scorta Infinita di Nutella", file: "nutella.jpg", emoji: "🍫" },
+      { name: "Cassa di Birra", file: "birra.jpg", emoji: "🍺" },
+      { name: "Crema Solare", file: "crema_solare.jpg", emoji: "🧴" }
+    ]
+  },
+  {
+    key: "sitcom", label: "Personaggi delle Sitcom", icon: "😂",
+    items: [
+      { name: "Chandler Bing", file: "chandler.jpg", emoji: "🙃" },
+      { name: "Joey Tribbiani", file: "joey.jpg", emoji: "🍕" },
+      { name: "Ross Geller", file: "ross.jpg", emoji: "🦖" },
+      { name: "Rachel Green", file: "rachel.jpg", emoji: "💇" },
+      { name: "Phoebe Buffay", file: "phoebe.jpg", emoji: "🎸" },
+      { name: "Monica Geller", file: "monica.jpg", emoji: "🧽" },
+      { name: "Barney Stinson", file: "barney.jpg", emoji: "🤵" },
+      { name: "Ted Mosby", file: "ted.jpg", emoji: "🏛️" },
+      { name: "Sheldon Cooper", file: "sheldon.jpg", emoji: "🛋️" },
+      { name: "Penny", file: "penny.jpg", emoji: "🍷" },
+      { name: "Michael Scott", file: "michael_scott.jpg", emoji: "☕" },
+      { name: "Dwight Schrute", file: "dwight.jpg", emoji: "🥔" },
+      { name: "Jim Halpert", file: "jim.jpg", emoji: "😏" },
+      { name: "Phil Dunphy", file: "phil_dunphy.jpg", emoji: "🪄" },
+      { name: "Jake Peralta", file: "jake_peralta.jpg", emoji: "🚓" },
+      { name: "Al Bundy", file: "al_bundy.jpg", emoji: "👞" },
+      { name: "Will (Willy, il Principe di Bel-Air)", file: "willy.jpg", emoji: "👑" }
+    ]
+  },
+  {
+    key: "calciatori", label: "Calciatori Leggendari", icon: "⚽",
+    items: [
+      { name: "Pelé", file: "pele.jpg", emoji: "👑" },
+      { name: "Diego Armando Maradona", file: "diego_armando_maradona.jpg", emoji: "🔟" },
+      { name: "Lionel Messi", file: "lionel_messi.jpg", emoji: "🐐" },
+      { name: "Cristiano Ronaldo", file: "cristiano_ronaldo.jpg", emoji: "💪" },
+      { name: "Zinédine Zidane", file: "zinedine_zidane.jpg", emoji: "🎩" },
+      { name: "Ronaldo il Fenomeno", file: "ronaldo_il_fenomeno.jpg", emoji: "🇧🇷" },
+      { name: "Ronaldinho", file: "ronaldinho.jpg", emoji: "😁" },
+      { name: "Johan Cruijff", file: "johan_cruijff.jpg", emoji: "🌷" },
+      { name: "Franz Beckenbauer", file: "franz_beckenbauer.jpg", emoji: "🛡️" },
+      { name: "Paolo Maldini", file: "paolo_maldini.jpg", emoji: "🔴" },
+      { name: "Roberto Baggio", file: "roberto_baggio.jpg", emoji: "🧘" },
+      { name: "Francesco Totti", file: "francesco_totti.jpg", emoji: "🐺" },
+      { name: "Alessandro Del Piero", file: "alessandro_del_piero.jpg", emoji: "⚪" },
+      { name: "Gianluigi Buffon", file: "gianluigi_buffon.jpg", emoji: "🧤" },
+      { name: "Andrea Pirlo", file: "andrea_pirlo.jpg", emoji: "🎯" },
+      { name: "Zlatan Ibrahimović", file: "zlatan_ibrahimovic.jpg", emoji: "🦁" },
+      { name: "Kylian Mbappé", file: "kylian_mbappe.jpg", emoji: "⚡" },
+      { name: "Erling Haaland", file: "erling_haaland.jpg", emoji: "🤖" },
+      { name: "Thierry Henry", file: "thierry_henry.jpg", emoji: "🔫" },
+      { name: "Kaká", file: "kaka.jpg", emoji: "🙏" }
+    ]
+  },
+  {
+    key: "cittaitaliane", label: "Città Italiane", icon: "🏙️",
+    items: [
+      { name: "Roma", file: "roma.jpg", emoji: "🏛️" },
+      { name: "Milano", file: "milano.jpg", emoji: "🛍️" },
+      { name: "Napoli", file: "napoli.jpg", emoji: "🍕" },
+      { name: "Venezia", file: "venezia.jpg", emoji: "🚤" },
+      { name: "Firenze", file: "firenze.jpg", emoji: "🎨" },
+      { name: "Torino", file: "torino.jpg", emoji: "🍫" },
+      { name: "Bologna", file: "bologna.jpg", emoji: "🍝" },
+      { name: "Palermo", file: "palermo.jpg", emoji: "🍋" },
+      { name: "Genova", file: "genova.jpg", emoji: "⚓" },
+      { name: "Verona", file: "verona.jpg", emoji: "💘" },
+      { name: "Bari", file: "bari.jpg", emoji: "🌊" },
+      { name: "Siena", file: "siena.jpg", emoji: "🐎" },
+      { name: "Lecce", file: "lecce.jpg", emoji: "⛪" },
+      { name: "Trieste", file: "trieste.jpg", emoji: "☕" },
+      { name: "Matera", file: "matera.jpg", emoji: "🪨" },
+      { name: "Modena", file: "modena.jpg", emoji: "🏎️" },
+      { name: "Parma", file: "parma.jpg", emoji: "🧀" },
+      { name: "Como", file: "como.jpg", emoji: "🛥️" },
+      { name: "Pisa", file: "pisa.jpg", emoji: "🗼" },
+      { name: "Perugia", file: "perugia.jpg", emoji: "🍬" }
+    ]
+  },
+  {
+    key: "hpsda", label: "Harry Potter & Signore degli Anelli", icon: "🧙",
+    items: [
+      { name: "Harry Potter", file: "harry_potter.jpg", emoji: "⚡" },
+      { name: "Hermione Granger", file: "hermione_granger.jpg", emoji: "📚" },
+      { name: "Ron Weasley", file: "ron_weasley.jpg", emoji: "🧡" },
+      { name: "Albus Silente", file: "albus_silente.jpg", emoji: "🧙" },
+      { name: "Severus Piton", file: "severus_piton.jpg", emoji: "🧪" },
+      { name: "Rubeus Hagrid", file: "rubeus_hagrid.jpg", emoji: "🐉" },
+      { name: "Lord Voldemort", file: "lord_voldemort.jpg", emoji: "🐍" },
+      { name: "Draco Malfoy", file: "draco_malfoy.jpg", emoji: "🐍" },
+      { name: "Sirius Black", file: "sirius_black.jpg", emoji: "🐕" },
+      { name: "Dobby", file: "dobby.jpg", emoji: "🧦" },
+      { name: "Gandalf", file: "gandalf.jpg", emoji: "🧙‍♂️" },
+      { name: "Frodo Baggins", file: "frodo_baggins.jpg", emoji: "💍" },
+      { name: "Samvise Gamgee", file: "samvise_gamgee.jpg", emoji: "🥔" },
+      { name: "Aragorn", file: "aragorn.jpg", emoji: "👑" },
+      { name: "Legolas", file: "legolas.jpg", emoji: "🏹" },
+      { name: "Gimli", file: "gimli.jpg", emoji: "🪓" },
+      { name: "Gollum", file: "gollum.jpg", emoji: "🐟" },
+      { name: "Sauron", file: "sauron.jpg", emoji: "👁️" },
+      { name: "Galadriel", file: "galadriel.jpg", emoji: "✨" },
+      { name: "Bilbo Baggins", file: "bilbo_baggins.jpg", emoji: "🗺️" }
+    ]
+  },
+  {
+    key: "cantantiitaliani", label: "Cantanti Italiani", icon: "🎤",
+    items: [
+      { name: "Vasco Rossi", file: "vasco_rossi.jpg", emoji: "🎸" },
+      { name: "Laura Pausini", file: "laura_pausini.jpg", emoji: "🌹" },
+      { name: "Eros Ramazzotti", file: "eros_ramazzotti.jpg", emoji: "🎶" },
+      { name: "Zucchero", file: "zucchero.jpg", emoji: "🍬" },
+      { name: "Jovanotti", file: "jovanotti.jpg", emoji: "🌞" },
+      { name: "Ligabue", file: "ligabue.jpg", emoji: "🎸" },
+      { name: "Tiziano Ferro", file: "tiziano_ferro.jpg", emoji: "🎹" },
+      { name: "Gianna Nannini", file: "gianna_nannini.jpg", emoji: "🔥" },
+      { name: "Mina", file: "mina.jpg", emoji: "👑" },
+      { name: "Lucio Battisti", file: "lucio_battisti.jpg", emoji: "🌊" },
+      { name: "Lucio Dalla", file: "lucio_dalla.jpg", emoji: "🎩" },
+      { name: "Adriano Celentano", file: "adriano_celentano.jpg", emoji: "🕺" },
+      { name: "Andrea Bocelli", file: "andrea_bocelli.jpg", emoji: "🎼" },
+      { name: "Marco Mengoni", file: "marco_mengoni.jpg", emoji: "💙" },
+      { name: "Elodie", file: "elodie.jpg", emoji: "💃" },
+      { name: "Annalisa", file: "annalisa.jpg", emoji: "💋" },
+      { name: "Mahmood", file: "mahmood.jpg", emoji: "🏆" },
+      { name: "Ultimo", file: "ultimo.jpg", emoji: "🌙" },
+      { name: "Geolier", file: "geolier.jpg", emoji: "🎧" },
+      { name: "Måneskin", file: "maneskin.jpg", emoji: "🤘" }
+    ]
+  },
+  {
+    key: "piattiregionali", label: "Piatti Tipici Regionali", icon: "🍝",
+    items: [
+      { name: "Risotto alla Milanese (Lombardia)", file: "risotto_alla_milanese_lombardia.jpg", emoji: "🍚" },
+      { name: "Cotoletta alla Milanese (Lombardia)", file: "cotoletta_alla_milanese_lombardia.jpg", emoji: "🍖" },
+      { name: "Bagna Càuda (Piemonte)", file: "bagna_cauda_piemonte.jpg", emoji: "🧄" },
+      { name: "Vitello Tonnato (Piemonte)", file: "vitello_tonnato_piemonte.jpg", emoji: "🐟" },
+      { name: "Pizza Napoletana (Campania)", file: "pizza_napoletana_campania.jpg", emoji: "🍕" },
+      { name: "Arancini (Sicilia)", file: "arancini_sicilia.jpg", emoji: "🍙" },
+      { name: "Caponata (Sicilia)", file: "caponata_sicilia.jpg", emoji: "🍆" },
+      { name: "Pasta alla Norma (Sicilia)", file: "pasta_alla_norma_sicilia.jpg", emoji: "🍝" },
+      { name: "Orecchiette (Puglia)", file: "orecchiette_puglia.jpg", emoji: "🥦" },
+      { name: "Saltimbocca (Lazio)", file: "saltimbocca_lazio.jpg", emoji: "🌿" },
+      { name: "Carbonara (Lazio)", file: "carbonara_lazio.jpg", emoji: "🥓" },
+      { name: "Amatriciana (Lazio)", file: "amatriciana_lazio.jpg", emoji: "🍅" },
+      { name: "Supplì (Lazio)", file: "suppli_lazio.jpg", emoji: "🧀" },
+      { name: "Ribollita (Toscana)", file: "ribollita_toscana.jpg", emoji: "🥣" },
+      { name: "Panzanella (Toscana)", file: "panzanella_toscana.jpg", emoji: "🥗" },
+      { name: "Trofie al Pesto (Liguria)", file: "trofie_al_pesto_liguria.jpg", emoji: "🌱" },
+      { name: "Canederli (Trentino-Alto Adige)", file: "canederli_trentino_alto_adige.jpg", emoji: "🥟" },
+      { name: "Polenta (Nord Italia)", file: "polenta_nord_italia.jpg", emoji: "🌽" },
+      { name: "Culurgiones (Sardegna)", file: "culurgiones_sardegna.jpg", emoji: "🥟" },
+      { name: "Tortellini (Emilia-Romagna)", file: "tortellini_emilia_romagna.jpg", emoji: "🥟" },
+      { name: "Olive all'Ascolana (Marche)", file: "olive_all_ascolana_marche.jpg", emoji: "🫒" },
+      { name: "Sarde in Saor (Veneto)", file: "sarde_in_saor_veneto.jpg", emoji: "🐟" },
+      { name: "Frico (Friuli)", file: "frico_friuli.jpg", emoji: "🧀" }
+    ]
+  },
+  {
+    key: "rapina", label: "Squadra per una Rapina", icon: "💰",
+    items: [
+      { name: "Il Professore (La casa di carta)", file: "il_professore_la_casa_di_carta.jpg", emoji: "🎭" },
+      { name: "Tokyo (La casa di carta)", file: "tokyo_la_casa_di_carta.jpg", emoji: "🔫" },
+      { name: "Berlino (La casa di carta)", file: "berlino_la_casa_di_carta.jpg", emoji: "🎩" },
+      { name: "Danny Ocean (Ocean's Eleven)", file: "danny_ocean_ocean_s_eleven.jpg", emoji: "🎰" },
+      { name: "Rusty Ryan (Ocean's Eleven)", file: "rusty_ryan_ocean_s_eleven.jpg", emoji: "🍔" },
+      { name: "Lupin III", file: "lupin_iii.jpg", emoji: "🎩" },
+      { name: "Assane Diop (Lupin)", file: "assane_diop_lupin.jpg", emoji: "🕵️" },
+      { name: "Dom Toretto", file: "dom_toretto.jpg", emoji: "🚗" },
+      { name: "Ethan Hunt", file: "ethan_hunt.jpg", emoji: "🧗" },
+      { name: "James Bond", file: "james_bond.jpg", emoji: "🍸" },
+      { name: "MacGyver", file: "macgyver.jpg", emoji: "🔧" },
+      { name: "Baby (Baby Driver)", file: "baby_baby_driver.jpg", emoji: "🎧" },
+      { name: "Lara Croft", file: "lara_croft.jpg", emoji: "🏺" },
+      { name: "Catwoman", file: "catwoman.jpg", emoji: "🐈‍⬛" },
+      { name: "Neo (Matrix)", file: "neo_matrix.jpg", emoji: "💊" },
+      { name: "Jason Bourne", file: "jason_bourne.jpg", emoji: "🏃" },
+      { name: "Tony Stark", file: "tony_stark.jpg", emoji: "🤖" },
+      { name: "Mr. Bean", file: "mr_bean.jpg", emoji: "🧸" },
+      { name: "Arsenio Lupin", file: "arsenio_lupin.jpg", emoji: "🌹" },
+      { name: "Il Gatto e la Volpe", file: "il_gatto_e_la_volpe.jpg", emoji: "🦊" }
+    ]
+  },
+  {
+    key: "quiz", label: "Squadra per un Quiz", icon: "🧠",
+    items: [
+      { name: "Piero Angela", file: "piero_angela.jpg", emoji: "📺" },
+      { name: "Alberto Angela", file: "alberto_angela.jpg", emoji: "🏺" },
+      { name: "Albert Einstein", file: "albert_einstein.jpg", emoji: "⚛️" },
+      { name: "Leonardo da Vinci", file: "leonardo_da_vinci.jpg", emoji: "🎨" },
+      { name: "Rita Levi-Montalcini", file: "rita_levi_montalcini.jpg", emoji: "🔬" },
+      { name: "Stephen Hawking", file: "stephen_hawking.jpg", emoji: "🌌" },
+      { name: "Marie Curie", file: "marie_curie.jpg", emoji: "☢️" },
+      { name: "Mike Bongiorno", file: "mike_bongiorno.jpg", emoji: "🎤" },
+      { name: "Gerry Scotti", file: "gerry_scotti.jpg", emoji: "💶" },
+      { name: "Umberto Eco", file: "umberto_eco.jpg", emoji: "📖" },
+      { name: "Margherita Hack", file: "margherita_hack.jpg", emoji: "🔭" },
+      { name: "Nikola Tesla", file: "nikola_tesla.jpg", emoji: "⚡" },
+      { name: "Isaac Newton", file: "isaac_newton.jpg", emoji: "🍎" },
+      { name: "Galileo Galilei", file: "galileo_galilei.jpg", emoji: "🔭" },
+      { name: "Dante Alighieri", file: "dante_alighieri.jpg", emoji: "📜" },
+      { name: "Sherlock Holmes", file: "sherlock_holmes.jpg", emoji: "🔎" },
+      { name: "Hermione Granger", file: "hermione_granger.jpg", emoji: "📚" },
+      { name: "Lisa Simpson", file: "lisa_simpson.jpg", emoji: "🎷" },
+      { name: "ChatGPT", file: "chatgpt.jpg", emoji: "🤖" },
+      { name: "Il nonno che sa tutto", file: "il_nonno_che_sa_tutto.jpg", emoji: "👴" }
+    ]
+  },
+  {
+    key: "natura", label: "Squadra per Sopravvivere in Natura", icon: "🏕️",
+    items: [
+      { name: "Bear Grylls", file: "bear_grylls.jpg", emoji: "🧗" },
+      { name: "Rambo", file: "rambo.jpg", emoji: "🔪" },
+      { name: "MacGyver", file: "macgyver.jpg", emoji: "🧰" },
+      { name: "Les Stroud", file: "les_stroud.jpg", emoji: "🎥" },
+      { name: "Ray Mears", file: "ray_mears.jpg", emoji: "🪵" },
+      { name: "Tarzan", file: "tarzan.jpg", emoji: "🐒" },
+      { name: "Mowgli", file: "mowgli.jpg", emoji: "🐻" },
+      { name: "Crocodile Dundee", file: "crocodile_dundee.jpg", emoji: "🐊" },
+      { name: "Chuck Noland (Cast Away)", file: "chuck_noland.jpg", emoji: "🏐" },
+      { name: "Hugh Glass (Revenant)", file: "hugh_glass.jpg", emoji: "🐻" },
+      { name: "Katniss Everdeen", file: "katniss.jpg", emoji: "🏹" },
+      { name: "Robinson Crusoe", file: "robinson_crusoe.jpg", emoji: "🏝️" },
+      { name: "Indiana Jones", file: "indiana_jones.jpg", emoji: "🤠" },
+      { name: "Lara Croft", file: "lara_croft.jpg", emoji: "🗺️" },
+      { name: "Reinhold Messner", file: "reinhold_messner.jpg", emoji: "🏔️" },
+      { name: "Steve Irwin", file: "steve_irwin.jpg", emoji: "🦎" },
+      { name: "Aragorn", file: "aragorn.jpg", emoji: "⚔️" },
+      { name: "Davy Crockett", file: "davy_crockett.jpg", emoji: "🦝" },
+      { name: "Ed Stafford", file: "ed_stafford.jpg", emoji: "🌿" },
+      { name: "Mark Watney (The Martian)", file: "mark_watney.jpg", emoji: "🥔" },
+      { name: "Christopher McCandless (Into the Wild)", file: "into_the_wild.jpg", emoji: "🚌" },
+      { name: "Pocahontas", file: "pocahontas.jpg", emoji: "🍃" }
+    ]
+  },
+  {
+    key: "festa", label: "Organizzatori della Festa Perfetta", icon: "🎉",
+    items: [
+      { name: "DJ: David Guetta", file: "david_guetta.jpg", emoji: "🎧" },
+      { name: "DJ: Martin Garrix", file: "martin_garrix.jpg", emoji: "🎧" },
+      { name: "DJ: Bob Sinclar", file: "bob_sinclar.jpg", emoji: "🎧" },
+      { name: "Cuoco: Gordon Ramsay", file: "gordon_ramsay.jpg", emoji: "👨‍🍳" },
+      { name: "Cuoco: Carlo Cracco", file: "carlo_cracco.jpg", emoji: "👨‍🍳" },
+      { name: "Pizzaiolo: Gino Sorbillo", file: "gino_sorbillo.jpg", emoji: "🍕" },
+      { name: "Pasticcere: Iginio Massari", file: "iginio_massari.jpg", emoji: "🎂" },
+      { name: "Animatore: Fiorello", file: "fiorello.jpg", emoji: "🎤" },
+      { name: "Animatore: Jim Carrey", file: "jim_carrey.jpg", emoji: "🤪" },
+      { name: "Buttafuori: The Rock", file: "the_rock.jpg", emoji: "💪" },
+      { name: "Buttafuori: Mike Tyson", file: "mike_tyson.jpg", emoji: "🥊" },
+      { name: "Fotografo: Annie Leibovitz", file: "annie_leibovitz.jpg", emoji: "📸" },
+      { name: "Barman: Tom Cruise (Cocktail)", file: "tom_cruise.jpg", emoji: "🍸" },
+      { name: "Padrone di Casa: Il Grande Gatsby", file: "gatsby.jpg", emoji: "🥂" },
+      { name: "Cantante dal Vivo: Freddie Mercury", file: "freddie_mercury.jpg", emoji: "👑" },
+      { name: "Cantante dal Vivo: Bruno Mars", file: "bruno_mars.jpg", emoji: "🎶" },
+      { name: "Presentatore: Amadeus", file: "amadeus.jpg", emoji: "🎙️" },
+      { name: "Comico: Checco Zalone", file: "checco_zalone.jpg", emoji: "😂" },
+      { name: "Ballerino: Roberto Bolle", file: "roberto_bolle.jpg", emoji: "🩰" },
+      { name: "Mago: David Copperfield", file: "david_copperfield.jpg", emoji: "🎩" },
+      { name: "Party Planner: Enzo Miccio", file: "enzo_miccio.jpg", emoji: "💐" },
+      { name: "Sommelier: Luca Gardini", file: "luca_gardini.jpg", emoji: "🍷" }
+    ]
+  },
+  {
+    key: "coinquilini", label: "Coinquilini Ideali", icon: "🛋️",
+    items: [
+      { name: "Joey Tribbiani", file: "joey_tribbiani.jpg", emoji: "🍕" },
+      { name: "Monica Geller", file: "monica_geller.jpg", emoji: "🧽" },
+      { name: "Phoebe Buffay", file: "phoebe_buffay.jpg", emoji: "🎸" },
+      { name: "Sheldon Cooper", file: "sheldon_cooper.jpg", emoji: "🛋️" },
+      { name: "Barney Stinson", file: "barney_stinson.jpg", emoji: "🤵" },
+      { name: "Ted Mosby", file: "ted_mosby.jpg", emoji: "🏛️" },
+      { name: "Homer Simpson", file: "homer_simpson.jpg", emoji: "🍩" },
+      { name: "SpongeBob", file: "spongebob.jpg", emoji: "🧽" },
+      { name: "Mr. Bean", file: "mr_bean.jpg", emoji: "🧸" },
+      { name: "Hermione Granger", file: "hermione.jpg", emoji: "📚" },
+      { name: "Ron Weasley", file: "ron_weasley.jpg", emoji: "🍗" },
+      { name: "Sherlock Holmes", file: "sherlock_holmes.jpg", emoji: "🔍" },
+      { name: "Dr. House", file: "dr_house.jpg", emoji: "💊" },
+      { name: "Michael Scott", file: "michael_scott.jpg", emoji: "☕" },
+      { name: "Dwight Schrute", file: "dwight_schrute.jpg", emoji: "🥬" },
+      { name: "Jess Day (New Girl)", file: "jess_day.jpg", emoji: "🎀" },
+      { name: "Nick Miller (New Girl)", file: "nick_miller.jpg", emoji: "🍺" },
+      { name: "Cosmo Kramer", file: "kramer.jpg", emoji: "🚪" },
+      { name: "Jack Sparrow", file: "jack_sparrow.jpg", emoji: "🏴‍☠️" },
+      { name: "Shrek", file: "shrek.jpg", emoji: "🧅" },
+      { name: "Ciuchino", file: "ciuchino.jpg", emoji: "🫏" },
+      { name: "Paddington", file: "paddington.jpg", emoji: "🧸" },
+      { name: "Mary Poppins", file: "mary_poppins.jpg", emoji: "☂️" },
+      { name: "Walter White", file: "walter_white.jpg", emoji: "⚗️" }
+    ]
+  },
+  {
+    key: "mostri", label: "Mostri Classici", icon: "👹",
+    items: [
+      { name: "Dracula", file: "dracula.jpg", emoji: "🧛" },
+      { name: "Godzilla", file: "godzilla.jpg", emoji: "🦖" },
+      { name: "King Kong", file: "king_kong.jpg", emoji: "🦍" },
+      { name: "Mostro di Frankenstein", file: "frankenstein.jpg", emoji: "🧟" },
+      { name: "Kraken", file: "kraken.jpg", emoji: "🦑" },
+      { name: "Lupo Mannaro", file: "lupo_mannaro.jpg", emoji: "🐺" },
+      { name: "La Mummia", file: "mummia.jpg", emoji: "🧻" },
+      { name: "Medusa", file: "medusa.jpg", emoji: "🐍" },
+      { name: "Minotauro", file: "minotauro.jpg", emoji: "🐂" },
+      { name: "Idra di Lerna", file: "idra.jpg", emoji: "🐉" },
+      { name: "Ciclope", file: "ciclope.jpg", emoji: "👁️" },
+      { name: "Yeti", file: "yeti.jpg", emoji: "❄️" },
+      { name: "Bigfoot", file: "bigfoot.jpg", emoji: "🦶" },
+      { name: "Mostro di Loch Ness", file: "loch_ness.jpg", emoji: "🦕" },
+      { name: "Alien (Xenomorfo)", file: "xenomorfo.jpg", emoji: "👽" },
+      { name: "Predator", file: "predator.jpg", emoji: "🎯" },
+      { name: "Chupacabra", file: "chupacabra.jpg", emoji: "🐐" },
+      { name: "Basilisco", file: "basilisco.jpg", emoji: "🐍" },
+      { name: "Mothra", file: "mothra.jpg", emoji: "🦋" },
+      { name: "Gremlins", file: "gremlins.jpg", emoji: "😈" },
+      { name: "Il Mostro della Laguna Nera", file: "laguna_nera.jpg", emoji: "🐟" },
+      { name: "Cerbero", file: "cerbero.jpg", emoji: "🐕" }
+    ]
+  },
+  {
+    key: "poteriinutili", label: "Superpoteri Inutili", icon: "🤡",
+    items: [
+      { name: "Il letto si rifà da solo", file: "letto.jpg", emoji: "🛏️" },
+      { name: "Il frigo non si svuota mai", file: "frigo.jpg", emoji: "🧊" },
+      { name: "Zero code alle Poste", file: "poste.jpg", emoji: "📮" },
+      { name: "Teletrasporto, ma ogni volta te la fai addosso", file: "teletrasporto.jpg", emoji: "💩" },
+      { name: "Volare, ma solo fino a 5 metri d'altezza", file: "volare.jpg", emoji: "🪶" },
+      { name: "Invisibilità, ma solo quando nessuno ti guarda", file: "invisibile.jpg", emoji: "🫥" },
+      { name: "Leggere nel pensiero, ma solo dei piccioni", file: "piccioni.jpg", emoji: "🐦" },
+      { name: "Parlare con gli animali, ma rispondono solo le zanzare", file: "zanzare.jpg", emoji: "🦟" },
+      { name: "Super velocità, ma solo camminando all'indietro", file: "indietro.jpg", emoji: "⏪" },
+      { name: "Super forza, ma solo per aprire i barattoli", file: "barattoli.jpg", emoji: "🫙" },
+      { name: "Respirare sott'acqua, ma solo nella vasca da bagno", file: "vasca.jpg", emoji: "🛁" },
+      { name: "Trovare sempre parcheggio, ma a 2 km di distanza", file: "parcheggio.jpg", emoji: "🅿️" },
+      { name: "Telefono sempre al 100%, ma lo schermo è in bianco e nero", file: "batteria.jpg", emoji: "🔋" },
+      { name: "Prevedere il futuro, ma solo 3 secondi prima", file: "futuro.jpg", emoji: "🔮" },
+      { name: "Immortale, ma col raffreddore per sempre", file: "raffreddore.jpg", emoji: "🤧" },
+      { name: "Mai più sbornie, ma l'alcol sa di acqua", file: "sbornie.jpg", emoji: "🍺" },
+      { name: "I calzini non si spaiano mai", file: "calzini.jpg", emoji: "🧦" },
+      { name: "Wi-Fi gratis ovunque, ma a 1 Mbps", file: "wifi.jpg", emoji: "📶" },
+      { name: "Mangi quanto vuoi senza ingrassare, ma tutto sa di broccoli", file: "broccoli.jpg", emoji: "🥦" },
+      { name: "Memoria perfetta, soprattutto delle figuracce", file: "figuracce.jpg", emoji: "😳" },
+      { name: "Telecinesi, ma sposti gli oggetti solo di 10 centimetri", file: "telecinesi.jpg", emoji: "📦" },
+      { name: "Vista a raggi X, ma solo attraverso il pane", file: "raggix.jpg", emoji: "🍞" },
+      { name: "Semafori sempre verdi, ma solo quando vai a piedi", file: "semafori.jpg", emoji: "🚦" },
+      { name: "Canti benissimo, ma solo sotto la doccia", file: "doccia.jpg", emoji: "🚿" },
+      { name: "Non perdi mai le chiavi, ma perdi sempre l'ombrello", file: "ombrello.jpg", emoji: "☂️" }
+    ]
+  },
+  {
+    key: "lavorisogno", label: "Lavori dei Sogni", icon: "💼",
+    items: [
+      { name: "Assaggiatore di Gelato", file: "gelato.jpg", emoji: "🍨" },
+      { name: "Tester di Videogiochi", file: "videogiochi.jpg", emoji: "🎮" },
+      { name: "Guardiano di un'Isola Tropicale", file: "isola.jpg", emoji: "🏝️" },
+      { name: "Tester di Materassi", file: "materassi.jpg", emoji: "🛏️" },
+      { name: "Critico Gastronomico", file: "critico.jpg", emoji: "🍽️" },
+      { name: "Sommelier", file: "sommelier.jpg", emoji: "🍷" },
+      { name: "Recensore di Hotel di Lusso", file: "hotel.jpg", emoji: "🏨" },
+      { name: "Pilota di Formula 1", file: "f1.jpg", emoji: "🏎️" },
+      { name: "Astronauta", file: "astronauta.jpg", emoji: "🚀" },
+      { name: "Fotografo del National Geographic", file: "natgeo.jpg", emoji: "📷" },
+      { name: "Streamer / YouTuber", file: "streamer.jpg", emoji: "🎥" },
+      { name: "Calciatore di Serie A", file: "calciatore.jpg", emoji: "⚽" },
+      { name: "Rockstar in Tour Mondiale", file: "rockstar.jpg", emoji: "🎸" },
+      { name: "Chef Stellato", file: "chef.jpg", emoji: "👨‍🍳" },
+      { name: "Tester di Scivoli d'Acqua", file: "scivoli.jpg", emoji: "🛝" },
+      { name: "Coccolatore di Panda", file: "panda.jpg", emoji: "🐼" },
+      { name: "Pilota di Jet Privati", file: "jet.jpg", emoji: "✈️" },
+      { name: "Istruttore di Sub alle Maldive", file: "sub.jpg", emoji: "🤿" },
+      { name: "Agente Segreto", file: "agente.jpg", emoji: "🕶️" },
+      { name: "Mastro Birraio", file: "birraio.jpg", emoji: "🍺" },
+      { name: "Doppiatore di Cartoni Animati", file: "doppiatore.jpg", emoji: "🎙️" },
+      { name: "Travel Influencer", file: "influencer.jpg", emoji: "🌍" },
+      { name: "Cioccolatiere", file: "cioccolatiere.jpg", emoji: "🍫" },
+      { name: "Babbo Natale (a tempo pieno)", file: "babbo_natale.jpg", emoji: "🎅" }
+    ]
+  },
+  {
+    key: "colazioni", label: "Colazioni", icon: "🥐",
+    items: [
+      { name: "Cornetto e Cappuccino", file: "cornetto_cappuccino.jpg", emoji: "🥐" },
+      { name: "Croissant Francese", file: "croissant.jpg", emoji: "🥐" },
+      { name: "Pain au Chocolat", file: "pain_au_chocolat.jpg", emoji: "🍫" },
+      { name: "Pancake con Sciroppo d'Acero", file: "pancake.jpg", emoji: "🥞" },
+      { name: "English Breakfast", file: "english_breakfast.jpg", emoji: "🍳" },
+      { name: "Maritozzo con la Panna", file: "maritozzo.jpg", emoji: "🍞" },
+      { name: "Waffle", file: "waffle.jpg", emoji: "🧇" },
+      { name: "French Toast", file: "french_toast.jpg", emoji: "🍞" },
+      { name: "Uova Benedict", file: "eggs_benedict.jpg", emoji: "🥚" },
+      { name: "Avocado Toast", file: "avocado_toast.jpg", emoji: "🥑" },
+      { name: "Bagel con Salmone", file: "bagel.jpg", emoji: "🥯" },
+      { name: "Porridge", file: "porridge.jpg", emoji: "🥣" },
+      { name: "Yogurt e Granola", file: "granola.jpg", emoji: "🥣" },
+      { name: "Pane, Burro e Marmellata", file: "pane_marmellata.jpg", emoji: "🍓" },
+      { name: "Bombolone alla Crema", file: "bombolone.jpg", emoji: "🍩" },
+      { name: "Granita e Brioche col Tuppo", file: "granita_brioche.jpg", emoji: "🍧" },
+      { name: "Churros con Cioccolata", file: "churros.jpg", emoji: "🍫" },
+      { name: "Smoothie Bowl", file: "smoothie_bowl.jpg", emoji: "🍓" },
+      { name: "Shakshuka", file: "shakshuka.jpg", emoji: "🍅" },
+      { name: "Cereali con il Latte", file: "cereali.jpg", emoji: "🥣" },
+      { name: "Fette Biscottate e Nutella", file: "nutella.jpg", emoji: "🍫" },
+      { name: "Crêpes", file: "crepes.jpg", emoji: "🥞" },
+      { name: "Cinnamon Roll", file: "cinnamon_roll.jpg", emoji: "🌀" },
+      { name: "Colazione Giapponese", file: "colazione_giapponese.jpg", emoji: "🍱" },
+      { name: "Biscotti Inzuppati nel Latte", file: "biscotti_latte.jpg", emoji: "🥛" }
+    ]
+  },
+  {
+    key: "esperienze", label: "Esperienze da Fare una Volta nella Vita", icon: "🌌",
+    items: [
+      { name: "Vedere l'Aurora Boreale", file: "aurora.jpg", emoji: "🌌" },
+      { name: "Safari in Africa", file: "safari.jpg", emoji: "🦒" },
+      { name: "Mongolfiera in Cappadocia", file: "cappadocia.jpg", emoji: "🎈" },
+      { name: "Finale di Champions League dal Vivo", file: "champions.jpg", emoji: "🏆" },
+      { name: "Immersione nella Grande Barriera Corallina", file: "barriera.jpg", emoji: "🐠" },
+      { name: "Lancio col Paracadute", file: "paracadute.jpg", emoji: "🪂" },
+      { name: "Machu Picchu all'Alba", file: "machu_picchu.jpg", emoji: "⛰️" },
+      { name: "Camminare sulla Muraglia Cinese", file: "muraglia.jpg", emoji: "🧱" },
+      { name: "Volo nello Spazio", file: "spazio.jpg", emoji: "🚀" },
+      { name: "Concerto a Wembley", file: "wembley.jpg", emoji: "🎤" },
+      { name: "Notte in un Igloo di Vetro in Lapponia", file: "igloo.jpg", emoji: "❄️" },
+      { name: "Gran Premio di Monza", file: "monza.jpg", emoji: "🏁" },
+      { name: "Nuotare con le Balene", file: "balene.jpg", emoji: "🐋" },
+      { name: "Bungee Jumping", file: "bungee.jpg", emoji: "🪢" },
+      { name: "Cascate di Iguazú", file: "iguazu.jpg", emoji: "💦" },
+      { name: "Capodanno a Times Square", file: "times_square.jpg", emoji: "🎆" },
+      { name: "Carnevale di Rio", file: "rio.jpg", emoji: "💃" },
+      { name: "Oktoberfest a Monaco", file: "oktoberfest.jpg", emoji: "🍺" },
+      { name: "Fioritura dei Ciliegi in Giappone", file: "hanami.jpg", emoji: "🌸" },
+      { name: "On the Road sulla Route 66", file: "route66.jpg", emoji: "🛣️" },
+      { name: "Eclissi Totale di Sole", file: "eclissi.jpg", emoji: "🌑" },
+      { name: "Super Bowl dal Vivo", file: "super_bowl.jpg", emoji: "🏈" },
+      { name: "Viaggio sull'Orient Express", file: "orient_express.jpg", emoji: "🚂" },
+      { name: "Grand Canyon in Elicottero", file: "grand_canyon.jpg", emoji: "🚁" },
+      { name: "Scalare il Kilimangiaro", file: "kilimangiaro.jpg", emoji: "🏔️" }
+    ]
+  },
+  {
+    key: "giardinosogni", label: "Giardino dei Sogni", icon: "🌸",
+    items: [
+      { name: "Piscina a Sfioro", file: "piscina_sfioro.jpg", emoji: "🏊" },
+      { name: "Amaca tra le Palme", file: "amaca.jpg", emoji: "🌴" },
+      { name: "Labirinto di Siepi", file: "labirinto.jpg", emoji: "🌿" },
+      { name: "Serra Tropicale", file: "serra_tropicale.jpg", emoji: "🪴" },
+      { name: "Fontana Monumentale", file: "fontana.jpg", emoji: "⛲" },
+      { name: "Laghetto con Carpe Koi", file: "laghetto_koi.jpg", emoji: "🐟" },
+      { name: "Casetta sull'Albero", file: "casetta_albero.jpg", emoji: "🌳" },
+      { name: "Angolo Barbecue", file: "barbecue.jpg", emoji: "🍖" },
+      { name: "Vasca Idromassaggio", file: "idromassaggio.jpg", emoji: "🛁" },
+      { name: "Campo da Minigolf", file: "minigolf.jpg", emoji: "⛳" },
+      { name: "Roseto Profumato", file: "roseto.jpg", emoji: "🌹" },
+      { name: "Giardino Giapponese", file: "giardino_giapponese.jpg", emoji: "🎋" },
+      { name: "Orto con Frutta e Verdura", file: "orto.jpg", emoji: "🥕" },
+      { name: "Alpaca da Compagnia", file: "alpaca.jpg", emoji: "🦙" },
+      { name: "Gazebo con Lucine", file: "gazebo.jpg", emoji: "✨" },
+      { name: "Braciere per Falò sotto le Stelle", file: "brace_falo.jpg", emoji: "🔥" },
+      { name: "Cinema all'Aperto", file: "cinema_aperto.jpg", emoji: "🎬" },
+      { name: "Cascata Naturale", file: "cascata.jpg", emoji: "💧" },
+      { name: "Campo di Lavanda", file: "lavanda.jpg", emoji: "💜" },
+      { name: "Pavoni in Libertà", file: "pavoni.jpg", emoji: "🦚" }
+    ]
+  },
+  {
+    key: "pianetasogni", label: "Pianeta dei Sogni", icon: "🪐",
+    items: [
+      { name: "Anelli come Saturno", file: "anelli.jpg", emoji: "🪐" },
+      { name: "Aurora Boreale Ogni Notte", file: "aurora.jpg", emoji: "🌌" },
+      { name: "Gravità Ridotta: Salti Giganti", file: "gravita.jpg", emoji: "🦘" },
+      { name: "Due Soli al Tramonto", file: "due_soli.jpg", emoji: "🌅" },
+      { name: "Due Lune Giganti", file: "due_lune.jpg", emoji: "🌕" },
+      { name: "Oceani Turchesi Cristallini", file: "oceani.jpg", emoji: "🌊" },
+      { name: "Montagne Fluttuanti", file: "montagne_fluttuanti.jpg", emoji: "⛰️" },
+      { name: "Foreste e Spiagge che Brillano al Buio", file: "bioluminescenza.jpg", emoji: "✨" },
+      { name: "Draghi Addomesticati", file: "draghi.jpg", emoji: "🐉" },
+      { name: "Laghi Rosa", file: "laghi_rosa.jpg", emoji: "🩷" },
+      { name: "Pioggia di Stelle Cadenti", file: "stelle_cadenti.jpg", emoji: "🌠" },
+      { name: "Grotte di Cristalli Giganti", file: "cristalli.jpg", emoji: "💎" },
+      { name: "Deserto di Sale a Specchio", file: "deserto_sale.jpg", emoji: "🪞" },
+      { name: "Arcobaleno Doppio Fisso", file: "arcobaleno.jpg", emoji: "🌈" },
+      { name: "Animali Parlanti", file: "animali_parlanti.jpg", emoji: "🦜" },
+      { name: "Fiumi di Cioccolato", file: "cioccolato.jpg", emoji: "🍫" },
+      { name: "Estate Eterna a 26 Gradi", file: "estate_eterna.jpg", emoji: "☀️" },
+      { name: "Giornate da 30 Ore", file: "giornate_30.jpg", emoji: "⏰" },
+      { name: "Nessuna Malattia", file: "nessuna_malattia.jpg", emoji: "💚" },
+      { name: "Isole Volanti", file: "isole_volanti.jpg", emoji: "🏝️" }
+    ]
+  },
+  {
+    key: "matrimoniosogno", label: "Matrimonio da Sogno", icon: "💍",
+    items: [
+      { name: "Location sul Lago di Como", file: "lago_como.jpg", emoji: "🏞️" },
+      { name: "Castello da Favola", file: "castello.jpg", emoji: "🏰" },
+      { name: "Villa tra le Colline Toscane", file: "toscana.jpg", emoji: "🌻" },
+      { name: "Cerimonia in Spiaggia alle Maldive", file: "maldive.jpg", emoji: "🏝️" },
+      { name: "Arrivo in Elicottero", file: "elicottero.jpg", emoji: "🚁" },
+      { name: "Torta Nuziale a 7 Piani", file: "torta.jpg", emoji: "🎂" },
+      { name: "Fuochi d'Artificio", file: "fuochi.jpg", emoji: "🎆" },
+      { name: "Abito di Alta Moda", file: "abito.jpg", emoji: "👗" },
+      { name: "Anelli con Diamanti", file: "anelli_diamanti.jpg", emoji: "💍" },
+      { name: "DJ Famoso alla Festa", file: "dj.jpg", emoji: "🎧" },
+      { name: "Orchestra dal Vivo", file: "orchestra.jpg", emoji: "🎻" },
+      { name: "Open Bar Illimitato", file: "open_bar.jpg", emoji: "🍸" },
+      { name: "Riprese con il Drone", file: "drone.jpg", emoji: "🚁" },
+      { name: "Luna di Miele a Bora Bora", file: "bora_bora.jpg", emoji: "🌺" },
+      { name: "Carrozza con Cavalli Bianchi", file: "carrozza.jpg", emoji: "🐴" },
+      { name: "Buffet di Sushi e Ostriche", file: "ostriche.jpg", emoji: "🦪" },
+      { name: "Photo Booth con Costumi", file: "photo_booth.jpg", emoji: "📸" },
+      { name: "Uscita in Rolls-Royce d'Epoca", file: "rolls.jpg", emoji: "🚗" },
+      { name: "Lanterne in Cielo", file: "lanterne.jpg", emoji: "🏮" },
+      { name: "Primo Ballo Coreografato", file: "primo_ballo.jpg", emoji: "💃" },
+      { name: "Testimone Famoso", file: "testimone.jpg", emoji: "⭐" }
+    ]
+  },
+  {
+    key: "redflag", label: "Red Flag del Partner (al contrario!)", icon: "🚩",
+    note: "Al contrario: si comprano i difetti MENO gravi. Vince chi ha il partner meno peggio!",
+    items: [
+      { name: "Russa come un Trattore", file: "russa.jpg", emoji: "😴" },
+      { name: "Mette l'Ananas sulla Pizza", file: "ananas_pizza.jpg", emoji: "🍍" },
+      { name: "Lascia i Calzini Ovunque", file: "calzini.jpg", emoji: "🧦" },
+      { name: "Ha 15 Gatti in Casa", file: "gatti.jpg", emoji: "🐈" },
+      { name: "Ama Excel più di Te", file: "excel.jpg", emoji: "📊" },
+      { name: "Gioca alla Play fino alle 4", file: "play.jpg", emoji: "🎮" },
+      { name: "Lascia Sempre la Tavoletta Alzata", file: "tavoletta.jpg", emoji: "🚽" },
+      { name: "Ruba Tutte le Coperte", file: "coperte.jpg", emoji: "🛏️" },
+      { name: "Non Sa Cuocere Nemmeno la Pasta", file: "pasta.jpg", emoji: "🍝" },
+      { name: "Ex Ancora Migliore Amica/o", file: "ex_amico.jpg", emoji: "💔" },
+      { name: "Visualizza e Non Risponde", file: "visualizza.jpg", emoji: "📱" },
+      { name: "Sempre in Ritardo di 40 Minuti", file: "ritardo.jpg", emoji: "⏰" },
+      { name: "Spoilera le Serie TV", file: "spoiler.jpg", emoji: "📺" },
+      { name: "Chiama la Mamma 5 Volte al Giorno", file: "mamma.jpg", emoji: "📞" },
+      { name: "Tifa la Squadra Rivale", file: "squadra_rivale.jpg", emoji: "⚽" },
+      { name: "Ti Ruba le Patatine dal Piatto", file: "patatine.jpg", emoji: "🍟" },
+      { name: "Manda Vocali da 10 Minuti", file: "vocali.jpg", emoji: "🎙️" },
+      { name: "Mette Like alle Foto degli Ex", file: "like_ex.jpg", emoji: "❤️" },
+      { name: "Vuole Sempre l'Ultima Parola", file: "ultima_parola.jpg", emoji: "🗣️" },
+      { name: "Musica a Tutto Volume senza Cuffie", file: "musica_alta.jpg", emoji: "🔊" },
+      { name: "Ha un Suo Poster in Camera", file: "poster.jpg", emoji: "🖼️" },
+      { name: "Dice \"Ti Chiamo Dopo\" e Non Chiama", file: "ti_chiamo.jpg", emoji: "🙊" }
+    ]
+  },
+  {
+    key: "partnerperfetto", label: "Il Partner Perfetto", icon: "💚",
+    items: [
+      { name: "Cucina come uno Chef Stellato", file: "chef.jpg", emoji: "👨‍🍳" },
+      { name: "Massaggi Ogni Sera", file: "massaggi.jpg", emoji: "💆" },
+      { name: "Balla Divinamente", file: "balla.jpg", emoji: "💃" },
+      { name: "Suona la Chitarra e Canta", file: "chitarra.jpg", emoji: "🎸" },
+      { name: "Pulisce Casa senza che Glielo Chiedi", file: "pulisce.jpg", emoji: "🧹" },
+      { name: "Ama gli Animali", file: "animali.jpg", emoji: "🐶" },
+      { name: "Organizza Viaggi a Sorpresa", file: "viaggi_sorpresa.jpg", emoji: "✈️" },
+      { name: "Colazione a Letto Ogni Domenica", file: "colazione.jpg", emoji: "🥐" },
+      { name: "Fiori a Sorpresa", file: "fiori.jpg", emoji: "💐" },
+      { name: "Ti Lascia l'Ultimo Pezzo di Pizza", file: "pizza.jpg", emoji: "🍕" },
+      { name: "Sempre Puntuale", file: "puntuale.jpg", emoji: "⌚" },
+      { name: "Ricorda Ogni Anniversario", file: "anniversari.jpg", emoji: "📅" },
+      { name: "Ricco Sfondato", file: "ricco.jpg", emoji: "💰" },
+      { name: "Fisico da Atleta", file: "fisico.jpg", emoji: "💪" },
+      { name: "Ti Fa Ridere Sempre", file: "ridere.jpg", emoji: "😂" },
+      { name: "Va d'Accordo con la Tua Famiglia", file: "famiglia.jpg", emoji: "👨‍👩‍👧" },
+      { name: "Fedele al 100%", file: "fedele.jpg", emoji: "💍" },
+      { name: "Ascolta senza Giudicare", file: "ascolta.jpg", emoji: "👂" },
+      { name: "Bello/a da Togliere il Fiato", file: "bellezza.jpg", emoji: "😍" },
+      { name: "Parla 5 Lingue", file: "lingue.jpg", emoji: "🗣️" },
+      { name: "Tifa la Tua Stessa Squadra", file: "stessa_squadra.jpg", emoji: "⚽" },
+      { name: "Non Russa Mai", file: "non_russa.jpg", emoji: "🤫" }
+    ]
+  },
+  {
+    key: "cittasogni", label: "La Tua Città dei Sogni", icon: "🌆",
+    items: [
+      { name: "Mare a 5 Minuti", file: "mare.jpg", emoji: "🏖️" },
+      { name: "Montagne Innevate a un'Ora", file: "montagne.jpg", emoji: "🏔️" },
+      { name: "Metro Gratis e Velocissima", file: "metro.jpg", emoji: "🚇" },
+      { name: "Clima della California", file: "clima.jpg", emoji: "☀️" },
+      { name: "Stadio da Champions League", file: "stadio.jpg", emoji: "🏟️" },
+      { name: "Quartiere dei Food Truck", file: "food_truck.jpg", emoji: "🚚" },
+      { name: "Movida Notturna Infinita", file: "movida.jpg", emoji: "🪩" },
+      { name: "Parco Enorme Stile Central Park", file: "parco.jpg", emoji: "🌳" },
+      { name: "Skyline di Grattacieli", file: "skyline.jpg", emoji: "🏙️" },
+      { name: "Centro Storico Medievale", file: "centro_storico.jpg", emoji: "🏰" },
+      { name: "Piste Ciclabili Ovunque", file: "ciclabili.jpg", emoji: "🚲" },
+      { name: "Aeroporto Internazionale Vicino", file: "aeroporto.jpg", emoji: "✈️" },
+      { name: "Ruota Panoramica Gigante", file: "ruota.jpg", emoji: "🎡" },
+      { name: "Mercato Coperto con Street Food", file: "mercato.jpg", emoji: "🥘" },
+      { name: "Lungomare con le Palme", file: "lungomare.jpg", emoji: "🌴" },
+      { name: "Terme Pubbliche", file: "terme.jpg", emoji: "♨️" },
+      { name: "Musei di Livello Mondiale", file: "musei.jpg", emoji: "🖼️" },
+      { name: "Parco Divertimenti", file: "luna_park.jpg", emoji: "🎢" },
+      { name: "Concerti Ogni Weekend", file: "concerti.jpg", emoji: "🎤" },
+      { name: "Pizza Buona come a Napoli", file: "pizza_napoli.jpg", emoji: "🍕" },
+      { name: "Mercatini di Natale con la Neve", file: "mercatini.jpg", emoji: "🎄" },
+      { name: "Affitti Bassissimi", file: "affitti.jpg", emoji: "🏠" },
+      { name: "Zero Traffico", file: "zero_traffico.jpg", emoji: "🚗" }
+    ]
+  }
+];
+
+const STARTING_BUDGET = 20;
+const SLOTS_PER_TEAM = 5;
+const STORAGE_KEY = "hg2:homeGamesTeams"; // squadre globali condivise, impostate in index.html
+
+/* =========================================================
+   STATO DEI SOGNI — scena composita che si costruisce mano a
+   mano che una squadra si aggiudica gli elementi di questa
+   categoria: 8 "tasselli di terreno" fissi lungo il terreno e
+   8 "badge" fissi in cielo, ognuno rivelato solo se posseduto.
+   ========================================================= */
+const DREAM_TERRAIN = [
+  { key: "montagne", emoji: "🏔️", label: "Montagne" },
+  { key: "foresta", emoji: "🌳", label: "Foresta" },
+  { key: "metropoli", emoji: "🏙️", label: "Metropoli" },
+  { key: "deserto", emoji: "🏜️", label: "Deserto" },
+  { key: "mare", emoji: "🌊", label: "Mare" },
+  { key: "neve", emoji: "❄️", label: "Neve" },
+  { key: "isole", emoji: "🏝️", label: "Isole" },
+  { key: "campagna", emoji: "🌾", label: "Campagna" }
+];
+const DREAM_BADGES = [
+  { key: "animali", emoji: "🦁" },
+  { key: "cibo", emoji: "🍽️" },
+  { key: "vitanotturna", emoji: "🌃" },
+  { key: "cultura", emoji: "🏛️" },
+  { key: "sport", emoji: "🧗" },
+  { key: "benessere", emoji: "🧖" },
+  { key: "musica", emoji: "🎸" },
+  { key: "shopping", emoji: "🛍️" }
+];
+
+function buildDreamSceneSVG(wonKeys){
+  const has = k => wonKeys.includes(k);
+  const revealed = wonKeys.length > 0;
+  const W = 400, H = 220;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">`;
+
+  if (revealed){
+    svg += `<defs><linearGradient id="dreamSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="60%" stop-color="#5b8fc7"/><stop offset="100%" stop-color="#bfe3f2"/>
+    </linearGradient></defs>`;
+    svg += `<rect x="0" y="0" width="${W}" height="${H*0.68}" fill="url(#dreamSky)"/>`;
+    svg += `<circle cx="${W-50}" cy="40" r="22" fill="#ffe28a" opacity="0.9"/>`;
+  } else {
+    svg += `<rect x="0" y="0" width="${W}" height="${H*0.68}" fill="#262b38"/>`;
+  }
+  svg += `<rect x="0" y="${H*0.68}" width="${W}" height="${H*0.32}" fill="${revealed ? "#3d7a3d" : "#343a46"}"/>`;
+
+  if (!revealed){
+    svg += `<text x="${W/2}" y="${H/2 - 4}" text-anchor="middle" font-size="34" opacity="0.5">❓</text>`;
+    svg += `<text x="${W/2}" y="${H/2 + 24}" text-anchor="middle" font-size="13" fill="#ffffff99" font-family="sans-serif">Terra Ancora da Scoprire...</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  const tileW = (W - 16) / DREAM_TERRAIN.length;
+  DREAM_TERRAIN.forEach((t, i) => {
+    const cx = 8 + tileW * i + tileW / 2;
+    const cy = H * 0.68 + (H * 0.32) / 2;
+    if (has(t.key)){
+      svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="30">${t.emoji}</text>`;
+      svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="8" fill="#ffffffcc" font-family="sans-serif">${t.label}</text>`;
+    } else {
+      svg += `<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#ffffff40" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+    }
+  });
+
+  const badgeW = (W - 16) / DREAM_BADGES.length;
+  DREAM_BADGES.forEach((b, i) => {
+    const cx = 8 + badgeW * i + badgeW / 2;
+    const cy = 26;
+    if (has(b.key)){
+      svg += `<circle cx="${cx}" cy="${cy}" r="15" fill="#0a0e1a" fill-opacity="0.55" stroke="#ffd166" stroke-width="1.5"/>`;
+      svg += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="16">${b.emoji}</text>`;
+    } else {
+      svg += `<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#ffffff30" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+    }
+  });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function dreamSceneSVGFor(team){
+  const wonKeys = team.items.filter(it => it.dreamKey).map(it => it.dreamKey);
+  return buildDreamSceneSVG(wonKeys);
+}
+
+/* =========================================================
+   STATO
+   ========================================================= */
+let state = {
+  teamA: { name: "Giocatore 1", budget: STARTING_BUDGET, items: [] },
+  teamB: { name: "Giocatore 2", budget: STARTING_BUDGET, items: [] },
+  categoryKey: null,
+  pool: [],
+  index: 0,
+  offer: 1,
+  log: [],
+  matchScore: { a: 0, b: 0 },
+  roundVoted: false
+};
+
+/* =========================================================
+   PERSISTENZA PUNTEGGIO MANCHE
+   ========================================================= */
+function loadMatch(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !Array.isArray(saved.teams) || saved.teams.length < 2) return;
+    state.matchScore = { a: saved.teams[0].score || 0, b: saved.teams[1].score || 0 };
+    if (saved.teams[0].name) document.getElementById("teamAInput").value = saved.teams[0].name;
+    if (saved.teams[1].name) document.getElementById("teamBInput").value = saved.teams[1].name;
+  } catch(e) { /* ignora dati corrotti */ }
+}
+function saveMatch(){
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!data || !Array.isArray(data.teams) || data.teams.length < 2) throw new Error("no data");
+  } catch(e) {
+    data = { count: 2, teams: [
+      { name: "Giocatore 1", color: "#0c7e8f", score: 0 },
+      { name: "Giocatore 2", color: "#db1778", score: 0 }
+    ] };
+  }
+  data.teams[0].name = document.getElementById("teamAInput").value.trim() || "Giocatore 1";
+  data.teams[1].name = document.getElementById("teamBInput").value.trim() || "Giocatore 2";
+  data.teams[0].score = state.matchScore.a;
+  data.teams[1].score = state.matchScore.b;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
+}
+function refreshMatchScoreBar(){
+  const bar = document.getElementById("matchScoreBar");
+  const { a, b } = state.matchScore;
+  if (a === 0 && b === 0){ bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  document.getElementById("matchScoreText").textContent =
+    `${document.getElementById("teamAInput").value || "Giocatore 1"} ${a} — ${b} ${document.getElementById("teamBInput").value || "Giocatore 2"}`;
+}
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function handleImgError(imgEl){
+  const frame = imgEl.closest(".main-item-frame");
+  const wrap = document.createElement("div");
+  wrap.className = "item-fallback";
+  wrap.innerHTML = `<span style="font-size:2.2rem">${imgEl.dataset.fallbackEmoji || "🖼️"}</span>`;
+  imgEl.replaceWith(wrap);
+  if (frame){
+    // niente foto da cui calcolare le proporzioni: il riquadro riempie lo spazio disponibile
+    const box = frame.parentElement;
+    if (!box) return;                  // l'elemento è già cambiato: riquadro non più nella pagina
+    frame.style.width = box.clientWidth + "px";
+    frame.style.height = box.clientHeight + "px";
+  }
+}
+window.handleImgError = handleImgError;
+
+/** Ridimensiona il riquadro centrale sulle proporzioni reali della foto, cosi'
+    un'immagine verticale non lascia grandi bordi bianchi ai lati. */
+function fitMainFrame(imgEl){
+  const frame = imgEl.closest(".main-item-frame");
+  if (!frame || !frame.parentElement) return;
+  const box = frame.parentElement;
+  const availW = box.clientWidth;
+  const availH = box.clientHeight;
+  const iw = imgEl.naturalWidth || 1;
+  const ih = imgEl.naturalHeight || 1;
+  const scale = Math.min(availW / iw, availH / ih);
+  frame.style.width = Math.max(1, Math.round(iw * scale)) + "px";
+  frame.style.height = Math.max(1, Math.round(ih * scale)) + "px";
+}
+window.fitMainFrame = fitMainFrame;
+window.addEventListener("resize", () => {
+  const img = document.querySelector(".main-item-frame img");
+  if (img && img.complete && img.naturalWidth) fitMainFrame(img);
+});
+
+function itemSrc(item){ return `${IMG_BASE}/${state.categoryKey}/${item.file}`; }
+
+/** Miniatura per gli slot delle rose: immagine intera (non tagliata), cliccabile per lo zoom,
+    con il prezzo pagato mostrato in un badge. */
+function itemImageHTML(item){
+  const priceBadge = item.price !== undefined
+    ? `<span class="price-badge">${item.price}€</span>`
+    : "";
+  return `<button type="button" class="zoom-trigger relative w-full h-full flex items-center justify-center bg-[#ffffff] rounded-md p-1" data-zoom-file="${item.file}" data-zoom-name="${item.name}" data-zoom-emoji="${item.emoji}">
+            <img src="${itemSrc(item)}" alt="${item.name}" data-fallback-emoji="${item.emoji}" onerror="handleImgError(this)"
+                 style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;">
+            ${priceBadge}
+          </button>`;
+}
+
+/** Display centrale grande: immagine intera (mai tagliata), sfondo chiaro, click per zoom. */
+function mainItemImageHTML(item){
+  return `<button type="button" class="zoom-trigger main-item-frame" style="width:100%;height:100%;" data-zoom-file="${item.file}" data-zoom-name="${item.name}" data-zoom-emoji="${item.emoji}">
+            <img src="${itemSrc(item)}" alt="${item.name}" data-fallback-emoji="${item.emoji}" onload="fitMainFrame(this)" onerror="handleImgError(this)">
+            <span class="zoom-hint"><i data-lucide="maximize-2" class="w-3 h-3"></i> Zoom</span>
+          </button>`;
+}
+
+function openZoom(file, name, emoji){
+  document.getElementById("zoomDownloadBtn").classList.add("hidden");
+  const img = document.getElementById("zoomImg");
+  img.dataset.fallbackEmoji = emoji;
+  img.onerror = function(){ handleImgError(this); };
+  img.src = `${IMG_BASE}/${state.categoryKey}/${file}`;
+  img.alt = name;
+  document.getElementById("zoomCaption").textContent = name;
+  document.getElementById("zoomModal").classList.add("active");
+}
+
+document.addEventListener("click", (e) => {
+  const trigger = e.target.closest(".zoom-trigger");
+  if (trigger) openZoom(trigger.dataset.zoomFile, trigger.dataset.zoomName, trigger.dataset.zoomEmoji);
+});
+document.getElementById("closeZoomBtn").addEventListener("click", () => document.getElementById("zoomModal").classList.remove("active"));
+document.getElementById("zoomModal").addEventListener("click", (e) => {
+  if (e.target.id === "zoomModal") document.getElementById("zoomModal").classList.remove("active");
+});
+
+/* =========================================================
+   SETUP VIEW
+   ========================================================= */
+/* Sezioni della schermata di scelta: ogni categoria compare nella sua sezione;
+   quelle non elencate finiscono in "Altro". */
+const CATEGORY_SECTIONS = [
+  { title: "🎬 Cinema, TV & Personaggi", keys: ["villain", "celebrita", "attoriitaliani", "pelati", "serietv", "film", "animazione", "supereroi", "simpson", "sitcom", "anime", "nana", "hpsda", "mostri", "coinquilini"] },
+  { title: "⚔️ Combattimento & Squadre", keys: ["animali", "medievale", "futuristico", "zombie", "natura", "rapina", "quiz", "colleghi", "festa"] },
+  { title: "✨ Fantasia & Curiosità", keys: ["superpoteri", "poteriinutili", "oggettimagici", "freeforlife", "trio"] },
+  { title: "🍽️ Cibo & Bevande", keys: ["colazioni", "pizze", "piattiregionali", "cibocasuale", "dolci", "scontrigusto", "cocktail", "chef", "ristorantimodena"] },
+  { title: "🌴 Viaggi & Stile di Vita", keys: ["viaggi", "vacanzaperfetta", "nostrevacanze", "esperienze", "cittaitaliane", "dreamhouse", "statodeisogni", "giardinosogni", "pianetasogni", "cittasogni", "autosogni", "isoladeserta", "lavorisogno", "moda", "natale", "doveri"] },
+  { title: "💘 Amore & Coppia", keys: ["matrimoniosogno", "partnerperfetto", "redflag"] },
+  { title: "🎤 Musica, Sport & Giochi", keys: ["cantanti", "cantantiitaliani", "calciatori", "calciologhi", "videogiochi", "giochitavolo", "app"] }
+];
+
+function renderCategoryGrid(){
+  const grid = document.getElementById("categoryGrid");
+  const byKey = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+  const used = new Set();
+  const sections = CATEGORY_SECTIONS.map(sec => {
+    const cats = sec.keys.map(k => byKey[k]).filter(Boolean);
+    cats.forEach(c => used.add(c.key));
+    return { title: sec.title, cats };
+  });
+  const rest = CATEGORIES.filter(c => !used.has(c.key));
+  if (rest.length) sections.push({ title: "🎲 Altro", cats: rest });
+
+  const card = cat => `
+    <button data-cat="${cat.key}" class="cat-card glass rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 border border-white/10">
+      <span class="text-3xl">${cat.icon}</span>
+      <span class="font-display font-bold text-xs sm:text-sm text-center leading-tight">${cat.label}</span>
+    </button>`;
+  grid.innerHTML = sections.filter(sec => sec.cats.length).map(sec => `
+    <section class="cat-section">
+      <h3 class="cat-section-title">${sec.title}</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${sec.cats.map(card).join("")}</div>
+    </section>
+  `).join("");
+
+  // un click sulla categoria fa partire subito l'asta
+  grid.querySelectorAll("[data-cat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      grid.querySelectorAll(".cat-card").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.categoryKey = btn.dataset.cat;
+      startAuction();
+    });
+  });
+}
+
+function updateStartButton(){
+  const startBtn = document.getElementById("startBtn");
+  const ready = !!state.categoryKey;
+  startBtn.disabled = !ready;
+  startBtn.className = ready
+    ? "font-display font-extrabold text-lg px-10 py-4 rounded-full bg-gradient-to-r from-cyan-neon to-pink-neon text-[#0a0e1a] hover:brightness-110 transition shadow-glow-cyan"
+    : "font-display font-extrabold text-lg px-10 py-4 rounded-full bg-white/10 text-white/75 cursor-not-allowed transition";
+}
+
+document.getElementById("startBtn").addEventListener("click", startAuction);
+
+function startAuction(){
+  if (!state.categoryKey) return;
+  const category = CATEGORIES.find(c => c.key === state.categoryKey);
+
+  state.teamA.name = document.getElementById("teamAInput").value.trim() || "Giocatore 1";
+  state.teamB.name = document.getElementById("teamBInput").value.trim() || "Giocatore 2";
+  state.teamA.budget = STARTING_BUDGET; state.teamA.items = [];
+  state.teamB.budget = STARTING_BUDGET; state.teamB.items = [];
+  state.pool = shuffle(category.items);   // gli elementi passati tornano in coda: si va avanti finché entrambi hanno 5 elementi
+  state.index = 0;
+  state.offer = 1;
+  state.log = [];
+  state.roundVoted = false;
+
+  saveMatch();
+  document.getElementById("setupView").classList.add("hidden");
+  document.getElementById("finalView").classList.add("hidden");
+  document.getElementById("auctionView").classList.remove("hidden");
+  document.body.classList.add("auction-mode");
+  window.scrollTo(0, 0);
+  resetScenes(state.categoryKey);   // entrambe le scene ripartono dall'immagine base
+  if (!(history.state && history.state.battaglia)) history.pushState({ battaglia: true }, "");
+  updateNavBack();
+  renderCurrentItem();
+}
+
+/* =========================================================
+   AUCTION VIEW
+   ========================================================= */
+function currentItem(){ return state.pool[state.index]; }
+
+function bothFull(){
+  return state.teamA.items.length >= SLOTS_PER_TEAM && state.teamB.items.length >= SLOTS_PER_TEAM;
+}
+
+/* Se uno solo dei due ha già 5 elementi, l'altro deve prendersi per forza
+   (e gratis) gli elementi successivi finché non arriva anche lui a 5. */
+function forcedTeam(){
+  const aFull = state.teamA.items.length >= SLOTS_PER_TEAM;
+  const bFull = state.teamB.items.length >= SLOTS_PER_TEAM;
+  if (aFull === bFull) return null;
+  return aFull ? state.teamB : state.teamA;
+}
+
+/* Si può aggiudicare se c'è posto e l'offerta sta nel budget; chi è rimasto
+   a 0€ può ancora ricevere elementi, gratis. */
+function canAssign(team){
+  return team.items.length < SLOTS_PER_TEAM && (state.offer <= team.budget || team.budget === 0);
+}
+
+function renderBoards(){
+  document.getElementById("boardNameA").textContent = state.teamA.name;
+  document.getElementById("boardNameB").textContent = state.teamB.name;
+  document.getElementById("boardSlotsA").textContent = `${state.teamA.items.length}/${SLOTS_PER_TEAM}`;
+  document.getElementById("boardSlotsB").textContent = `${state.teamB.items.length}/${SLOTS_PER_TEAM}`;
+  document.getElementById("boardBudgetA").innerHTML = `<span class="text-cyan-neon">${state.teamA.budget}€</span><span class="text-white/75 text-xs font-normal">/${STARTING_BUDGET}€</span>`;
+  document.getElementById("boardBudgetB").innerHTML = `<span class="text-pink-neon">${state.teamB.budget}€</span><span class="text-white/75 text-xs font-normal">/${STARTING_BUDGET}€</span>`;
+
+}
+
+function renderOffer(){
+  const display = document.getElementById("offerDisplay");
+  display.textContent = `${state.offer}€`;
+  display.classList.remove("pulse-offer");
+  void display.offsetWidth;
+  display.classList.add("pulse-offer");
+}
+
+function updateActionButtons(){
+  const aFull = state.teamA.items.length >= SLOTS_PER_TEAM;
+  const bFull = state.teamB.items.length >= SLOTS_PER_TEAM;
+  const assignA = document.getElementById("assignABtn");
+  const assignB = document.getElementById("assignBBtn");
+  const passBtn = document.getElementById("passBtn");
+
+  assignA.disabled = !canAssign(state.teamA);
+  assignB.disabled = !canAssign(state.teamB);
+
+  const forced = forcedTeam();
+  passBtn.disabled = !!forced;
+  document.querySelectorAll(".bid-btn, #customOfferInput").forEach(el => { el.disabled = !!forced; });
+  const note = document.getElementById("forcedNote");
+  note.classList.toggle("hidden", !forced);
+  if (forced){
+    const full = forced === state.teamA ? state.teamB : state.teamA;
+    const left = SLOTS_PER_TEAM - forced.items.length;
+    note.textContent = `⚡ ${full.name} ha già 5 elementi: ${forced.name} deve prendere gratis ${left === 1 ? "quest'ultimo elemento" : `i prossimi ${left} elementi`}, senza poter passare.`;
+  }
+
+  document.getElementById("assignANameLabel").textContent = state.teamA.name;
+  document.getElementById("assignBNameLabel").textContent = state.teamB.name;
+}
+
+function renderLastAction(){
+  const note = document.getElementById("lastActionNote");
+  if (state.log.length === 0){ note.textContent = ""; return; }
+  const entry = state.log[state.log.length - 1];
+  if (entry.type === "pass"){
+    note.textContent = `Passato (tornerà più avanti): ${entry.emoji} ${entry.name}`;
+  } else {
+    note.textContent = `Ultima: ${entry.emoji} ${entry.name} → ${entry.teamName} (${entry.price}€)`;
+  }
+}
+
+function renderCurrentItem(){
+  if (bothFull()){
+    finishAuction();
+    return;
+  }
+  const item = currentItem();
+  state.offer = forcedTeam() ? 0 : 1;
+
+  const missing = 2 * SLOTS_PER_TEAM - state.teamA.items.length - state.teamB.items.length;
+  document.getElementById("itemCounter").textContent = `Elemento ${state.index + 1} · ne mancano ${missing} per finire`;
+  const cat = CATEGORIES.find(c => c.key === state.categoryKey);
+  document.getElementById("itemCategoryLabel").textContent = cat.label;
+  const noteEl = document.getElementById("categoryNote");
+  noteEl.textContent = cat.note ? `🚩 ${cat.note}` : "";
+  noteEl.classList.toggle("hidden", !cat.note);
+  document.getElementById("itemName").textContent = item.name;
+  document.getElementById("itemImageWrap").innerHTML = mainItemImageHTML(item);
+
+  renderBoards();
+  renderOffer();
+  updateActionButtons();
+  renderLastAction();
+  if (window.lucide) lucide.createIcons();
+}
+
+document.querySelectorAll("[data-add]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (forcedTeam()) return;
+    state.offer += parseInt(btn.dataset.add, 10);
+    if (state.offer > 99) state.offer = 99;
+    renderOffer();
+    updateActionButtons();
+  });
+});
+
+document.getElementById("setCustomBtn").addEventListener("click", () => {
+  const input = document.getElementById("customOfferInput");
+  const val = parseInt(input.value, 10);
+  if (!isNaN(val) && val >= 1 && !forcedTeam()){
+    state.offer = val;
+    renderOffer();
+    updateActionButtons();
+  }
+  input.value = "";
+});
+
+document.getElementById("resetOfferBtn").addEventListener("click", () => {
+  if (forcedTeam()) return;
+  state.offer = 1;
+  renderOffer();
+  updateActionButtons();
+});
+
+function assign(teamKey){
+  const team = teamKey === "A" ? state.teamA : state.teamB;
+  if (!canAssign(team)) return;
+
+  const item = currentItem();
+  const price = Math.min(state.offer, team.budget);
+  team.budget -= price;
+  team.items.push({ ...item, price });
+  state.log.push({ type: "assign", name: item.name, emoji: item.emoji, team: teamKey, teamName: team.name, price });
+  state.index++;
+  renderScene(teamKey);   // la polaroid dell'elemento vinto compare nella scena del giocatore
+  renderCurrentItem();
+}
+document.getElementById("assignABtn").addEventListener("click", () => assign("A"));
+document.getElementById("assignBBtn").addEventListener("click", () => assign("B"));
+
+document.getElementById("passBtn").addEventListener("click", () => {
+  if (document.getElementById("passBtn").disabled) return;
+  const item = currentItem();
+  state.log.push({ type: "pass", name: item.name, emoji: item.emoji });
+  state.pool.push(item);   // torna in coda: potrà essere rimesso all'asta più avanti
+  state.index++;
+  renderCurrentItem();
+});
+
+/* =========================================================
+   FINAL VIEW
+   ========================================================= */
+function finishAuction(){
+  document.getElementById("auctionView").classList.add("hidden");
+  document.getElementById("finalView").classList.remove("hidden");
+  document.body.classList.remove("auction-mode");
+  state.roundVoted = false;
+
+  document.getElementById("finalNameA").textContent = `🏆 ${state.teamA.name}`;
+  document.getElementById("finalNameB").textContent = `🏆 ${state.teamB.name}`;
+  document.getElementById("finalBudgetA").textContent = `${state.teamA.budget}€ residui`;
+  document.getElementById("finalBudgetB").textContent = `${state.teamB.budget}€ residui`;
+
+  document.getElementById("finalItemsA").innerHTML = renderFinalRoster(state.teamA.items);
+  document.getElementById("finalItemsB").innerHTML = renderFinalRoster(state.teamB.items);
+  const finalCat = CATEGORIES.find(c => c.key === state.categoryKey);
+  document.getElementById("voteHint").textContent = finalCat && finalCat.note
+    ? `🚩 ${finalCat.note} Votate ad alta voce.`
+    : "Vota il Vincitore della Manche (ad Alta Voce)";
+
+  const isDreamCategory = false;   // sostituita dalle scene dei giocatori (sezione "Le Vostre Scene")
+  document.getElementById("dreamFinalSection").classList.toggle("hidden", !isDreamCategory);
+  if (isDreamCategory){
+    document.getElementById("dreamFinalSceneA").innerHTML = dreamSceneSVGFor(state.teamA);
+    document.getElementById("dreamFinalSceneB").innerHTML = dreamSceneSVGFor(state.teamB);
+    document.getElementById("dreamFinalCaptionA").textContent = state.teamA.name;
+    document.getElementById("dreamFinalCaptionB").textContent = state.teamB.name;
+  }
+
+  document.getElementById("sceneFinalNameA").textContent = state.teamA.name;
+  document.getElementById("sceneFinalNameB").textContent = state.teamB.name;
+  renderScene("A"); renderScene("B");
+
+  document.getElementById("voteANameLabel").textContent = state.teamA.name;
+  document.getElementById("voteBNameLabel").textContent = state.teamB.name;
+  document.getElementById("voteABtn").disabled = false;
+  document.getElementById("voteBBtn").disabled = false;
+
+  refreshMatchScoreBar();
+  document.getElementById("matchScoreFinalText").textContent =
+    `Punteggio manche: ${state.teamA.name} ${state.matchScore.a} — ${state.matchScore.b} ${state.teamB.name}`;
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderFinalRoster(items){
+  if (items.length === 0){
+    return `<p class="col-span-full text-white/75 italic text-sm">Nessun elemento aggiudicato.</p>`;
+  }
+  return items.map(it => `
+    <div class="rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-2 flex flex-col gap-1.5">
+      <div class="aspect-square rounded-xl overflow-hidden">${itemImageHTML(it)}</div>
+      <p class="text-xs sm:text-sm font-display font-bold text-center leading-tight line-clamp-2">${it.name}</p>
+      <p class="text-[0.7rem] sm:text-xs font-semibold text-center ${it.price > 0 ? "text-gold-neon" : "text-cyan-neon"}">${it.price > 0 ? `${it.price}€` : "🎁 Gratis"}</p>
+    </div>
+  `).join("");
+}
+
+function vote(teamKey){
+  if (state.roundVoted) return;
+  state.roundVoted = true;
+  if (teamKey === "A") state.matchScore.a++; else state.matchScore.b++;
+  saveMatch();
+  document.getElementById("voteABtn").disabled = true;
+  document.getElementById("voteBBtn").disabled = true;
+  document.getElementById("matchScoreFinalText").textContent =
+    `Punteggio manche: ${state.teamA.name} ${state.matchScore.a} — ${state.matchScore.b} ${state.teamB.name}`;
+}
+document.getElementById("voteABtn").addEventListener("click", () => vote("A"));
+document.getElementById("voteBBtn").addEventListener("click", () => vote("B"));
+
+/* ---------- ritorno alla scelta delle categorie (pulsante in alto e "indietro" del browser) ---------- */
+function inGame(){
+  return !document.getElementById("auctionView").classList.contains("hidden")
+      || !document.getElementById("finalView").classList.contains("hidden");
+}
+function showCategories(){
+  document.getElementById("auctionView").classList.add("hidden");
+  document.getElementById("finalView").classList.add("hidden");
+  document.getElementById("setupView").classList.remove("hidden");
+  document.body.classList.remove("auction-mode");
+  state.categoryKey = null;
+  document.querySelectorAll(".cat-card").forEach(b => b.classList.remove("selected"));
+  updateStartButton();
+  refreshMatchScoreBar();
+  updateNavBack();
+  window.scrollTo(0, 0);
+}
+function auctionInProgress(){
+  return !document.getElementById("auctionView").classList.contains("hidden")
+      && (state.teamA.items.length + state.teamB.items.length) > 0;
+}
+function updateNavBack(){
+  document.getElementById("navBack").textContent = inGame() ? "← Categorie" : "← Menu";
+}
+document.getElementById("navBack").addEventListener("click", e => {
+  if (!inGame()) return;               // fuori dalla partita torna al menu dei giochi
+  e.preventDefault();
+  if (auctionInProgress() && !confirm("Tornare alle categorie? L'asta in corso andrà persa.")) return;
+  if (history.state && history.state.battaglia) history.back(); else showCategories();
+});
+window.addEventListener("popstate", () => {
+  if (!inGame()) return;
+  if (auctionInProgress() && !confirm("Tornare alle categorie? L'asta in corso andrà persa.")){
+    history.pushState({ battaglia: true }, "");
+    return;
+  }
+  showCategories();
+});
+
+document.getElementById("rematchBtn").addEventListener("click", () => {
+  document.getElementById("finalView").classList.add("hidden");
+  document.getElementById("setupView").classList.remove("hidden");
+  state.categoryKey = null;
+  document.querySelectorAll(".cat-card").forEach(b => b.classList.remove("selected"));
+  updateStartButton();
+  refreshMatchScoreBar();
+  updateNavBack();
+});
+
+document.getElementById("fullResetBtn").addEventListener("click", () => {
+  state.matchScore = { a: 0, b: 0 };
+  saveMatch();
+  document.getElementById("finalView").classList.add("hidden");
+  document.getElementById("setupView").classList.remove("hidden");
+  state.categoryKey = null;
+  document.querySelectorAll(".cat-card").forEach(b => b.classList.remove("selected"));
+  updateStartButton();
+  refreshMatchScoreBar();
+  updateNavBack();
+});
+
+/* =========================================================
+   SCENE DEI GIOCATORI
+   A inizio partita entrambi vedono la stessa immagine della
+   categoria (assets/img/battaglia-asta/scene/<key>.jpg). Ogni
+   elemento vinto viene incollato come polaroid nello spazio
+   successivo (1°→5°) della scena di chi lo ha preso.
+   ========================================================= */
+const SCENE_DIR = `${IMG_BASE}/scene`;
+
+/** 5 spazi in fila: centri orizzontali (in %), bordo inferiore, larghezza e altezza (in %). */
+function slotRow(centers, bottom, w, h){
+  return centers.map(c => ({ x: +(c - w / 2).toFixed(1), y: +(bottom - h).toFixed(1), w, h }));
+}
+function slotBoxes(xs, y, w, h){ return xs.map(x => ({ x, y, w, h })); }
+const DEFAULT_SLOTS = slotRow([12, 31, 50, 69, 88], 96, 15, 32);
+
+/* Dove cadono le 5 polaroid in ogni scena (percentuali dell'immagine).
+   Le categorie non elencate usano DEFAULT_SLOTS (fila in basso). */
+const SCENE_SLOTS = {
+  animali: slotRow([10, 30, 50, 70, 90], 76, 14, 28),
+  villain: slotRow([16.8, 34, 50, 65.8, 83.2], 68, 14, 30),
+  celebrita: slotRow([12.5, 31.6, 50, 69, 87.5], 68, 14, 32),
+  cantanti: slotRow([23, 36.6, 50, 63.8, 77.9], 76, 12.5, 36),
+  serietv: slotRow([15.1, 32.2, 50, 67.4, 84.9], 69, 14, 30),
+  supereroi: slotRow([15.8, 32.9, 50, 67.1, 84], 63, 14, 34),
+  animazione: slotRow([15.8, 34, 50, 67, 84], 76, 15, 30),
+  film: [{ x: 9.4, y: 39, w: 14, h: 30 }, { x: 24.6, y: 42.6, w: 14, h: 30 }, { x: 42, y: 46, w: 14, h: 30 },
+         { x: 59.4, y: 49.5, w: 14, h: 30 }, { x: 77.6, y: 52.5, w: 14, h: 30 }],
+  moda: slotRow([14.5, 32.6, 50, 68, 86], 88, 14, 30),
+  viaggi: slotBoxes([9.5, 26.3, 43.2, 60.1, 76.7], 59.6, 13.9, 24.2),
+  cocktail: slotRow([17.8, 33.8, 50, 66, 82.2], 67, 13, 30),
+  dolci: slotRow([16.4, 32.9, 50, 67, 84.2], 57, 14, 26),
+  oggettimagici: slotBoxes([9.1, 26.2, 43.3, 61.1, 78.2], 27, 12, 22),
+  nostrevacanze: slotBoxes([11.8, 28, 43.8, 60, 75.7], 59, 12.3, 21),
+  nana: slotRow([11.6, 32.2, 50, 69, 87.9], 77, 15, 32),
+  doveri: slotRow([15, 32, 50, 67, 84], 77, 14, 30),
+  scontrigusto: slotRow([11.2, 30.3, 50, 69.3, 88.6], 51, 14, 24),
+  trio: slotRow([17.8, 33.6, 50, 66.2, 82.6], 66, 14, 28),
+  freeforlife: slotRow([15.8, 32.9, 50, 67, 84.2], 70, 14, 32),
+  colleghi: slotRow([12, 31, 49, 68, 87], 52, 13, 26),
+  cibocasuale: slotRow([17.8, 33.8, 50, 65.8, 82.2], 56, 13, 24),
+  pelati: slotRow([9.2, 29.6, 50, 70.4, 90.8], 70, 13, 34),
+  ristorantimodena: slotRow([18.4, 34.2, 50, 65.8, 79.6], 73, 14, 30),
+  attoriitaliani: slotRow([18.4, 35.5, 50, 66.4, 83], 62, 15, 32),
+  simpson: slotRow([13.4, 31.8, 50, 68.2, 86.2], 71, 14, 30),
+  videogiochi: slotRow([11.8, 30.3, 50, 69, 87.5], 72, 14, 34),
+  calciologhi: slotRow([14.7, 32.5, 50, 67.5, 85], 74, 15, 30),
+  giochitavolo: slotRow([21, 35.5, 50, 64.9, 78.3], 50, 12.5, 24),
+  superpoteri: slotBoxes([14.2, 29.6, 44.5, 59.6, 75.4], 30, 11, 22),
+  zombie: slotRow([13.2, 31.8, 50, 68.8, 87.2], 63, 14, 32),
+  anime: slotRow([12.5, 31, 50, 68.7, 87], 66, 15, 30),
+  autosogni: slotRow([10.8, 30, 50, 69.3, 89], 67, 17, 28),
+  chef: slotRow([13.8, 31.6, 50, 67.8, 86], 68, 14, 32),
+  pizze: slotBoxes([11.3, 27.3, 43.5, 59.5, 75.7], 25, 13, 20),
+  sitcom: slotRow([11.6, 31.2, 50, 68.7, 88.2], 83, 15, 32),
+  calciatori: slotRow([16, 33, 50, 66, 83], 76, 15, 32),
+  cittaitaliane: slotBoxes([16, 30, 44.3, 58.5, 72.8], 60, 12, 23),
+  hpsda: slotRow([14.5, 33.3, 50, 67, 83.3], 69, 15, 32),
+  cantantiitaliani: slotRow([15, 32.6, 50, 67.8, 85], 72, 15, 32),
+  piattiregionali: slotBoxes([5, 23.7, 42.5, 61.3, 80.3], 25, 15, 22),
+  rapina: slotRow([13.2, 31.6, 50, 68.4, 86.8], 67, 14, 32),
+  quiz: slotRow([12.9, 31.3, 50, 68.7, 86.8], 63, 14, 32),
+  natura: slotRow([13.8, 32.2, 50, 67.4, 84.2], 74, 15, 32),
+  coinquilini: slotRow([14.2, 32, 50, 67.8, 85.5], 70, 15, 32),
+  mostri: slotRow([13.8, 32, 50, 68, 86.2], 70, 15, 34),
+  giardinosogni: slotRow([12.5, 31.5, 50, 68.5, 87], 74, 14, 30),
+  pianetasogni: slotRow([12, 31, 50, 68.5, 87], 77, 14, 30),
+  matrimoniosogno: slotRow([15.8, 33, 50, 67, 84], 69, 13, 32),
+  redflag: [{ x: 27.0, y: 51.8, w: 9, h: 16.2 }, { x: 37.0, y: 51.5, w: 10, h: 18.0 }, { x: 48.5, y: 51.2, w: 11, h: 19.8 }, { x: 61.5, y: 50.9, w: 12, h: 21.6 }, { x: 76.5, y: 51.1, w: 13, h: 23.4 }],
+  partnerperfetto: slotRow([18.5, 33.5, 50, 66, 81], 73, 12, 30),
+  cittasogni: slotRow([12, 31, 50, 69, 88], 74, 13, 30),
+  app: slotRow([17, 33.5, 51, 67.5, 83.5], 74, 11, 30),
+  colazioni: slotRow([8, 27, 50, 73, 92], 80, 12, 30),
+  esperienze: slotRow([12, 29.5, 50, 69, 87.5], 80, 14, 30),
+  lavorisogno: slotRow([14, 31, 50, 68.5, 85.5], 59, 13, 30),
+  poteriinutili: slotRow([12.5, 31.5, 50, 68.5, 87], 68, 13, 30)
+};
+/* Spazi calibrati con ?calibra=1: incolla qui le righe stampate dallo strumento.
+   Hanno la precedenza su quelli scritti sopra. */
+const SCENE_SLOTS_CUSTOM = {
+};
+
+function sceneSlots(key){ return SCENE_SLOTS_CUSTOM[key] || SCENE_SLOTS[key] || DEFAULT_SLOTS; }
+
+/* ---------- caricamento immagini (con cache) ---------- */
+const imgCache = new Map();
+function loadImage(src){
+  if (!imgCache.has(src)){
+    imgCache.set(src, new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    }));
+  }
+  return imgCache.get(src);
+}
+
+/* ---------- stato delle scene ---------- */
+const sceneState = { gen: 0, key: null, slots: DEFAULT_SLOTS, base: undefined };
+
+async function resetScenes(categoryKey){
+  sceneState.gen++;
+  sceneState.key = categoryKey;
+  sceneState.slots = sceneSlots(categoryKey);
+  sceneState.base = undefined;           // in caricamento
+  const gen = sceneState.gen;
+  const base = await loadImage(`${SCENE_DIR}/${categoryKey}.jpg`);
+  if (gen !== sceneState.gen) return;
+  sceneState.base = base;                // null = immagine mancante: sfondo sfumato
+  renderScene("A"); renderScene("B");
+}
+
+function teamOf(key){ return key === "A" ? state.teamA : state.teamB; }
+
+/* ---------- disegno ---------- */
+const POLAROID_ROT = [-4, 3, -2.5, 4, -3];
+const POLAROID_SCALE = 1.22;
+const EMOJI_FONT = `"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+
+function sceneSize(base){
+  return base ? { W: base.naturalWidth, H: base.naturalHeight } : { W: 1200, H: 800 };
+}
+
+function drawFallbackBackground(ctx, W, H, key){
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#16203d"); g.addColorStop(0.55, "#2a1a45"); g.addColorStop(1, "#43183a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const cat = CATEGORIES.find(c => c.key === key);
+  if (!cat) return;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `${Math.round(H * 0.13)}px ${EMOJI_FONT}`;
+  ctx.fillText(cat.icon, W / 2, H * 0.2);
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.font = `800 ${Math.round(H * 0.065)}px Poppins, sans-serif`;
+  ctx.fillText(cat.label, W / 2, H * 0.36);
+}
+
+function drawCover(ctx, img, x, y, w, h){
+  const r = img.naturalWidth / img.naturalHeight, rr = w / h;
+  let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+  if (r > rr){ sw = sh * rr; sx = (img.naturalWidth - sw) / 2; }
+  else { sh = sw / rr; sy = (img.naturalHeight - sh) * 0.25; }   // foto verticali: tieni la parte alta (i volti)
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+function drawContain(ctx, img, x, y, w, h){
+  const s = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+/** Testo su massimo 2 righe, rimpicciolito finché sta nello spazio. */
+function fitText(ctx, text, maxW, maxH, weight){
+  let size = maxH / 2.3;
+  for (; size > 6; size *= 0.92){
+    ctx.font = `${weight} ${size}px Poppins, sans-serif`;
+    const lines = [""];
+    for (const w of text.split(/\s+/)){
+      const cur = lines[lines.length - 1];
+      const t = cur ? cur + " " + w : w;
+      if (ctx.measureText(t).width <= maxW || !cur) lines[lines.length - 1] = t;
+      else lines.push(w);
+    }
+    if (lines.length <= 2 && lines.every(l => ctx.measureText(l).width <= maxW) && lines.length * size * 1.15 <= maxH) return { size, lines };
+  }
+  ctx.font = `${weight} ${size}px Poppins, sans-serif`;
+  return { size, lines: [text] };
+}
+
+function drawPolaroid(ctx, slot, W, H, item, photo, idx){
+  const r = { x: slot.x / 100 * W, y: slot.y / 100 * H, w: slot.w / 100 * W, h: slot.h / 100 * H };
+  const ratio = 1.2;
+  // le polaroid sono un po' più grandi dello spazio calibrato (restano centrate e appoggiate in basso)
+  const pw = Math.min(r.w, r.h / ratio) * POLAROID_SCALE, ph = pw * ratio;
+  ctx.save();
+  ctx.translate(r.x + r.w / 2, r.y + r.h - ph / 2);
+  ctx.rotate(POLAROID_ROT[idx % 5] * Math.PI / 180);
+  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = pw * 0.1; ctx.shadowOffsetY = pw * 0.04;
+  ctx.fillStyle = "#fbfaf5"; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+  ctx.shadowColor = "transparent";
+  const pad = pw * 0.07, side = pw - 2 * pad;
+  const px = -pw / 2 + pad, py = -ph / 2 + pad;
+  ctx.fillStyle = "#e8e9ef"; ctx.fillRect(px, py, side, side);
+  if (photo){
+    const ar = photo.naturalWidth / photo.naturalHeight;
+    if (ar > 0.55 && ar < 1.8) drawCover(ctx, photo, px, py, side, side);
+    else { ctx.fillStyle = "#ffffff"; ctx.fillRect(px, py, side, side); drawContain(ctx, photo, px, py, side, side); }
+  } else {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${side * 0.55}px ${EMOJI_FONT}`;
+    ctx.fillText(item.emoji || "🖼️", 0, py + side / 2);
+  }
+  // nome sotto la foto
+  const capTop = py + side, capH = ph / 2 - capTop;
+  const t = fitText(ctx, item.name, side, capH * 0.92, 700);
+  ctx.fillStyle = "#1c1d27"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lh = t.size * 1.12, y0 = capTop + capH / 2 - (t.lines.length - 1) * lh / 2;
+  t.lines.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh));
+  // prezzo pagato
+  if (item.price !== undefined){
+    const label = `${item.price}€`;
+    const fs = pw * 0.12;
+    ctx.font = `800 ${fs}px Poppins, ${EMOJI_FONT}`;
+    const bw = Math.max(fs * 1.9, ctx.measureText(label).width + fs * 0.8), bh = fs * 1.5;
+    const bx = pw / 2 - bw * 0.75, by = -ph / 2 - bh * 0.3;
+    ctx.fillStyle = "#ffc247";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, bh / 2); else ctx.rect(bx, by, bw, bh);
+    ctx.fill();
+    ctx.fillStyle = "#1a1200"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, bx + bw / 2, by + bh / 2 + fs * 0.05);
+  }
+  ctx.restore();
+}
+
+/** Disegna la scena: immagine base + una polaroid per ogni elemento vinto. */
+function paintScene(canvas, opts){
+  const { W, H } = sceneSize(opts.base);
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, W, H);
+  if (opts.base) ctx.drawImage(opts.base, 0, 0, W, H);
+  else drawFallbackBackground(ctx, W, H, opts.key);
+  opts.items.forEach((item, i) => drawPolaroid(ctx, opts.slots[i] || DEFAULT_SLOTS[i % 5], W, H, item, opts.photos[i], i));
+}
+
+async function renderScene(teamKey){
+  if (sceneState.base === undefined) return;   // la base è ancora in caricamento: ci pensa resetScenes
+  const gen = sceneState.gen;
+  const key = sceneState.key;
+  const items = teamOf(teamKey).items.slice(0, SLOTS_PER_TEAM);
+  const photos = await Promise.all(items.map(it => loadImage(`${IMG_BASE}/${key}/${it.file}`)));
+  if (gen !== sceneState.gen) return;
+  document.querySelectorAll(`canvas[data-scene-team="${teamKey}"]`).forEach(cv => {
+    paintScene(cv, { base: sceneState.base, key, items, photos, slots: sceneState.slots });
+  });
+}
+
+/* ---------- zoom e download delle scene ---------- */
+function sceneDataURL(teamKey){
+  const cv = document.querySelector(`canvas[data-scene-team="${teamKey}"]`);
+  if (!cv) return null;
+  try { return cv.toDataURL("image/jpeg", 0.92); } catch(e) { return null; }   // file:// blocca la lettura del canvas
+}
+function sceneFileName(teamKey){
+  const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `battaglia-asta-${slug(sceneState.key || "scena")}-${slug(teamOf(teamKey).name) || teamKey}.jpg`;
+}
+function openSceneZoom(teamKey){
+  const img = document.getElementById("zoomImg");
+  const dl = document.getElementById("zoomDownloadBtn");
+  const url = sceneDataURL(teamKey);
+  img.onerror = null;
+  if (url){
+    img.src = url;
+    dl.href = url; dl.download = sceneFileName(teamKey); dl.classList.remove("hidden");
+  } else {
+    // aperto da file://: niente download, si mostra la base
+    img.src = `${SCENE_DIR}/${sceneState.key}.jpg`;
+    dl.classList.add("hidden");
+  }
+  img.alt = teamOf(teamKey).name;
+  document.getElementById("zoomCaption").textContent = `🖼️ ${teamOf(teamKey).name}`;
+  document.getElementById("zoomModal").classList.add("active");
+}
+function downloadScene(teamKey){
+  const url = sceneDataURL(teamKey);
+  if (!url){ alert("Per scaricare la scena apri il gioco da internet (GitHub Pages) o da un server locale."); return; }
+  const a = document.createElement("a");
+  a.href = url; a.download = sceneFileName(teamKey);
+  document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener("click", (e) => {
+  const z = e.target.closest("[data-scene-zoom]");
+  if (z){ openSceneZoom(z.dataset.sceneZoom); return; }
+  const d = e.target.closest("[data-scene-download]");
+  if (d) downloadScene(d.dataset.sceneDownload);
+});
+
+/* ---------- strumento di calibrazione degli spazi (?calibra=1) ---------- */
+function initCalibration(){
+  document.getElementById("setupView").classList.add("hidden");
+  document.getElementById("calibView").classList.remove("hidden");
+  const sel = document.getElementById("calibCat");
+  sel.innerHTML = CATEGORIES.map(c => `<option value="${c.key}">${c.icon} ${c.label}</option>`).join("");
+  const img = document.getElementById("calibImg");
+  const layer = document.getElementById("calibRects");
+  const stage = document.getElementById("calibStage");
+  const out = document.getElementById("calibOut");
+  const preview = document.getElementById("calibPreview");
+  let rects = [], drag = null;
+
+  const pct = (e) => {
+    const b = stage.getBoundingClientRect();
+    return { x: Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)), y: Math.max(0, Math.min(100, (e.clientY - b.top) / b.height * 100)) };
+  };
+  const round = v => Math.round(v * 10) / 10;
+  function draw(){
+    const all = drag ? rects.concat([drag]) : rects;
+    layer.innerHTML = all.map((r, i) => `<div class="calib-rect" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"><span>${i + 1}</span></div>`).join("");
+    out.value = rects.length
+      ? `  ${sel.value}: ${JSON.stringify(rects.map(r => ({ x: round(r.x), y: round(r.y), w: round(r.w), h: round(r.h) })))},`
+      : "";
+    document.getElementById("calibHint").textContent = rects.length < 5
+      ? `Trascina il rettangolo dello spazio n° ${rects.length + 1} (da sinistra a destra).`
+      : "Fatto! Copia la riga qui sotto e incollala dentro SCENE_SLOTS_CUSTOM nel codice.";
+    paintPreview();
+  }
+  async function paintPreview(){
+    const key = sel.value;
+    const cat = CATEGORIES.find(c => c.key === key);
+    const base = await loadImage(`${SCENE_DIR}/${key}.jpg`);
+    const slots = rects.concat(sceneSlots(key).slice(rects.length));
+    const items = cat.items.slice(0, 5).map((it, i) => ({ ...it, price: i + 1 }));
+    const photos = await Promise.all(items.map(it => loadImage(`${IMG_BASE}/${key}/${it.file}`)));
+    paintScene(preview, { base, key, items, photos, slots });
+  }
+  function load(){ rects = []; img.src = `${SCENE_DIR}/${sel.value}.jpg`; draw(); }
+  stage.addEventListener("pointerdown", (e) => {
+    if (rects.length >= 5) return;
+    stage.setPointerCapture(e.pointerId);
+    const p = pct(e);
+    drag = { x0: p.x, y0: p.y, x: p.x, y: p.y, w: 0, h: 0 };
+    draw();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const p = pct(e);
+    drag.x = Math.min(drag.x0, p.x); drag.y = Math.min(drag.y0, p.y);
+    drag.w = Math.abs(p.x - drag.x0); drag.h = Math.abs(p.y - drag.y0);
+    draw();
+  });
+  stage.addEventListener("pointerup", () => {
+    if (drag && drag.w > 1 && drag.h > 1) rects.push({ x: drag.x, y: drag.y, w: drag.w, h: drag.h });
+    drag = null;
+    draw();
+  });
+  sel.addEventListener("change", load);
+  document.getElementById("calibReset").addEventListener("click", () => { rects = []; draw(); });
+  document.getElementById("calibUndo").addEventListener("click", () => { rects.pop(); draw(); });
+  document.getElementById("calibLoad").addEventListener("click", () => { rects = sceneSlots(sel.value).map(s => ({ ...s })); draw(); });
+  document.getElementById("calibCopy").addEventListener("click", () => {
+    out.select();
+    try { navigator.clipboard.writeText(out.value); } catch(e) { document.execCommand("copy"); }
+  });
+  img.onerror = () => { document.getElementById("calibHint").textContent = "Immagine base mancante per questa categoria (scene/<key>.jpg)."; };
+  load();
+}
+
+/* =========================================================
+   MODALE REGOLE
+   ========================================================= */
+const infoModal = document.getElementById("infoModal");
+document.getElementById("openInfoBtn").addEventListener("click", () => infoModal.classList.add("active"));
+document.getElementById("closeInfoBtn").addEventListener("click", () => infoModal.classList.remove("active"));
+infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.remove("active"); });
+
+/* =========================================================
+   INIT
+   ========================================================= */
+loadMatch();
+renderCategoryGrid();
+updateStartButton();
+refreshMatchScoreBar();
+if (new URLSearchParams(location.search).has("calibra")) initCalibration();
+["teamAInput", "teamBInput"].forEach(id => {
+  document.getElementById(id).addEventListener("input", refreshMatchScoreBar);
+});
+window.addEventListener("globalScoreChanged", () => {
+  loadMatch();
+  refreshMatchScoreBar();
+});
+if (window.lucide) lucide.createIcons();
+</script>
+
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

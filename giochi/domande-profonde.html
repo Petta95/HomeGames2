@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domande profonde — HomeGames</title>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../css/coppia.css">
+</head>
+<body class="in-gioco" data-gioco="domande-profonde">
+<nav class="navbar"><span class="nav-title">Domande profonde</span><span class="nav-counter" id="conta" hidden></span></nav>
+<main class="cp" id="gioco"></main>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script>
+(() => {
+  /* DOMANDE: un elenco per livello. Per aggiungerne basta una riga. */
+  const LIVELLI = [["Per scaldarsi", "Ricordi e piccole cose"], ["Per scoprirsi", "Scelte, paure, sogni"], ["A cuore aperto", "Voi due"]];
+  const DOMANDE = [
+    [
+      "Qual è la cosa più bella che ti è successa questa settimana?",
+      "Che cosa ti faceva ridere da piccolo?",
+      "Quale odore ti riporta subito a un ricordo?",
+      "Qual è il posto in cui ti senti più a tuo agio?",
+      "Quale piccola cosa ti rende felice in un giorno qualunque?",
+      "Che cosa sapevi fare benissimo a dieci anni?",
+      "Quale canzone racconta un periodo della tua vita?",
+      "Qual è il consiglio migliore che hai ricevuto?",
+      "Che cosa ti incuriosisce in questo momento?",
+      "Se domani fosse libero e senza impegni, come lo vorresti?",
+      "Qual è stata la tua prima impressione di me?",
+      "Quale abitudine della tua famiglia porteresti sempre con te?",
+      "Che cosa vorresti saper fare entro l'anno prossimo?",
+      "Quale viaggio ti ha cambiato un po'?",
+      "Qual è il complimento che ricordi ancora?",
+      "Quale persona vorresti ringraziare e non l'hai mai fatto?",
+      "Qual è il tuo ricordo preferito con me?",
+      "Che cosa ti fa sentire a casa?"
+    ],
+    [
+      "Di che cosa hai cambiato idea negli ultimi anni?",
+      "Quando senti che qualcuno ti ascolta davvero?",
+      "Quale parte di te gli altri capiscono meno?",
+      "Che cosa ti preoccupa più spesso, anche se non lo dici?",
+      "Quale errore rifaresti, perché ti ha insegnato qualcosa?",
+      "In che cosa somigli ai tuoi genitori, e in che cosa no?",
+      "Quando è stata l'ultima volta che hai pianto, e perché?",
+      "Che cosa ti serve quando hai avuto una brutta giornata?",
+      "Quale scelta ha cambiato la direzione della tua vita?",
+      "Che cosa ti riesce difficile chiedere?",
+      "Di che cosa provi orgoglio, ma non parli mai?",
+      "Qual è la differenza tra come ti vedi e come ti vedono?",
+      "Quale sogno hai messo da parte, e lo riprenderesti?",
+      "Che cosa significa per te avere successo?",
+      "Quando hai avuto davvero coraggio?",
+      "Quale amicizia ti ha segnato di più?",
+      "Che cosa ti ha insegnato una persona che non c'è più nella tua vita?",
+      "Quale paura vorresti lasciare andare?"
+    ],
+    [
+      "Che cosa faccio, senza accorgermene, che ti fa stare bene?",
+      "C'è qualcosa che vorresti dirmi e finora non hai trovato il momento?",
+      "Quando hai sentito che eravamo più vicini?",
+      "C'è una ferita tra noi di cui non abbiamo mai parlato?",
+      "Che cosa ti fa sentire il mio amore?",
+      "Che cosa temi di più quando pensi a noi?",
+      "Come posso starti accanto meglio quando sei in difficoltà?",
+      "Che cosa ammiri di me e non mi hai mai detto?",
+      "Quale momento difficile ci ha reso più forti?",
+      "Che cosa vorresti che non cambiasse mai tra noi?",
+      "Che cosa vorresti che cambiasse?",
+      "Come immagini una giornata normale insieme tra dieci anni?",
+      "Quale promessa vorresti farmi oggi?",
+      "Che cosa hai imparato su di te stando con me?",
+      "Di che cosa hai bisogno, adesso?",
+      "Quale nostro litigio oggi affronteresti in un altro modo?",
+      "Se dovessi raccontarci in una frase, quale sarebbe?",
+      "Per che cosa mi vuoi ringraziare?"
+    ]
+  ];
+  const el = document.getElementById("gioco"), conta = document.getElementById("conta"), esc = HG.esc, KEY = "hg2:domande-profonde";
+  let s = { viste: [], cuore: [] }; try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && Array.isArray(v.viste) && Array.isArray(v.cuore)) s = v; } catch(e){}
+  const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} };
+  let liv = 0, ora = null, primo = 0;
+  function inizio(){
+    conta.hidden = true;
+    el.innerHTML = `<h1>Una domanda alla volta</h1><p class="sotto">Niente punti e niente fretta. Rispondete tutti e due, ascoltate senza interrompere. Una domanda si può sempre saltare, senza spiegare perché.</p><h2>Da dove cominciate?</h2><div class="riga">${LIVELLI.map((l, i) => `<button type="button" class="hg-btn ${i ? "bordo " : ""}via" data-l="${i}">${l[0]}</button>`).join("")}</div>${s.cuore.length ? '<p><button type="button" class="testuale" data-cuore>Le domande che avete salvato</button></p>' : ""}`;
+  }
+  function pesca(){
+    let l = DOMANDE[liv].filter(d => !s.viste.includes(d) && d !== ora);
+    if (!l.length) { s.viste = s.viste.filter(d => !DOMANDE[liv].includes(d)); l = DOMANDE[liv].filter(d => d !== ora); }
+    ora = l[Math.floor(Math.random() * l.length)]; primo = 1 - primo; carta();
+  }
+  function carta(){
+    const n = DOMANDE[liv].filter(d => s.viste.includes(d)).length + 1; conta.hidden = false; conta.textContent = `${Math.min(n, DOMANDE[liv].length)} di ${DOMANDE[liv].length}`;
+    const salvata = s.cuore.includes(ora);
+    el.innerHTML = `<div class="scelte" role="group" aria-label="Livello">${LIVELLI.map((l, i) => `<button type="button" data-l="${i}" aria-pressed="${i === liv}">${l[0]}</button>`).join("")}</div><div class="carta" style="margin-top:20px"><small>${primo ? "Comincia chi tiene il telefono" : "Comincia l'altra persona"}</small><p>${esc(ora)}</p></div><button type="button" class="hg-btn via" style="margin-top:4px" data-fatta>Ne abbiamo parlato</button><div class="riga"><button type="button" class="testuale" data-salta>Saltiamola</button><button type="button" class="testuale" data-salva aria-pressed="${salvata}">${salvata ? "♥ Salvata" : "♡ Salva"}</button><button type="button" class="testuale" data-fine>Basta così</button></div>`;
+  }
+  function salvate(){ conta.hidden = true; el.innerHTML = `<h1>Le vostre domande</h1><p class="sotto">Quelle da riprendere con calma.</p><ul class="lista">${s.cuore.map((d, i) => `<li><span>${esc(d)}</span><button type="button" class="testuale" data-togli="${i}">Togli</button></li>`).join("")}</ul><button type="button" class="hg-btn via" data-inizio>Torna alle domande</button>`; }
+  el.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.l !== undefined) { if (ora && +d.l === liv && !conta.hidden) return; liv = +d.l; pesca(); }
+    else if ("fatta" in d) { s.viste.push(ora); salva(); pesca(); }
+    else if ("salta" in d) pesca();
+    else if ("salva" in d) { s.cuore = s.cuore.includes(ora) ? s.cuore.filter(x => x !== ora) : [...s.cuore, ora]; salva(); carta(); }
+    else if ("fine" in d) { ora = null; el.innerHTML = '<h1>Un\'ultima cosa</h1><p class="sotto">Ditevi una cosa che avete scoperto stasera l\'uno dell\'altra. Poi un abbraccio lungo venti secondi.</p><button type="button" class="hg-btn via" data-inizio>Fatto</button>'; conta.hidden = true; }
+    else if ("inizio" in d) inizio(); else if ("cuore" in d) salvate();
+    else if (d.togli !== undefined) { s.cuore.splice(+d.togli, 1); salva(); s.cuore.length ? salvate() : inizio(); }
+  };
+  inizio();
+})();
+</script>
+</body>
+</html>

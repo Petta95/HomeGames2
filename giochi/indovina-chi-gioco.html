@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indovina Chi — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body.theme-guess{
+    --accent: var(--accento); --accent2: var(--accento-scuro);
+    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+  }
+  /* tutta la partita sta in uno schermo: la foto prende lo spazio che resta.
+     --hg-zoom arriva da shared.js (modalità TV) così l'altezza resta giusta anche ingrandita */
+  html, body{ height: 100%; }
+  body{ height: calc(100dvh / var(--hg-zoom, 1) - var(--testata,0px)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .navbar{ padding: 10px 24px; flex: none; }
+  .play{ flex: 1; min-height: 0; width: min(1200px, 100%); margin: 0 auto; padding: 8px 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .play > *{ flex: none; }
+
+  /* tabellone squadre */
+  .board{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .chip{
+    display: flex; align-items: center; gap: 10px; padding: 5px 14px; border-radius: 999px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 5px solid var(--c);
+    font-family: 'Rubik', sans-serif; font-weight: 800;
+  }
+  .chip b{ font-size: 1.25rem; color: var(--c); min-width: 1.4em; text-align: center; }
+  .chip.bump{ animation: bump .6s ease; }
+  @keyframes bump{ 40%{ transform: scale(1.12); box-shadow: 0 0 30px -4px var(--c); } }
+
+  /* foto */
+  .frame{
+    position: relative; width: 100%; flex: 1 1 auto !important; min-height: 120px; border-radius: 24px; overflow: hidden;
+    background: #fff; border: 1px solid var(--glass-border); box-shadow: 0 30px 80px -40px var(--sec);
+  }
+  .frame .bg{ position: absolute; inset: -30px; background: center/cover no-repeat; filter: blur(28px) brightness(.45); transform: scale(1.1); }
+  .frame img{ position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .frame .missing{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: var(--text-muted); }
+
+  /* risposta */
+  /* altezza fissa: la foto non cambia misura quando compare la risposta */
+  .answer{ height: clamp(64px, 11vh, 104px); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .answer .lab{ font-size: .8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+  .answer .name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.5rem, min(5vw, 6vh), 3.4rem); line-height: 1.05; color: #2e1a12; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .answer .extra{ font-weight: 700; color: var(--sec); font-size: 1.05rem; margin-top: 2px; }
+  /* la domanda sta qui (non sopra la foto) finché non si rivela */
+  .answer .ask{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.1rem, min(4.5vw, 4vh), 1.7rem); line-height: 1.15; color: #2e1a12; }
+  .answer.show{ animation: pop .45s ease; }
+  @keyframes pop{ from{ opacity: 0; transform: scale(.9); } to{ opacity: 1; transform: none; } }
+
+  .controls{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .play .btn{ padding: 12px 28px; }
+  /* Rivela/Salta e i pulsanti punto occupano lo stesso spazio */
+  #revealRow, #award{ min-height: 50px; align-items: center; }
+  .award{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .award button{
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; border-radius: 14px; padding: 11px 18px;
+    background: var(--c); color: #fff; border: none; box-shadow: 0 10px 26px -12px var(--c); transition: transform .15s ease;
+  }
+  .award button:hover{ transform: translateY(-2px); }
+  .award button.none{ background: #fff5ec; color: #2e1a12; border: 1px solid var(--glass-border); box-shadow: none; }
+  .award button:disabled{ opacity: .3; cursor: default; transform: none; }
+  .tools{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .tool{
+    font-weight: 700; font-size: .85rem; color: var(--text-muted); background: var(--glass-bg); border: 1px solid var(--glass-border);
+    border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  }
+  .tool:hover, .tool.on{ color: #2e1a12; border-color: var(--sec); }
+  .keys{ color: var(--text-muted); font-size: .75rem; text-align: center; }
+  .tools .keys{ margin-left: 6px; }
+  /* doppio punto (Cibo: piatto + stato, Città: città + stato) */
+  .award.dual{ flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .arow{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .arow .alab{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: .85rem; color: var(--sec); min-width: 82px; text-align: right; }
+  .award.dual button{ padding: 7px 14px; font-size: .9rem; border-radius: 12px; }
+  .arow.decided button{ opacity: .25; pointer-events: none; }
+  .arow.decided button.picked{ opacity: 1; outline: 3px solid #f0ddcd; outline-offset: 2px; }
+  /* zoom */
+  .frame{ cursor: zoom-in; }
+  .lightbox{
+    position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
+    background: #fff; backdrop-filter: blur(6px); cursor: zoom-out; animation: lbIn .2s ease;
+  }
+  .lightbox img{ width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(46,26,18,0.132)); }
+  .lightbox .lb-close{
+    position: absolute; top: 14px; right: 18px; width: 46px; height: 46px; border-radius: 50%; font-size: 1.3rem; cursor: pointer;
+    color: #2e1a12; background: #fff5ec; border: 1px solid #f0ddcd;
+  }
+  .lightbox .lb-hint{ position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: rgba(46,26,18,0.72); font-size: .8rem; }
+  @keyframes lbIn{ from{ opacity: 0; } to{ opacity: 1; } }
+  /* ---------- Kahoot: prenotazione dal telefono ---------- */
+  .answer .booked{
+    align-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.2rem, min(4.4vw, 4.8vh), 2.5rem); line-height: 1.15;
+    color: #fff; padding: 6px 24px; border-radius: 999px; animation: pop .35s ease;
+    background: color-mix(in srgb, var(--c) 30%, transparent); border: 3px solid var(--c); box-shadow: 0 0 40px -6px var(--c);
+  }
+  .answer .booked small{ font-size: .55em; font-weight: 700; opacity: .85; }
+  .answer .kh{ font-size: .85rem; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+  .answer .kh .x{ color: #b3261e; }
+  .award button.booker{ outline: 3px solid #f0ddcd; outline-offset: 2px; }
+  .award button.wrong{ opacity: .5; }
+  .tool.room{ color: #2e1a12; border-color: var(--sec); }
+  .klobby{
+    position: fixed; inset: 0; z-index: 100001; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto;
+    background: rgba(46,26,18,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .kcard{
+    width: min(980px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    background: #fff; border: 1px solid var(--glass-border); border-radius: 24px; padding: 22px;
+  }
+  .kjoin{ display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+  .kjoin .how{ color: var(--text-muted); font-weight: 600; }
+  .kcode{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2.8rem, 8vw, 5rem); letter-spacing: .18em; line-height: 1; padding: 8px 20px 8px 32px; border-radius: 20px; background: #fff; color: #2e1a12; box-shadow: 0 0 50px -12px var(--sec); }
+  .kqr{ background: #fff; border-radius: 16px; padding: 8px; width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; }
+  .kqr svg{ width: 100%; height: 100%; }
+  .kurl{ font-family: 'Rubik', sans-serif; font-weight: 700; font-size: .9rem; word-break: break-all; color: var(--accent2); }
+  .knet{ font-weight: 700; font-size: .88rem; color: var(--text-muted); }
+  .knet.ok{ color: #2e7d32; } .knet.ko{ color: #b3261e; }
+  .kside{ display: flex; flex-direction: column; gap: 10px; }
+  .kside h3{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.15rem; }
+  .kside h3 small{ color: var(--text-muted); font-size: .8rem; font-weight: 700; }
+  .kt{ border-radius: 14px; padding: 10px 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 6px solid var(--c); }
+  .kt b{ font-family: 'Rubik', sans-serif; }
+  .kt .ppl{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-height: 24px; }
+  .kt .ppl span{ font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 22%, transparent); }
+  .kt .ppl i{ color: var(--text-muted); font-size: .85rem; }
+  .kbtns{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+  @media (max-width: 760px){ .kcard{ grid-template-columns: 1fr; padding: 16px; } .kqr{ width: 150px; height: 150px; } }
+  .hidden{ display: none !important; }
+  .done{ text-align: center; padding: 40px 0; margin: auto 0; }
+  .done h2{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 2rem; margin-bottom: 10px; }
+  @media (max-width: 900px){ .tools .keys{ display: none; } }
+  @media (max-height: 620px){ .board{ display: none; } }
+  /* telefono: niente uscite a destra, spazio in basso per il widget punteggi */
+  .play > *{ max-width: 100%; }
+  @media (max-width: 700px){
+    .navbar{ padding: 8px 10px !important; gap: 8px; flex-wrap: nowrap !important; }
+    .nav-back, .nav-counter{ flex: none; white-space: nowrap; }
+    .nav-back{ padding: 7px 11px !important; }
+    .nav-title{ flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; font-size: .9rem !important; text-align: center; }
+    .nav-title .dot{ display: none; }
+    .play{ padding: 6px 10px 4px; gap: 6px; }
+    .play .btn{ padding: 10px 20px; }
+    .award{ gap: 6px; } .award button{ padding: 9px 12px; font-size: .85rem; }
+    .arow{ gap: 5px; } .arow .alab{ min-width: 0; width: 100%; text-align: center; font-size: .75rem; }
+    .award.dual button{ padding: 6px 10px; font-size: .8rem; }
+    .tool{ font-size: .75rem; }
+  }
+  /* telefono (dritto o girato): punteggi e Termina Partita stanno in fondo alla pagina, non sopra ai pulsanti */
+  @media (max-width: 700px), (max-height: 500px){
+    .board{ display: none; }
+    .lightbox .lb-hint{ display: none; }
+    body.theme-guess .global-score-widget{
+      position: relative; inset: auto; flex: none; z-index: 5;
+      flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 8px;
+      padding: 6px 8px 8px; max-height: 170px; overflow-y: auto;
+      border-top: 1px solid var(--glass-border);
+    }
+    body.theme-guess .gsw-panel{ box-shadow: none; }
+    body.theme-guess .gsw-end{ order: 2; max-width: 96px; white-space: normal; line-height: 1.15; padding: 8px 10px; }
+  }
+  @media (max-height: 500px){
+    .navbar{ padding: 4px 12px !important; }
+    .play{ padding: 4px 10px; gap: 4px; }
+    .play .tools{ display: none; }
+    .hg-tools .hg-tv, body.theme-guess .gsw-foot{ display: none; }
+    body.theme-guess .global-score-widget{ padding-left: 56px; }
+    /* telefono girato: pannello punteggi su una riga (azzurro = punti match, oro = punti gioco) */
+    body.theme-guess .gsw-panel{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 3px 12px; padding: 4px 8px; }
+    body.theme-guess .gsw-head{ display: none; }
+    body.theme-guess .gsw-team .gsw-cell{ width: 64px; }
+    body.theme-guess .gsw-end{ max-width: none; white-space: nowrap; padding: 6px 10px; }
+    .answer{ height: 52px; }
+    .answer .lab{ display: none; }
+  }
+</style>
+</head>
+<body class="in-gioco theme-guess" data-gioco="indovina-chi" data-pieno>
+
+<div class="bg-blobs"><span></span><span></span></div>
+
+<nav class="navbar">
+  <a class="nav-back" href="indovina-chi.html">← Categorie</a>
+  <span class="nav-title"><span class="dot"></span><span id="secTitle">📸 Indovina Chi</span></span>
+  <span class="nav-counter" id="counter"></span>
+</nav>
+
+<main class="play">
+  <div class="board" id="board"></div>
+
+  <div class="frame" id="frame" title="Clicca per ingrandire">
+    <div class="bg" id="photoBg"></div>
+    <img id="photo" alt="Foto da indovinare">
+  </div>
+
+  <div class="answer" id="answer"></div>
+
+  <div class="controls" id="revealRow">
+    <button class="btn btn-primary" id="revealBtn">👁️ RIVELA</button>
+    <button class="btn btn-outline hidden" id="wrongBtn" title="Chi ha prenotato ha sbagliato: possono prenotare le altre squadre (X)">❌ SBAGLIATO, PASSA</button>
+    <button class="btn btn-outline" id="skipBtn">⏭ SALTA</button>
+  </div>
+  <div class="award hidden" id="award"></div>
+
+  <div class="tools">
+    <button class="tool" id="zoomBtn" title="Ingrandisci la foto (Z)">🔍 Ingrandisci</button>
+    <button class="tool" id="resetSeenBtn" title="Le foto già viste torneranno in gioco">↺ Foto viste</button>
+    <button class="tool room hidden" id="roomBtn" title="Codice stanza e telefoni collegati">📱 <span id="roomTag">····</span></button>
+    <span class="keys">⌨️ <b>Invio</b> rivela · <b>1–6</b> punto · <b>0</b> nessuno · <b>Z</b> zoom · <b>→</b> salta<span id="keyX" class="hidden"> · <b>X</b> sbagliato</span></span>
+  </div>
+
+  <div class="done hidden" id="done">
+    <h2>🎉 Categoria finita!</h2>
+    <p class="keys" style="font-size:1rem;margin-bottom:18px">Avete visto tutte le foto di questa categoria.</p>
+    <div class="controls">
+      <button class="btn btn-primary" id="againBtn">↺ RICOMINCIA LA CATEGORIA</button>
+      <a class="btn btn-outline" href="indovina-chi.html" style="text-decoration:none">ALTRE CATEGORIE</a>
+    </div>
+  </div>
+</main>
+
+<!-- Kahoot: sala d'attesa (si riapre col pulsante 📱 per far entrare chi arriva dopo) -->
+<div class="klobby hidden" id="klobby">
+  <div class="kcard">
+    <div class="kjoin">
+      <div class="how">📱 Sul telefono inquadra il QR o apri il link, poi scegli la squadra</div>
+      <div class="kcode" id="kCode">····</div>
+      <div class="kqr" id="kQr"></div>
+      <div class="kurl" id="kUrl"></div>
+      <div class="knet" id="kNet">Creo la stanza…</div>
+    </div>
+    <div class="kside">
+      <h3>👥 Chi si è collegato <small id="kCount"></small></h3>
+      <div id="kTeams" class="kside"></div>
+      <p class="keys" style="font-size:.85rem">Per ogni foto il primo che preme <b>PRENOTA</b> risponde a voce. Se sbaglia premi <b>❌ Sbagliato, passa</b> e possono prenotare le altre squadre.</p>
+      <div class="kbtns">
+        <button class="btn btn-primary" id="kStart">▶ INIZIA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox hidden" id="lightbox" title="Clicca per chiudere">
+  <button type="button" class="lb-close" aria-label="Chiudi">✕</button>
+  <img id="lbImg" alt="Foto ingrandita">
+  <span class="lb-hint">Clicca ovunque o premi Esc per chiudere</span>
+</div>
+
+
+<script src="indovina-chi-data.js"></script>
+<script src="trivial-net.js"></script>
+<script>
+  const SECTIONS = {
+    celebrita: { icon: "⭐", name: "Celebrità", color: "#89700b", ask: "Chi è?", lab: "È" },
+    film:      { icon: "🎬", name: "Film e Serie", color: "#df127d", ask: "Che film o serie è?", lab: "Il titolo è" },
+    citta:     { icon: "🏙️", name: "Città", color: "#0e7cad", ask: "Che città è? E di che stato?", lab: "La città è", parts: ["🏙️ Città", "📍 Stato"] },
+    animali:   { icon: "🐾", name: "Animali", color: "#188640", ask: "Che animale è?", lab: "L'animale è" },
+    cibo:      { icon: "🍝", name: "Cibo dal Mondo", color: "#b85b0f", ask: "Che piatto è? E di che stato?", lab: "Il piatto è", parts: ["🍝 Piatto", "📍 Stato"] },
+    bandiere:  { icon: "🏳️", name: "Bandiere del Mondo", color: "#7e56f1", ask: "Di che paese è?", lab: "La bandiera è di" },
+    loghi:     { icon: "🏷️", name: "Loghi e Marchi", color: "#e31236", ask: "Di che marchio è?", lab: "Il marchio è", xi: "🏷️" },
+    bambini:   { icon: "👶", name: "Celebrità da Bambini", color: "#1a8174", ask: "Chi è da grande?", lab: "Da grande è", xi: "⭐" }
+  };
+  const SEC_ID = SECTIONS[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "celebrita";
+  const SEC = SECTIONS[SEC_ID];
+  const ITEMS = (window.INDOVINA_CHI_DATA || {})[SEC_ID] || [];
+  const SEEN_KEY = "hg2:indovinaChiSeen:" + SEC_ID;
+  const TEAMS_KEY = "hg2:homeGamesTeams";
+  const DEFAULT_COLORS = ["#c9410c", "#0f6e74", "#7b2d5b", "#8a6100", "#2f5da8", "#5a3a2a", "#2e7d32", "#b3261e"];
+  const $ = id => document.getElementById(id);
+
+  document.body.style.setProperty("--sec", SEC.color);
+  document.title = `Indovina Chi: ${SEC.name} — HomeGames`;
+  $("secTitle").textContent = `${SEC.icon} Indovina Chi · ${SEC.name}`;
+
+  /* ---------- squadre: stesse di tutti gli altri giochi (homeGamesTeams) ---------- */
+  function loadTeams(){
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(TEAMS_KEY)); } catch(e) {}
+    if (!d || !Array.isArray(d.teams) || d.teams.length < 2){
+      d = { count: 2, teams: [0, 1].map(i => ({ name: `Squadra ${i + 1}`, color: DEFAULT_COLORS[i], score: 0 })) };
+      localStorage.setItem(TEAMS_KEY, JSON.stringify(d));
+    }
+    return d;
+  }
+  function activeTeams(){ const d = loadTeams(); return d.teams.slice(0, d.count || d.teams.length); }
+  function esc(s){ const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+  let bumpIndex = -1;
+  function renderBoard(){
+    $("board").innerHTML = activeTeams().map((t, i) =>
+      `<div class="chip${i === bumpIndex ? " bump" : ""}" style="--c:${esc(t.color)}">${esc(t.name)} <b>${t.score || 0}</b></div>`).join("");
+    bumpIndex = -1;
+    renderAward();
+  }
+  // una riga di pulsanti per ogni parte da indovinare (Cibo e Città: nome + stato)
+  function parts(){ return SEC.parts && current && current.x ? SEC.parts : [null]; }
+  function renderAward(){
+    const mark = i => KAHOOT && booker && booker.team === i ? "🔔 " : KAHOOT && excluded.has(i) ? "❌ " : "";
+    const cls = (p, i) => [picks[p] === i ? "picked" : "", KAHOOT && booker && booker.team === i ? "booker" : "", KAHOOT && excluded.has(i) ? "wrong" : ""].join(" ").trim();
+    const btns = p => activeTeams().map((t, i) =>
+      `<button type="button" data-p="${p}" data-i="${i}" class="${cls(p, i)}" style="--c:${esc(t.color)}">${mark(i)}+1 ${esc(t.name)}</button>`).join("") +
+      `<button type="button" class="none${picks[p] === -1 ? " picked" : ""}" data-p="${p}" data-i="-1">Nessuno</button>`;
+    const ps = parts();
+    $("award").classList.toggle("dual", ps.length > 1);
+    $("award").innerHTML = ps.length > 1
+      ? ps.map((lab, p) => `<div class="arow${picks[p] !== undefined ? " decided" : ""}"><span class="alab">${lab}</span>${btns(p)}</div>`).join("")
+      : btns(0);
+  }
+  function award(i, p){
+    if (awarded || !revealed) return;
+    const ps = parts();
+    if (p === undefined) p = ps.findIndex((_, k) => picks[k] === undefined);
+    if (p < 0 || picks[p] !== undefined) return;
+    if (i >= 0){
+      const d = loadTeams();
+      if (!d.teams[i]) return;
+      d.teams[i].score = (d.teams[i].score || 0) + 1;
+      localStorage.setItem(TEAMS_KEY, JSON.stringify(d));
+      bumpIndex = i;
+      if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
+      ding();
+    }
+    picks[p] = i;
+    const doneAll = ps.every((_, k) => picks[k] !== undefined);
+    if (doneAll) awarded = true;
+    renderBoard();
+    broadcast();
+    if (doneAll) setTimeout(next, picks.some(v => v >= 0) ? 900 : 200);
+  }
+  $("award").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) award(Number(b.dataset.i), Number(b.dataset.p)); });
+  window.addEventListener("globalScoreChanged", renderBoard);
+  window.addEventListener("storage", e => { if (e.key === TEAMS_KEY) renderBoard(); });
+
+  function ding(){
+    try {
+      const ctx = ding.ctx || (ding.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      [660, 880].forEach((f, k) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; g.gain.setValueAtTime(0.18, ctx.currentTime + k * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + k * 0.12 + 0.4);
+        o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + k * 0.12); o.stop(ctx.currentTime + k * 0.12 + 0.45);
+      });
+    } catch(e) {}
+  }
+
+  /* ---------- mazzo: le foto già viste non tornano finché la categoria non è finita ---------- */
+  function seenList(){ try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch(e) { return []; } }
+  function markSeen(f){ const s = seenList(); if (!s.includes(f)){ s.push(f); localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } }
+  function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let queue = [], current = null, revealed = false, awarded = false, picks = [];
+
+  function buildQueue(){
+    const seen = new Set(seenList());
+    queue = shuffle(ITEMS.filter(it => !seen.has(it.f)));
+  }
+  function src(it){ return `assets/img/indovina-chi/${SEC_ID}/${encodeURIComponent(it.f)}`; }
+  function updateCounter(){
+    const seen = Math.min(seenList().length, ITEMS.length);
+    $("counter").textContent = `${seen}/${ITEMS.length}`;
+  }
+
+  function show(it){
+    current = it; revealed = false; awarded = false; picks = [];
+    round++; booker = null; excluded = new Set();
+    closeZoom();
+    $("done").classList.add("hidden");
+    ["frame", "answer", "revealRow"].forEach(id => $(id).classList.remove("hidden"));
+    $("award").classList.add("hidden");
+    $("answer").className = "answer"; renderAsk();
+    const img = $("photo");
+    img.onerror = () => { img.removeAttribute("src"); $("photoBg").style.backgroundImage = ""; };
+    img.src = src(it);
+    $("photoBg").style.backgroundImage = `url('${src(it)}')`;
+    markSeen(it.f);
+    updateCounter();
+    // precarica la prossima
+    if (queue.length){ const pre = new Image(); pre.src = src(queue[queue.length - 1]); }
+    broadcast();
+  }
+  function next(){
+    if (!queue.length){
+      current = null;
+      ["frame", "answer", "revealRow", "award"].forEach(id => $(id).classList.add("hidden"));
+      $("done").classList.remove("hidden");
+      broadcast();
+      return;
+    }
+    show(queue.pop());
+  }
+  function reveal(){
+    if (!current || revealed) return;
+    revealed = true;
+    $("answer").innerHTML = `<div class="lab">${SEC.lab}</div><div class="name">${esc(current.n)}</div>` +
+      (current.x ? `<div class="extra">${SEC.xi || "📍"} ${esc(current.x)}</div>` : "");
+    $("answer").classList.add("show");
+    $("revealRow").classList.add("hidden");
+    renderAward();
+    $("award").classList.remove("hidden");
+    broadcast();
+  }
+
+  /* ---------- Kahoot: i telefoni prenotano il turno, il master decide ---------- */
+  const KAHOOT = new URLSearchParams(location.search).get("k") === "1";
+  const ROOM_KEY = "hg2:indovinaChiRoom";
+  let round = 0, booker = null, excluded = new Set(), lobbyOpen = KAHOOT;
+
+  // sotto la foto: la domanda, oppure chi ha prenotato
+  function renderAsk(){
+    if (!current || revealed) return;
+    const teams = activeTeams();
+    if (KAHOOT && booker && teams[booker.team]){
+      const t = teams[booker.team];
+      $("answer").innerHTML = `<div class="booked" style="--c:${esc(t.color)}">🔔 ${esc(t.name)} prenota!${booker.name ? ` <small>(${esc(booker.name)})</small>` : ""}</div>`;
+    } else {
+      const ex = [...excluded].filter(i => teams[i]).map(i => esc(teams[i].name));
+      $("answer").innerHTML = `<div class="ask">${SEC.ask}</div>` +
+        (KAHOOT ? `<div class="kh">${ex.length ? `<span class="x">❌ ${ex.join(", ")}</span> · ` : ""}📱 premete PRENOTA sul telefono</div>` : "");
+    }
+    $("wrongBtn").classList.toggle("hidden", !(KAHOOT && booker));
+  }
+  function wrong(){
+    if (!KAHOOT || !booker || revealed) return;
+    excluded.add(booker.team); booker = null;
+    buzz(150);
+    renderAsk(); broadcast();
+  }
+  $("wrongBtn").addEventListener("click", wrong);
+
+  function buzz(freq){
+    try {
+      const ctx = ding.ctx || (ding.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "square"; o.frequency.value = freq || 330;
+      g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.5);
+    } catch(e) {}
+  }
+
+  function phoneTeams(){ return activeTeams().map(t => ({ name: t.name, color: t.color, score: t.score || 0 })); }
+  function stateFor(player){
+    const phase = lobbyOpen ? "lobby" : !current ? "done" : revealed ? "reveal" : booker ? "booked" : "open";
+    const s = {
+      t: "state", phase, room: TrivialNet.code(), r: round,
+      teams: phoneTeams(), me: { team: player.team, name: player.name },
+      sec: { icon: SEC.icon, name: SEC.name, ask: SEC.ask, color: SEC.color },
+      booker: booker ? { team: booker.team, name: booker.name } : null,
+      excluded: [...excluded]
+    };
+    if (current && revealed){
+      s.answer = { n: current.n, x: current.x || "", xi: SEC.xi || "📍" };
+      s.gain = player.team != null ? picks.filter(v => v === player.team).length : 0;
+      s.decided = awarded;
+    }
+    return s;
+  }
+  function broadcast(){ if (KAHOOT && window.TrivialNet) TrivialNet.broadcast(); }
+  function handlePhone(player, msg){
+    if (msg.t === "team"){
+      const t = Number(msg.team);
+      if (!(t >= 0 && t < activeTeams().length)) return;
+      if (player.team != null && !lobbyOpen && !msg.auto) return;   // si cambia squadra solo in sala d'attesa
+      if (msg.auto && player.team != null) return;
+      player.team = t;
+      if (typeof msg.name === "string" && msg.name.trim()) player.name = msg.name.trim().slice(0, 18);
+      renderLobby(); TrivialNet.sendState(player);
+      return;
+    }
+    if (msg.t === "buzz"){
+      const t = player.team;
+      if (lobbyOpen || !current || revealed || booker || t == null || excluded.has(t) || msg.r !== round){ TrivialNet.sendState(player); return; }
+      booker = { team: t, name: player.name || "" };
+      buzz(330);
+      renderAsk(); renderAward(); broadcast();
+    }
+  }
+
+  function setNet(t, cls){ $("kNet").textContent = t; $("kNet").className = "knet " + cls; }
+  function renderLobby(){
+    if (!KAHOOT) return;
+    const players = TrivialNet.players();
+    $("kTeams").innerHTML = activeTeams().map((t, i) => {
+      const ppl = players.filter(p => p.team === i);
+      return `<div class="kt" style="--c:${esc(t.color)}"><b>${esc(t.name)}</b><div class="ppl">${ppl.length ? ppl.map(p => `<span>${p.online ? "📱" : "💤"} ${esc(p.name || "Giocatore")}</span>`).join("") : "<i>nessun telefono</i>"}</div></div>`;
+    }).join("");
+    const online = players.filter(p => p.online && p.team != null).length;
+    $("kCount").textContent = `${online} telefon${online === 1 ? "o" : "i"}`;
+    $("roomTag").textContent = `${TrivialNet.code() || "····"} · ${online}`;
+  }
+  function openLobby(){ lobbyOpen = true; $("klobby").classList.remove("hidden"); renderLobby(); broadcast(); }
+  function closeLobby(){ lobbyOpen = false; $("klobby").classList.add("hidden"); broadcast(); }
+  if (KAHOOT){
+    TrivialNet.configure({ prefix: "homegames2-indovina-v1-", play: "indovina-chi-play.html" });
+    $("roomBtn").classList.remove("hidden");
+    $("keyX").classList.remove("hidden");
+    $("roomBtn").addEventListener("click", openLobby);
+    $("kStart").addEventListener("click", closeLobby);
+    $("secTitle").textContent += " · 📱 Kahoot";
+    $("klobby").classList.remove("hidden");
+    TrivialNet.openRoom({
+      code: sessionStorage.getItem(ROOM_KEY) || "",
+      onReady: code => {
+        sessionStorage.setItem(ROOM_KEY, code);
+        const url = TrivialNet.joinUrl(code);
+        $("kCode").textContent = code;
+        $("kUrl").textContent = url.replace(/^https?:\/\//, "");
+        TrivialNet.qrSvg(url).then(svg => { $("kQr").innerHTML = svg || '<span style="color:#fff;font-weight:700">QR non disponibile</span>'; });
+        setNet("✅ Stanza pronta: i telefoni possono collegarsi", "ok");
+        renderLobby();
+      },
+      onError: msg => setNet("⚠️ " + msg, "ko"),
+      onPlayers: renderLobby,
+      onMessage: handlePhone,
+      stateFor: stateFor
+    });
+    // chiudendo la pagina la stanza si libera subito: la prossima categoria la riapre con lo stesso codice
+    window.addEventListener("pagehide", () => TrivialNet.closeRoom());
+    window.addEventListener("globalScoreChanged", broadcast);
+    renderLobby();
+  }
+
+  /* ---------- zoom: la foto a tutto schermo in un popup ---------- */
+  function openZoom(){
+    if (!current || !$("photo").getAttribute("src")) return;
+    $("lbImg").src = $("photo").src;
+    $("lightbox").classList.remove("hidden");
+  }
+  function closeZoom(){ $("lightbox").classList.add("hidden"); }
+  function zoomOpen(){ return !$("lightbox").classList.contains("hidden"); }
+  $("zoomBtn").addEventListener("click", openZoom);
+  $("frame").addEventListener("click", openZoom);
+  $("lightbox").addEventListener("click", closeZoom);
+
+  $("revealBtn").addEventListener("click", reveal);
+  $("skipBtn").addEventListener("click", next);
+  $("resetSeenBtn").addEventListener("click", () => {
+    if (!confirm(`Rimettere in gioco tutte le ${ITEMS.length} foto di ${SEC.name}?`)) return;
+    localStorage.removeItem(SEEN_KEY); buildQueue(); next();
+  });
+  $("againBtn").addEventListener("click", () => { localStorage.removeItem(SEEN_KEY); buildQueue(); next(); });
+
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (lobbyOpen){ if (e.key === "Escape" || e.key === "Enter"){ e.preventDefault(); closeLobby(); } return; }
+    if (e.key === "Escape"){ closeZoom(); return; }
+    if ((e.key === "x" || e.key === "X") && KAHOOT){ wrong(); return; }
+    if (e.key === "z" || e.key === "Z"){ zoomOpen() ? closeZoom() : openZoom(); return; }
+    if (e.key === "Enter"){ e.preventDefault(); revealed ? null : reveal(); }
+    else if (e.key === "ArrowRight") next();
+    else if (/^[0-6]$/.test(e.key) && revealed && !awarded){
+      const i = Number(e.key) - 1;
+      if (i === -1 || i < activeTeams().length) award(i);
+    }
+  });
+
+  renderBoard();
+  buildQueue();
+  if (!ITEMS.length){ $("answer").innerHTML = '<div class="lab">Nessuna foto in questa categoria</div>'; }
+  else next();
+</script>
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

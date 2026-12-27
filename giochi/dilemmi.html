@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dilemmi Morali — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Selettore tipo di dilemma */
+  .pack-switch{
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; margin: 0 auto 18px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    border-radius: 999px; backdrop-filter: blur(12px);
+  }
+  .pack-btn{
+    font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.92rem;
+    color: var(--text-muted); background: transparent; border: none;
+    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .pack-btn:hover{ color: #2e1a12; }
+  .pack-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+
+  /* Voti: ogni tocco su un'opzione aggiunge un voto */
+  .vote-col{ display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .vote-col .dilemma-option{ width: 100%; flex: 1; }
+  .vote-option{ cursor: pointer; user-select: none; transition: transform 0.12s ease; }
+  .vote-option:active{ transform: scale(0.97); }
+  .vote-count{ font-weight: 700; font-size: 0.95rem; color: var(--text-muted); }
+  .vote-summary{ width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; }
+  .vote-bar{
+    height: 10px; border-radius: 999px; overflow: hidden;
+    background: linear-gradient(90deg, var(--accent) 0 var(--pa, 50%), #c9410c var(--pa, 50%) 100%);
+    transition: background 0.3s ease;
+  }
+  .vote-bar.empty{ background: var(--glass-bg); border: 1px solid var(--glass-border); }
+  .vote-summary-row{ display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--text-muted); font-weight: 600; font-size: 0.92rem; }
+  .vote-reset{ background: none; border: none; color: var(--text-muted); font: inherit; cursor: pointer; text-decoration: underline; }
+  .vote-reset:hover{ color: #2e1a12; }
+  .vote-col[hidden], .dilemma-vs[hidden]{ display: none; }
+  .dilemma-grid.tre{ grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 720px){ .dilemma-grid.tre{ grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="in-gioco theme-red" data-gioco="dilemmi">
+
+<div class="bg-blobs"><span></span><span></span></div>
+
+<nav class="navbar">
+  
+  <span class="nav-title"><span class="dot"></span>⚖️ Dilemmi Morali</span>
+  <span class="nav-counter" id="counter">Dilemma 1/80</span>
+</nav>
+
+<main class="stage">
+  <div class="pack-switch" role="group" aria-label="Tipo di dilemma">
+    <button type="button" class="pack-btn active" data-pack="tutti">🎲 Tutti</button>
+    <button type="button" class="pack-btn" data-pack="morali">⚖️ Morali</button>
+    <button type="button" class="pack-btn" data-pack="preferiresti">🤪 Preferiresti</button>
+    <button type="button" class="pack-btn" data-pack="soldi">💰 Lo faresti per…</button>
+    <button type="button" class="pack-btn" data-pack="forti">🖤 Forti</button>
+  </div>
+
+  <div class="question-card">
+    <div class="question-eyebrow" id="tema">Dilemma morale</div>
+    <p class="question-text" id="questionText">Caricamento...</p>
+  </div>
+
+  <div class="dilemma-grid" id="griglia">
+    <div class="vote-col">
+      <div class="dilemma-option vote-option" id="optionA" role="button" tabindex="0">A</div>
+      <span class="vote-count" id="voteA">0 voti</span>
+    </div>
+    <div class="dilemma-vs" id="vs">VS</div>
+    <div class="vote-col">
+      <div class="dilemma-option vote-option" id="optionB" role="button" tabindex="0">B</div>
+      <span class="vote-count" id="voteB">0 voti</span>
+    </div>
+    <div class="vote-col" id="colC" hidden>
+      <div class="dilemma-option vote-option" id="optionC" role="button" tabindex="0">C</div>
+      <span class="vote-count" id="voteC">0 voti</span>
+    </div>
+  </div>
+
+  <div class="vote-summary">
+    <div class="vote-bar empty" id="voteBar"></div>
+    <div class="vote-summary-row">
+      <span id="voteResult">Tocca A o B per votare</span>
+      <button type="button" class="vote-reset" id="resetVotesBtn">↺ azzera voti</button>
+    </div>
+  </div>
+
+  <div class="info-box" id="nota">
+  </div>
+
+  <div id="timerSection" style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+    <div class="timer-bar-track"><div class="timer-bar-fill" id="timerFill"></div></div>
+    <span id="timerText" style="font-weight:600; color: var(--text-muted);">Pronti per la discussione</span>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn btn-outline" id="discussBtn">🗣 INIZIA DISCUSSIONE</button>
+    <button class="btn btn-primary" id="nextBtn">PROSSIMO DILEMMA ▶</button>
+  </div>
+</main>
+
+<script src="dilemmi-forti.js"></script>
+<script>
+  /* =========================================================
+     DATABASE DILEMMI — ogni voce ha un testo e due opzioni.
+     Aggiungi nuovi oggetti qui per espandere il gioco.
+     ========================================================= */
+  const DILEMMAS = [
+    { q: "Riveleresti un segreto del tuo migliore amico per salvare la tua carriera?", a: "Rivelo il segreto", b: "Sacrifico la carriera" },
+    { q: "Vivere per sempre da solo su un'isola paradisiaca o una vita normale ma breve con chi ami?", a: "Isola da solo per sempre", b: "Vita breve ma con chi amo" },
+    { q: "Diresti una bugia pietosa per non ferire una persona cara o diresti sempre la verità anche se fa male?", a: "Dico una bugia pietosa", b: "Dico sempre la verità" },
+    { q: "Accetteresti 1 milione di euro sapendo che uno sconosciuto lontano morirà senza dolore in cambio?", a: "Accetto il milione", b: "Rifiuto l'offerta" },
+    { q: "Torneresti indietro a cambiare il passato, sapendo che potresti non incontrare le persone che ami oggi?", a: "Cambio il passato", b: "Lascio tutto com'è" },
+    { q: "Tradiresti un amico per evitare una punizione ingiusta che ricadrebbe su di te?", a: "Lo tradisco", b: "Accetto la punizione" },
+    { q: "Sacrificheresti un'ora della tua vita ogni giorno per garantire la pace nel mondo?", a: "Sacrifico un'ora al giorno", b: "Tengo il mio tempo" },
+    { q: "Preferiresti essere invisibile per sempre o leggere nel pensiero di chiunque per sempre?", a: "Invisibilità", b: "Leggere il pensiero" },
+    { q: "Rinunceresti ai social media per sempre in cambio di 500.000 euro?", a: "Rinuncio ai social", b: "Tengo i social" },
+    { q: "Denunceresti un tuo familiare se scoprissi che ha commesso un crimine grave?", a: "Lo denuncio", b: "Lo proteggo" },
+    { q: "Preferiresti sapere il giorno esatto della tua morte o vivere nell'incertezza?", a: "Voglio saperlo", b: "Preferisco l'incertezza" },
+    { q: "Cancelleresti tutti i ricordi brutti della tua vita, sapendo che perderesti anche quelli belli legati ad essi?", a: "Cancello tutto", b: "Tengo tutti i ricordi" },
+    { q: "Lasceresti il lavoro dei sogni per stare vicino alla tua famiglia in un'altra città?", a: "Lascio il lavoro", b: "Resto per la carriera" },
+    { q: "Diresti a un amico che il partner lo sta tradendo, rischiando di distruggere la vostra amicizia?", a: "Glielo dico subito", b: "Non mi intrometto" },
+    { q: "Azioneresti una leva per salvare 5 sconosciuti, sapendo che ne ucciderebbe 1?", a: "Aziono la leva", b: "Non faccio nulla" },
+    { q: "Vivresti un anno intero senza internet o per sempre senza il tuo cibo preferito?", a: "Niente internet per un anno", b: "Niente cibo preferito per sempre" },
+    { q: "Accetteresti fama e ricchezza per 5 anni, sapendo che dopo perderai tutto?", a: "Accetto 5 anni da star", b: "Vita stabile e anonima" },
+    { q: "Perdoneresti un tradimento se la persona ti amasse davvero e chiedesse una seconda possibilità?", a: "Perdono e ricomincio", b: "Chiudo per sempre" },
+    { q: "Diresti a un amico la verità su un difetto grave che tutti notano ma nessuno gli dice?", a: "Gli dico la verità", b: "Sto zitto per non ferirlo" },
+    { q: "Denunceresti il tuo migliore amico se lo vedessi rubare in un negozio?", a: "Lo denuncio", b: "Faccio finta di niente" },
+    { q: "Accetteresti l'immortalità sapendo che vedrai morire tutte le persone che ami?", a: "Accetto l'immortalità", b: "Preferisco una vita normale" },
+    { q: "Rinunceresti al tuo lavoro per seguire il partner in un altro paese?", a: "Rinuncio al lavoro", b: "Resto per la carriera" },
+    { q: "Diresti a un collega che il suo capo parla male di lui alle spalle?", a: "Glielo dico", b: "Sto zitto" },
+    { q: "Preferiresti essere ricco e infelice o povero e felice?", a: "Ricco e infelice", b: "Povero e felice" },
+    { q: "Accetteresti di perdere un braccio per salvare la vita di uno sconosciuto?", a: "Accetto il sacrificio", b: "Rifiuto" },
+    { q: "Torneresti con un ex sapendo che potrebbe farti di nuovo del male?", a: "Ci riprovo", b: "Volto pagina" },
+    { q: "Riveleresti ai tuoi amici di aver vinto alla lotteria, sapendo che cambierebbe tutto tra voi?", a: "Lo rivelo subito", b: "Lo tengo segreto" },
+    { q: "Accetteresti un lavoro pagato benissimo ma che detesti, o uno modesto che ami?", a: "Ben pagato ma odiato", b: "Modesto ma amato" },
+    { q: "Diresti a un amico la verità su un tradimento del partner, anche se rischia di distruggere la sua famiglia?", a: "Glielo dico", b: "Sto zitto" },
+    { q: "Vivresti senza mai più poter dire una bugia, nemmeno bianca, per il resto della vita?", a: "Accetto, sempre sincero", b: "Rifiuto, mi servono le bugie bianche" },
+    { q: "Sacrificheresti le tue vacanze annuali per aiutare economicamente un amico in difficoltà?", a: "Rinuncio alle vacanze", b: "Tengo le mie vacanze" },
+    { q: "Accetteresti di non invecchiare mai fisicamente, vedendo però invecchiare tutti gli altri?", a: "Accetto l'eterna giovinezza", b: "Preferisco invecchiare con gli altri" },
+    { q: "Diresti a un amico che la sua nuova idea imprenditoriale è destinata a fallire?", a: "Glielo dico", b: "Lo lascio provare in silenzio" },
+    { q: "Rinunceresti a un anno di stipendio per avere sempre ragione in ogni discussione?", a: "Rinuncio allo stipendio", b: "Tengo i soldi" },
+    { q: "Cancelleresti per sempre il tuo più grande rimpianto, sapendo che cambierebbe chi sei oggi?", a: "Lo cancello", b: "Lo tengo, fa parte di me" },
+    { q: "Rinunceresti a una promozione sapendo che andrebbe a un collega che ne ha più bisogno ma la merita meno?", a: "Rinuncio alla promozione", b: "La prendo comunque" },
+    { q: "Sveleresti un segreto di famiglia per proteggere una persona che ami?", a: "Lo svelo", b: "Lo tengo nascosto" },
+    { q: "Vivresti in un mondo dove tutti dicono sempre quello che pensano davvero di te?", a: "Sì, voglio la verità sempre", b: "No, preferisco l'ipocrisia gentile" },
+    { q: "Rinunceresti allo smartphone per un anno intero in cambio di 50.000 euro?", a: "Rinuncio allo smartphone", b: "Tengo il telefono" },
+    { q: "Diresti a un amico che il suo comportamento sta allontanando tutti, rischiando l'amicizia?", a: "Glielo dico", b: "Sto zitto per non litigare" },
+    { q: "Vorresti sapere in anticipo ogni brutta notizia della tua vita, per essere sempre preparato?", a: "Voglio saperlo prima", b: "Preferisco essere sorpreso" },
+    { q: "Lasceresti che un tuo errore venga attribuito a un collega innocente per salvare il tuo lavoro?", a: "Lo lascio credere", b: "Confesso l'errore" },
+    { q: "Cancelleresti per sempre tutte le tue foto e video digitali in cambio di 10.000 euro?", a: "Cancello tutto", b: "Tengo i miei ricordi" },
+    { q: "Diresti a un amico che il suo partner non ti piace, se te lo chiedesse sinceramente?", a: "Dico la verità", b: "Evito e resto vago" },
+    { q: "Rinunceresti al sogno di una vita per garantire la felicità di una persona che ami?", a: "Rinuncio al mio sogno", b: "Realizzo il mio sogno" },
+    { q: "Accetteresti di essere sempre in perfetta salute, ma perdendo per sempre il senso del gusto?", a: "Accetto il patto", b: "Rifiuto, il gusto vale troppo" },
+    { q: "Confesseresti un tuo grave errore sul lavoro, anche rischiando il licenziamento?", a: "Confesso subito", b: "Nascondo l'errore" },
+    { q: "Vivresti isolato dal mondo per 10 anni per garantire 10 milioni di euro alla tua famiglia?", a: "Accetto l'isolamento", b: "Rifiuto l'offerta" },
+    { q: "Dimenticheresti per sempre una persona che ti ha fatto soffrire, insieme a tutti i bei ricordi con lei?", a: "Dimentico tutto", b: "Tengo anche i bei ricordi" },
+    { q: "Preferiresti perdere tutti i tuoi ricordi d'infanzia o non poterne creare di nuovi per il resto della vita?", a: "Perdo i ricordi d'infanzia", b: "Non ne creo di nuovi" },
+    { q: "Accetteresti di vivere senza mai più ridere in cambio di non piangere mai più?", a: "Niente risate", b: "Niente lacrime" },
+    { q: "Rinunceresti al tuo miglior amico o al tuo partner, sapendo che non potrebbero mai andare d'accordo?", a: "Rinuncio all'amico", b: "Rinuncio al partner" },
+    { q: "Preferiresti sapere sempre quando le persone ti mentono o non essere mai in grado di mentire tu stesso?", a: "Riconosco le bugie altrui", b: "Non posso mentire io" },
+    { q: "Accetteresti di diventare famoso per un errore imbarazzante in cambio di un milione di euro?", a: "Accetto la fama imbarazzante", b: "Rifiuto, resto anonimo" },
+    { q: "Vivresti senza gusto ma con l'olfatto intatto, o senza olfatto ma con il gusto intatto?", a: "Niente gusto", b: "Niente olfatto" },
+    { q: "Diresti a un amico che il suo nuovo taglio di capelli è orribile se te lo chiedesse direttamente?", a: "Dico la verità", b: "Mento per non ferirlo" },
+    { q: "Accetteresti di lavorare il doppio delle ore per guadagnare il doppio, o lavoreresti la metà guadagnando la metà?", a: "Doppio lavoro, doppia paga", b: "Metà lavoro, metà paga" },
+    { q: "Rinunceresti alla tecnologia moderna per vivere 100 anni fa, o resteresti nel presente?", a: "Vivo nel passato", b: "Resto nel presente" },
+    { q: "Accetteresti di conoscere la data di morte di tutti tranne la tua?", a: "Voglio saperlo", b: "Preferisco non saperlo" },
+    { q: "Diresti a un collega che sta per essere licenziato se lo scoprissi prima di lui?", a: "Glielo dico", b: "Sto zitto" },
+    { q: "Preferiresti vivere in una casa enorme isolata o in un piccolo appartamento in centro città?", a: "Casa grande isolata", b: "Appartamento in città" },
+    { q: "Accetteresti di non poter mai più ascoltare musica in cambio di 200.000 euro?", a: "Accetto, niente musica", b: "Rifiuto, la musica vale di più" },
+    { q: "Diresti a tua sorella o tuo fratello che il suo/la sua fidanzato/a ha provato a flirtare con te?", a: "Glielo dico subito", b: "Non dico nulla" },
+    { q: "Preferiresti perdere la capacità di provare rabbia o quella di provare tristezza?", a: "Niente rabbia", b: "Niente tristezza" },
+    { q: "Accetteresti di rinunciare al tuo cognome di famiglia per ereditare 5 milioni di euro?", a: "Cambio cognome", b: "Rifiuto l'eredità" },
+    { q: "Diresti a un amico che il suo talento in qualcosa che ama è mediocre, se ti chiedesse un parere sincero?", a: "Dico la verità", b: "Lo incoraggio comunque" },
+    { q: "Vivresti per sempre con la stessa età fisica che hai ora, rinunciando a vedere crescere eventuali figli?", a: "Resto per sempre così", b: "Invecchio normalmente" },
+    { q: "Accetteresti di essere pagato per non lavorare mai più, ma senza poter mai più viaggiare?", a: "Accetto, niente lavoro", b: "Rifiuto, voglio viaggiare" },
+    { q: "Diresti la verità su un regalo che non ti piace, se chi te l'ha fatto te lo chiedesse?", a: "Dico la verità", b: "Fingo di adorarlo" },
+    { q: "Preferiresti avere sempre ragione ma perdere tutti gli amici, o avere spesso torto ma restare circondato di amici?", a: "Sempre ragione, da solo", b: "Spesso torto, con amici" },
+    { q: "Accetteresti un lavoro all'estero pagato il triplo, sapendo che vedresti la tua famiglia una volta l'anno?", a: "Accetto il lavoro", b: "Resto vicino alla famiglia" },
+    { q: "Diresti a un amico di smettere di uscire con una persona che secondo te non gli conviene?", a: "Glielo dico", b: "Lo lascio scegliere da solo" },
+    { q: "Preferiresti vivere senza mai ammalarti ma senza mai innamorarti, o il contrario?", a: "Mai malato, mai innamorato", b: "Ti ammali ma puoi amare" },
+    { q: "Accetteresti di cancellare il tuo profilo social per sempre in cambio di un anno di stipendio extra?", a: "Cancello i social", b: "Tengo i social" },
+    { q: "Diresti a un amico che il partner con cui sta per sposarsi ti sembra sbagliato per lui?", a: "Glielo dico prima delle nozze", b: "Resto in silenzio" },
+    { q: "Preferiresti essere il più intelligente ma il più brutto del gruppo, o il più bello ma il meno intelligente?", a: "Il più intelligente", b: "Il più bello" },
+    { q: "Accetteresti di non poter più mangiare il tuo piatto preferito in cambio di non ingrassare mai più?", a: "Rinuncio al piatto preferito", b: "Rischio di ingrassare" },
+    { q: "Diresti a un amico che il suo umorismo spesso offende le persone, anche se lui non se ne accorge?", a: "Glielo dico", b: "Lascio perdere" },
+    { q: "Preferiresti vivere 200 anni in un mondo che cambia continuamente, o 80 anni in un mondo stabile e familiare?", a: "200 anni di cambiamento", b: "80 anni di stabilità" },
+
+    /* ---- Per 1 milione di euro… ---- */
+    { q: "Per 1 milione di euro, rinunceresti per sempre allo smartphone?", a: "Prendo il milione", b: "Tengo lo smartphone" },
+    { q: "Per 1 milione di euro, rinunceresti alla pizza per il resto della vita?", a: "Addio pizza", b: "La pizza non si tocca" },
+    { q: "Per 1 milione di euro, ti raderesti a zero capelli e sopracciglia per un anno?", a: "Rasatura totale", b: "Tengo i capelli" },
+    { q: "Per 1 milione di euro, non parleresti più con il tuo migliore amico/a?", a: "Prendo i soldi", b: "L'amicizia non ha prezzo" },
+    { q: "Per 1 milione di euro, leggeresti ad alta voce tutta la tua chat più imbarazzante davanti ai tuoi genitori?", a: "Leggo tutto", b: "Mai nella vita" },
+    { q: "Per 1 milione di euro, rinunceresti all'alcol per sempre?", a: "Astemio a vita", b: "Il brindisi resta" },
+    { q: "Per 1 milione di euro, vivresti un anno intero senza internet?", a: "Un anno offline", b: "Resto connesso" },
+    { q: "Per 1 milione di euro, ti faresti tatuare sulla fronte il nome del tuo ex?", a: "Tatuaggio in fronte", b: "Neanche per sogno" },
+    { q: "Per 1 milione di euro, lasceresti il tuo partner?", a: "Lo/la lascio", b: "L'amore vince" },
+    { q: "Per 1 milione di euro, rinunceresti per sempre ai viaggi fuori dall'Italia?", a: "Resto in Italia", b: "Voglio girare il mondo" },
+    { q: "Per 1 milione di euro, mangeresti un piatto di insetti vivi?", a: "Buon appetito", b: "Rifiuto" },
+    { q: "Per 1 milione di euro, passeresti un mese intero in isolamento totale, senza vedere nessuno?", a: "Un mese da eremita", b: "Non ce la farei" },
+    { q: "Per 1 milione di euro, pubblicheresti sui social tutte le foto della tua galleria, senza filtri?", a: "Pubblico tutto", b: "Galleria privata" },
+    { q: "Per 1 milione di euro, cambieresti per sempre la tua squadra del cuore?", a: "Cambio squadra", b: "Fede incrollabile" },
+    { q: "Per 1 milione di euro, non vedresti più la tua famiglia per 5 anni?", a: "Prendo il milione", b: "La famiglia prima di tutto" },
+    { q: "Per 1 milione di euro, rinunceresti al sesso per 3 anni?", a: "Tre anni di astinenza", b: "Tengo la mia vita" },
+    { q: "Per 1 milione di euro, ti tatueresti il logo di una marca di detersivi sul braccio?", a: "Tatuaggio pubblicitario", b: "No grazie" },
+    { q: "Per 1 milione di euro, andresti a lavorare in pigiama ogni giorno per un anno?", a: "Pigiama a vita", b: "Mi vesto normale" },
+    { q: "Per 1 milione di euro, dormiresti una notte da solo in un cimitero?", a: "Dormo coi morti", b: "Neanche morto" },
+    { q: "Per 1 milione di euro, rinunceresti per sempre al caffè?", a: "Addio caffè", b: "Il caffè è sacro" },
+    { q: "Per 1 milione di euro, ti faresti investigare e raccontare la vita privata in diretta TV per un mese?", a: "Reality della mia vita", b: "Privacy prima di tutto" },
+    { q: "Per 1 milione di euro, rinunceresti a Netflix, serie TV e film per sempre?", a: "Niente più schermi", b: "Tengo le mie serie" },
+    { q: "Per 1 milione di euro, diresti a tutti i presenti cosa pensi davvero di ognuno di loro?", a: "Verità per tutti", b: "Certe cose restano dentro" },
+    { q: "Per 1 milione di euro, accetteresti di invecchiare di colpo di 10 anni?", a: "10 anni in più", b: "Mi tengo la giovinezza" },
+    { q: "Per 1 milione di euro, rinunceresti alla musica per il resto della vita?", a: "Silenzio eterno", b: "La musica è vita" },
+    { q: "Per 1 milione di euro, vivresti per un anno in una tenda in mezzo al bosco?", a: "Vita da bosco", b: "Casa mia" },
+    { q: "Per 1 milione di euro, confesseresti la tua passione più imbarazzante davanti a tutti i colleghi?", a: "Confesso tutto", b: "Rimane segreta" },
+    { q: "Per 1 milione di euro, ti perderesti il matrimonio del tuo migliore amico/a?", a: "Prendo i soldi", b: "Non lo perderei mai" },
+    { q: "Per 1 milione di euro, rinunceresti per sempre a dolci e cioccolato?", a: "Addio dolci", b: "Non posso vivere senza" },
+    { q: "Per 1 milione di euro, lasceresti che qualcun altro scegliesse tutti i tuoi vestiti per 5 anni?", a: "Scegliete voi", b: "Il mio stile è mio" },
+
+    /* ---- Lo faresti per…? (cifre diverse) ---- */
+    { q: "Per 100 euro, mangeresti un cucchiaio di senape pura?", a: "Prendo i 100 €", b: "No grazie" },
+    { q: "Per 100 euro, canteresti l'inno nazionale in mezzo a una piazza piena?", a: "Canto", b: "Resto zitto" },
+    { q: "Per 100 euro, ti presenteresti al lavoro con un costume da dinosauro?", a: "Dinosauro al lavoro", b: "Non ci penso" },
+    { q: "Per 100 euro, chiameresti un ex solo per dirgli 'mi manchi'?", a: "Chiamo", b: "Neanche morto" },
+    { q: "Per 100 euro, ti faresti tingere i capelli di verde per un mese?", a: "Capelli verdi", b: "Rifiuto" },
+    { q: "Per 100 euro, leggeresti ad alta voce l'ultimo messaggio che hai mandato?", a: "Leggo", b: "Segreto" },
+    { q: "Per 100 euro, staresti 24 ore senza telefono?", a: "24 ore offline", b: "Non ce la faccio" },
+    { q: "Per 100 euro, berresti un bicchiere di acqua del mare?", a: "Bevo", b: "Rifiuto" },
+    { q: "Per 10.000 euro, ti raderesti le sopracciglia?", a: "Via le sopracciglia", b: "Le tengo" },
+    { q: "Per 10.000 euro, ti faresti un tatuaggio scelto dagli amici?", a: "Scelgono loro", b: "Il mio corpo è mio" },
+    { q: "Per 10.000 euro, passeresti una settimana senza lavarti?", a: "Una settimana sporco", b: "Rifiuto" },
+    { q: "Per 10.000 euro, faresti un'intera giornata senza parlare?", a: "Muto per un giorno", b: "Non resisto" },
+    { q: "Per 10.000 euro, mangeresti solo pane e acqua per un mese?", a: "Pane e acqua", b: "Rifiuto" },
+    { q: "Per 10.000 euro, daresti a un amico l'accesso completo al tuo telefono per un giorno?", a: "Telefono libero", b: "Mai" },
+    { q: "Per 10.000 euro, faresti una dichiarazione d'amore a uno sconosciuto per strada?", a: "Dichiarazione", b: "Che vergogna" },
+    { q: "Per 10.000 euro, cambieresti legalmente il tuo nome in 'Gnocco'?", a: "Mi chiamo Gnocco", b: "Mai" },
+    { q: "Per 10.000 euro, staresti un mese senza social?", a: "Un mese offline", b: "Non ce la faccio" },
+    { q: "Per 100.000 euro, vivresti per un anno senza riscaldamento in inverno?", a: "Un anno al freddo", b: "Rifiuto" },
+    { q: "Per 100.000 euro, ti trasferiresti per sempre in un paese di cui non conosci la lingua?", a: "Parto", b: "Resto qui" },
+    { q: "Per 100.000 euro, rinunceresti alla carne per sempre?", a: "Vegetariano a vita", b: "Rifiuto" },
+    { q: "Per 100.000 euro, lasceresti il tuo lavoro attuale domani?", a: "Mi licenzio", b: "Resto" },
+    { q: "Per 100.000 euro, non vedresti il tuo migliore amico per un anno?", a: "Un anno senza", b: "Neanche per sogno" },
+    { q: "Per 100.000 euro, parteciperesti a un reality show in cui ti riprendono 24 ore su 24?", a: "Reality", b: "Privacy prima di tutto" },
+    { q: "Per 100.000 euro, mangeresti solo lo stesso piatto per un anno?", a: "Stesso piatto", b: "Rifiuto" },
+    { q: "Per 100.000 euro, ti faresti filmare mentre dormi e pubblicare il video online?", a: "Pubblicate pure", b: "Mai" }
+  ];
+
+  /* =========================================================
+     "PREFERIRESTI…" — scelte assurde e leggere.
+     ========================================================= */
+  const PREFERISCI = [
+    { q: "Preferiresti avere le mani al posto dei piedi o i piedi al posto delle mani?", a: "Mani al posto dei piedi", b: "Piedi al posto delle mani" },
+    { q: "Preferiresti parlare solo in rima o solo cantando?", a: "Solo in rima", b: "Solo cantando" },
+    { q: "Preferiresti starnutire ogni volta che dici una bugia o singhiozzare ogni volta che sei nervoso?", a: "Starnuto da bugia", b: "Singhiozzo da ansia" },
+    { q: "Preferiresti avere sempre le scarpe bagnate o sempre un sassolino nella scarpa?", a: "Scarpe bagnate", b: "Sassolino eterno" },
+    { q: "Preferiresti poter parlare con gli animali o parlare tutte le lingue del mondo?", a: "Parlo con gli animali", b: "Tutte le lingue" },
+    { q: "Preferiresti avere un dito in più o un dito in meno?", a: "Un dito in più", b: "Un dito in meno" },
+    { q: "Preferiresti essere sempre in anticipo di 30 minuti o sempre in ritardo di 10?", a: "Sempre in anticipo", b: "Sempre in ritardo" },
+    { q: "Preferiresti mangiare solo pizza per un anno o non mangiarla mai più?", a: "Solo pizza per un anno", b: "Mai più pizza" },
+    { q: "Preferiresti avere la voce di Topolino o la voce di Darth Vader per sempre?", a: "Voce di Topolino", b: "Voce di Darth Vader" },
+    { q: "Preferiresti volare a 10 km/h o teletrasportarti ma solo di 10 metri?", a: "Volo lento", b: "Teletrasporto corto" },
+    { q: "Preferiresti vivere in un film Disney o in un film di Harry Potter?", a: "Film Disney", b: "Mondo di Harry Potter" },
+    { q: "Preferiresti avere sempre fame o sempre sonno?", a: "Sempre fame", b: "Sempre sonno" },
+    { q: "Preferiresti che i tuoi pensieri apparissero in un fumetto sopra la testa o che una colonna sonora ti seguisse ovunque?", a: "Fumetto dei pensieri", b: "Colonna sonora" },
+    { q: "Preferiresti fare la doccia sempre fredda o non usare mai più l'aria condizionata?", a: "Doccia fredda", b: "Niente condizionatore" },
+    { q: "Preferiresti essere alto 1,40 m o 2,20 m?", a: "1,40 m", b: "2,20 m" },
+    { q: "Preferiresti ridere ogni volta che qualcuno piange o piangere ogni volta che qualcuno ride?", a: "Rido quando piangono", b: "Piango quando ridono" },
+    { q: "Preferiresti indossare per sempre il costume di carnevale o il pigiama?", a: "Costume di carnevale", b: "Pigiama" },
+    { q: "Preferiresti avere un cane grande come un gatto o un gatto grande come un cane?", a: "Cane mini", b: "Gatto gigante" },
+    { q: "Preferiresti non sentire più i sapori o non sentire più gli odori?", a: "Niente sapori", b: "Niente odori" },
+    { q: "Preferiresti vivere senza musica o senza film e serie TV?", a: "Senza musica", b: "Senza film e serie" },
+    { q: "Preferiresti avere i capelli che cambiano colore con l'umore o la pelle che brilla al buio?", a: "Capelli dell'umore", b: "Pelle fosforescente" },
+    { q: "Preferiresti dover urlare tutto quello che dici o poter solo sussurrare?", a: "Urlo sempre", b: "Sussurro sempre" },
+    { q: "Preferiresti viaggiare nel passato o nel futuro, senza poter tornare?", a: "Nel passato", b: "Nel futuro" },
+    { q: "Preferiresti ritrovarti in un videogioco di Mario o di GTA?", a: "Super Mario", b: "GTA" },
+    { q: "Preferiresti mangiare un cucchiaio di wasabi o un limone intero?", a: "Cucchiaio di wasabi", b: "Limone intero" },
+    { q: "Preferiresti non poter mai più usare il telefono o non poter mai più guidare?", a: "Niente telefono", b: "Niente auto" },
+    { q: "Preferiresti avere un pulsante per mettere in pausa la vita o uno per tornare indietro di 10 secondi?", a: "Pausa", b: "Indietro di 10 secondi" },
+    { q: "Preferiresti essere il miglior giocatore di una squadra perdente o il peggiore di una squadra vincente?", a: "Migliore tra i perdenti", b: "Peggiore tra i vincenti" },
+    { q: "Preferiresti avere un drago grande come un gatto o un gatto grande come un drago?", a: "Drago mini", b: "Gatto drago" },
+    { q: "Preferiresti vivere in una casa sull'albero o in una casa sott'acqua?", a: "Casa sull'albero", b: "Casa sott'acqua" },
+    { q: "Preferiresti che ogni canzone che ascolti fosse 'Jingle Bells' o che ogni film fosse 'Mamma ho perso l'aereo'?", a: "Sempre Jingle Bells", b: "Sempre Mamma ho perso l'aereo" },
+    { q: "Preferiresti poter respirare sott'acqua o non dover mai dormire?", a: "Respiro sott'acqua", b: "Mai più sonno" },
+    { q: "Preferiresti avere le orecchie da elefante o il naso da Pinocchio?", a: "Orecchie da elefante", b: "Naso da Pinocchio" },
+    { q: "Preferiresti saper cucinare come uno chef stellato o ballare come un professionista?", a: "Chef stellato", b: "Ballerino professionista" },
+    { q: "Preferiresti vincere un Oscar o una medaglia d'oro olimpica?", a: "Oscar", b: "Oro olimpico" },
+    { q: "Preferiresti avere sempre il singhiozzo o sempre il prurito al naso?", a: "Singhiozzo eterno", b: "Prurito al naso" },
+    { q: "Preferiresti vivere in montagna senza mare o al mare senza montagna?", a: "Solo montagna", b: "Solo mare" },
+    { q: "Preferiresti essere invisibile solo quando nessuno ti guarda o volare solo quando nessuno ti guarda?", a: "Invisibile di nascosto", b: "Volo di nascosto" },
+    { q: "Preferiresti avere un maggiordomo robot o un'auto che si guida da sola?", a: "Maggiordomo robot", b: "Auto autonoma" },
+    { q: "Preferiresti festeggiare il compleanno ogni mese o mai più?", a: "Ogni mese", b: "Mai più" },
+    { q: "Preferiresti mangiare solo dolce o solo salato per il resto della vita?", a: "Solo dolce", b: "Solo salato" },
+    { q: "Preferiresti essere un supereroe senza poteri come Batman o un supereroe goffo con superpoteri?", a: "Batman senza poteri", b: "Goffo ma potente" },
+    { q: "Preferiresti che i tuoi vicini sentissero tutto quello che dici o che vedessero tutto quello che fai?", a: "Sentono tutto", b: "Vedono tutto" },
+    { q: "Preferiresti avere una coda o le ali, ma piccole e inutili?", a: "Una coda", b: "Ali inutili" },
+    { q: "Preferiresti vivere senza frigorifero o senza lavatrice?", a: "Senza frigorifero", b: "Senza lavatrice" },
+    { q: "Preferiresti che il tuo nome fosse 'Ascensore' o 'Lavatrice'?", a: "Ascensore", b: "Lavatrice" },
+    { q: "Preferiresti sapere quando morirai o come morirai?", a: "Quando", b: "Come" },
+    { q: "Preferiresti avere il potere di fermare il tempo o di leggere nel pensiero?", a: "Fermare il tempo", b: "Leggere nel pensiero" },
+    { q: "Preferiresti trovarti in un horror o in una commedia romantica imbarazzante?", a: "Film horror", b: "Commedia imbarazzante" },
+    { q: "Preferiresti che ogni tua foto venisse con gli occhi chiusi o mossa?", a: "Occhi chiusi", b: "Sempre mossa" }
+  ];
+
+  // Pacchetti: i dilemmi "Per ... euro" formano la sezione Soldi
+  const isMoney = d => /^Per [\d.]+( milione di)? euro/.test(d.q);
+  const PACKS = {
+    tutti: () => [...DILEMMAS, ...PREFERISCI],
+    morali: () => DILEMMAS.filter(d => !isMoney(d)),
+    preferiresti: () => PREFERISCI,
+    soldi: () => DILEMMAS.filter(isMoney),
+    forti: () => [...DILEMMI_FORTI]      // temi delicati: escono solo se si sceglie "Forti", mai in "Tutti"
+  };
+  let pack = "tutti";
+
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  let order = shuffle(PACKS[pack]());
+  let index = 0;
+  let discussTimer = null;
+
+  const questionText = document.getElementById("questionText");
+  const optionA = document.getElementById("optionA");
+  const optionB = document.getElementById("optionB");
+  const counter = document.getElementById("counter");
+  const nextBtn = document.getElementById("nextBtn");
+  const discussBtn = document.getElementById("discussBtn");
+  const timerFill = document.getElementById("timerFill");
+  const timerText = document.getElementById("timerText");
+
+  const optionC = document.getElementById("optionC");
+  const durata = () => pack === "forti" ? 90 : 20;   // secondi di discussione
+
+  function resetTimerBar(){
+    if (discussTimer) clearInterval(discussTimer);
+    timerFill.style.transition = "none";
+    timerFill.style.width = "100%";
+    timerText.textContent = "Pronti per la discussione";
+    discussBtn.disabled = false;
+    // Forza il reflow per riabilitare la transizione al prossimo avvio
+    void timerFill.offsetWidth;
+    timerFill.style.transition = `width ${durata()}s linear`;
+  }
+
+  function showDilemma(){
+    const d = order[index];
+    questionText.textContent = d.q;
+    optionA.textContent = "A) " + d.a;
+    optionB.textContent = "B) " + d.b;
+    optionC.textContent = "C) " + (d.c || "");
+    document.getElementById("colC").hidden = !d.c;
+    document.getElementById("vs").hidden = !!d.c;
+    document.getElementById("griglia").classList.toggle("tre", !!d.c);
+    document.getElementById("tema").textContent = d.t || "Dilemma morale";
+    document.getElementById("nota").textContent = pack === "forti"
+      ? "Temi delicati: qui nessuno vince e non si beve. Si ascolta senza giudicare e si può sempre passare al prossimo."
+      : "💬 Nessuna risposta giusta o sbagliata: ognuno espone la propria scelta e la motiva al gruppo. Vince chi convince di più!";
+    discussBtn.textContent = `🗣 INIZIA DISCUSSIONE (${durata()}s)`;
+    resetVotes();
+    counter.textContent = `Dilemma ${index + 1}/${order.length}`;
+    resetTimerBar();
+  }
+
+  nextBtn.addEventListener("click", () => {
+    index++;
+    if (index >= order.length){
+      order = shuffle(PACKS[pack]());
+      index = 0;
+    }
+    showDilemma();
+  });
+
+  discussBtn.addEventListener("click", () => {
+    discussBtn.disabled = true;
+    let secondsLeft = durata();
+    timerText.textContent = `Discussione in corso... ${secondsLeft}s`;
+    timerFill.style.width = "0%";
+
+    discussTimer = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft > 0){
+        timerText.textContent = `Discussione in corso... ${secondsLeft}s`;
+      } else {
+        clearInterval(discussTimer);
+        timerText.textContent = "⏰ Tempo scaduto! Rivelate la scelta.";
+        discussBtn.disabled = false;
+      }
+    }, 1000);
+  });
+
+  /* ---- Selettore pacchetto ---- */
+  const packButtons = document.querySelectorAll(".pack-btn");
+  packButtons.forEach(btn => btn.addEventListener("click", () => {
+    pack = btn.dataset.pack;
+    packButtons.forEach(b => b.classList.toggle("active", b === btn));
+    order = shuffle(PACKS[pack]());
+    index = 0;
+    showDilemma();
+  }));
+
+  /* ---- Conteggio voti: tocca un'opzione per aggiungere un voto ---- */
+  const votes = { a: 0, b: 0, c: 0 };
+  const voteA = document.getElementById("voteA");
+  const voteB = document.getElementById("voteB");
+  const voteBar = document.getElementById("voteBar");
+  function renderVotes(){
+    const tot = votes.a + votes.b + votes.c, tre = !!order[index].c;
+    const voteC = document.getElementById("voteC"), p = k => Math.round(votes[k] / tot * 100);
+    voteC.textContent = votes.c + (votes.c === 1 ? " voto" : " voti");
+    voteBar.hidden = tre;
+    voteA.textContent = votes.a + (votes.a === 1 ? " voto" : " voti");
+    voteB.textContent = votes.b + (votes.b === 1 ? " voto" : " voti");
+    voteBar.style.setProperty("--pa", tot ? (votes.a / tot * 100) + "%" : "50%");
+    voteBar.classList.toggle("empty", !tot);
+    document.getElementById("voteResult").textContent = tot
+      ? `A ${p("a")}% · B ${p("b")}%` + (tre ? ` · C ${p("c")}%` : "")
+      : tre ? "Tocca A, B o C per votare" : "Tocca A o B per votare";
+  }
+  function resetVotes(){ votes.a = 0; votes.b = 0; votes.c = 0; renderVotes(); }
+  optionA.addEventListener("click", () => { votes.a++; renderVotes(); });
+  optionB.addEventListener("click", () => { votes.b++; renderVotes(); });
+  optionC.addEventListener("click", () => { votes.c++; renderVotes(); });
+  [optionA, optionB, optionC].forEach(o => o.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); o.click(); } }));
+  document.getElementById("resetVotesBtn").addEventListener("click", resetVotes);
+
+  showDilemma();
+</script>
+
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>

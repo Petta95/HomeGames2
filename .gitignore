@@ -1,0 +1,6 @@
+proposte/*
+!proposte/README.md
+.claude/settings.local.json
+__pycache__/
+Thumbs.db
+.DS_Store

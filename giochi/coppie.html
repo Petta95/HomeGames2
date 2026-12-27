@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chi Si Conosce Meglio — HomeGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+  .teams-setup{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .team-row{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .team-row input{
+    flex: 1;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-family: 'Rubik', sans-serif;
+    font-size: 1rem;
+  }
+  .team-row input:focus{ outline: none; border-color: var(--accent); }
+  .team-row button{
+    background: #fff5ec;
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+  .team-row button:hover{ color: #b3261e; border-color: #b3261e; }
+  #addTeamBtn{
+    align-self: center;
+    background: var(--glass-bg);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body class="in-gioco theme-blue" data-gioco="coppie">
+
+<div class="bg-blobs"><span></span><span></span></div>
+
+<nav class="navbar">
+  
+  <span class="nav-title"><span class="dot"></span>💞 Chi Si Conosce Meglio</span>
+  <span class="nav-counter" id="counter" style="display:none;">Domanda 1/50</span>
+</nav>
+
+<!-- ============ SCHERMATA DI SETUP ============ -->
+<main class="stage" id="setupView">
+  <h2 class="question-text">Che tipo di sfida giocate stasera?</h2>
+
+  <div class="mode-grid">
+    <div class="mode-card" data-mode="amore">💑 Coppie Innamorate</div>
+    <div class="mode-card" data-mode="amici">🧑‍🤝‍🧑 Coppie di Amici</div>
+  </div>
+
+  <div class="teams-setup" id="teamsSetup">
+    <div class="team-row"><input type="text" value="Coppia 1" maxlength="24"><button type="button" class="removeTeam">✕</button></div>
+    <div class="team-row"><input type="text" value="Coppia 2" maxlength="24"><button type="button" class="removeTeam">✕</button></div>
+  </div>
+  <button id="addTeamBtn" type="button">+ Aggiungi Coppia</button>
+
+  <button class="btn btn-primary" id="startBtn">INIZIA IL GIOCO ▶</button>
+</main>
+
+<!-- ============ SCHERMATA DI GIOCO ============ -->
+<main class="stage" id="gameView" style="display:none;">
+  <div class="question-card">
+    <div class="question-eyebrow" id="modeLabel">Chi si conosce meglio?</div>
+    <p class="question-text" id="questionText">Caricamento...</p>
+  </div>
+
+  <div class="score-grid" id="scoreGrid"></div>
+
+  <div class="actions-row">
+    <button class="btn btn-outline" id="restartBtn">🔄 Nuova Partita</button>
+    <button class="btn btn-primary" id="nextBtn">PROSSIMA DOMANDA ▶</button>
+  </div>
+</main>
+
+<script>
+  /* =========================================================
+     DATABASE DOMANDE — aggiungi voci a questo array per
+     ampliare il gioco senza toccare il resto del codice.
+     ========================================================= */
+  const QUESTIONS = [
+    "Qual è il suo cibo preferito?",
+    "Che numero di scarpe porta?",
+    "Qual è il suo film preferito?",
+    "Qual è il suo colore preferito?",
+    "Qual è il suo libro preferito?",
+    "Qual è il suo ristorante preferito?",
+    "Qual è il suo profumo preferito?",
+    "Qual è il suo cantante o gruppo musicale preferito?",
+    "Dove vivrebbe se potesse scegliere ovunque nel mondo?",
+    "Qual è stato il suo primo lavoro?",
+    "Che sezione ha fatto alle scuole medie?",
+    "Che voto ha preso alla maturità?",
+    "Qual è il suo animale preferito?",
+    "Qual è il suo gusto di gelato preferito?",
+    "Qual è il suo gusto di pizza preferito?",
+    "Qual è il suo segno zodiacale?",
+    "Qual è il suo salume preferito?",
+    "Dove è andato/a in vacanza la scorsa estate?",
+    "Chi era il suo migliore amico o amica alle elementari?",
+    "Mare o montagna?",
+    "Qual è la sua canzone del cuore?",
+    "Qual è il suo sport preferito?",
+    "Qual è l'app che usa di più sul telefono?",
+    "Qual è la sua paura più grande?",
+    "Che voto si darebbe come partner o amico/a, da 1 a 10?",
+    "Qual è il suo giorno della settimana preferito?",
+    "Quale supereroe vorrebbe essere?",
+    "Qual è il suo social network preferito?",
+    "Che lavoro farebbe se non facesse quello che fa ora?",
+    "Qual è il suo dolce preferito?",
+    "Qual è la sua serie TV preferita?",
+    "Qual è il suo hobby preferito?",
+    "Qual è la sua bevanda preferita?",
+    "Qual è il suo videogioco preferito?",
+    "Qual è la sua materia scolastica preferita?",
+    "Qual è il suo peggior difetto, secondo lui/lei stesso/a?",
+    "Qual è la sua più grande qualità?",
+    "Qual è il suo sogno nel cassetto?",
+    "Quanti fratelli o sorelle ha?",
+    "Qual è la sua marca di auto preferita?",
+    "Qual è il suo attore o la sua attrice preferito/a?",
+    "Quale festività dell'anno preferisce?",
+    "Qual è il piatto che odia di più?",
+    "A che età vorrebbe tornare, se potesse?",
+    "Qual è il suo motto o la sua frase preferita?",
+    "Quale personaggio storico vorrebbe incontrare?",
+    "Qual è il social che guarda di più prima di dormire?",
+    "Qual è il suo modo preferito per rilassarsi dopo una giornata stressante?",
+    "Se potesse avere un superpotere, quale sceglierebbe?",
+    "Qual è la sua fobia più assurda?",
+    "Che app cancellerebbe per sempre dal telefono?",
+    "A che ora si sveglia di solito nel weekend?",
+    "Preferisce fare la doccia la mattina o la sera?",
+    "Quale mestiere non farebbe mai, nemmeno per un milione di euro?",
+    "Dolce o salato?",
+    "Quale città del mondo vorrebbe visitare e non ha ancora visto?",
+    "Che nome darebbe a un figlio o una figlia?",
+    "In quale animale si reincarnerebbe?",
+    "Qual è il piatto che cucina meglio di chiunque altro?",
+    "Qual è la sua canzone del karaoke?",
+    "Quale cartone animato guardava da bambino/a?",
+    "Qual è il voto più basso che ha mai preso a scuola?",
+    "Cosa comprerebbe per primo se vincesse un milione di euro?",
+    "Netflix o cinema?",
+    "Qual era il suo soprannome da bambino/a?",
+    "Che lato del letto preferisce?",
+    "Quale personaggio famoso vorrebbe come migliore amico?",
+    "Qual è l'ultima app che ha scaricato?",
+    "Quale difetto degli altri non sopporta proprio?",
+    "Aereo, treno o macchina: come preferisce viaggiare?",
+    "Se potesse mangiare solo un piatto per il resto della vita, quale sceglierebbe?",
+    "Preferisce essere sempre in anticipo o sempre in ritardo?",
+    "Qual è il ricordo più imbarazzante che ha?",
+    "Che genere musicale non sopporta?",
+    "Qual è la sua app di messaggistica preferita?",
+    "Quale festa vorrebbe organizzare almeno una volta nella vita?",
+    "Qual è la sua marca di scarpe preferita?",
+    "Quale supereroe Marvel o DC vorrebbe essere?",
+    "Qual è il suo modo di dire o intercalare preferito?",
+    "Gatti o cani?",
+    "Qual è il peggior appuntamento (o serata) che ricorda?",
+    "Quale abilità vorrebbe imparare?",
+    "Qual è la sua stagione preferita?",
+    "Quale abitudine dell'altro/a lo infastidisce di più?",
+    "Qual è il taglio di capelli che preferisce sull'altro/a?",
+    "Preferisce leggere un libro o guardare un film la sera?",
+    "Qual è la sua marca di abbigliamento preferita?",
+    "Quale supermercato frequenta di più?",
+    "Qual è il primo pensiero che ha appena sveglio/a?",
+    "Quale personaggio storico ammira di più?",
+    "Qual è il peggior regalo che ha mai ricevuto?",
+    "Che musica ascolta quando è triste?",
+    "Qual è la ricetta che sa cucinare meglio?",
+    "Qual è il suo obiettivo per i prossimi cinque anni?",
+    "Quale lingua straniera vorrebbe imparare?",
+    "Che tipo di film odia di più?",
+    "Qual è il suo posto del cuore in Italia?",
+    "Di quale traguardo della sua vita va più orgoglioso/a?",
+    "Qual è il suo peggior vizio?",
+    "Quale oggetto porterebbe su un'isola deserta?",
+    "Qual è la sua playlist o canzone del momento?",
+    "Preferisce le vacanze organizzate o improvvisate?",
+    "Qual è la app sul telefono che usa senza motivo, per noia?",
+    "Che cosa lo/la fa ridere di più in assoluto?",
+    "Qual è il suo sapore di pizza preferito?",
+    "Quale reality show guarderebbe di nascosto?",
+    "Qual è l'abitudine più strana che ha quando è stressato/a?",
+    "Quale personaggio di un film vorrebbe essere per un giorno?",
+    "Qual è la sua paura più grande in assoluto?",
+    "Quale sport guarderebbe volentieri anche senza capirne le regole?",
+    "Qual è l'ultima cosa che ha cercato su Google?",
+    "Quale mano usa per scrivere?",
+    "Qual è il suo colore preferito per vestirsi?",
+    "Quale film ha visto più volte nella vita?",
+    "Qual è la sua bugia bianca più frequente?",
+    "Quale animale lo spaventa di più?",
+    "Qual è il suo modo preferito di festeggiare un compleanno?",
+    "Quale parola usa troppo spesso nelle conversazioni?",
+    "Qual è il suo giorno della settimana preferito?",
+    "Quale programma TV guardava sempre da bambino/a?",
+    "Qual è la sua marca di auto dei sogni?",
+    "Quale luogo della casa preferisce per rilassarsi?",
+    "Qual è il regalo più originale che ha mai fatto?",
+    "Quale sarebbe il suo lavoro ideale se i soldi non contassero?",
+    "Qual è il suo peggior incubo ricorrente?",
+    "Quale cibo non ha mai voluto assaggiare?",
+    "Qual è la canzone che lo mette sempre di buon umore?",
+    "Quale personaggio storico inviterebbe a cena?",
+    "Qual è la sua abilità nascosta che pochi conoscono?",
+    "Quale app controlla per prima cosa al mattino?",
+    "Qual è il suo posto preferito dove ha viaggiato finora?",
+    "Quale attività farebbe se avesse un giorno libero senza impegni?",
+    "Qual è la sua paura più assurda legata al cibo?",
+    "Quale abitudine vorrebbe smettere di avere?",
+    "Qual è la sua serie TV preferita di sempre?",
+    "Quale piatto vorrebbe imparare a cucinare?",
+    "Qual è il suo più grande sogno nel cassetto?",
+    "Quale invenzione moderna non riuscirebbe a vivere senza?",
+    "Qual è la sua paura più irrazionale?",
+    "Quale celebrità pensa che sarebbe un buon amico/a?",
+    "Qual è l'ultimo libro che ha letto (o che vorrebbe leggere)?",
+    "Quale sarebbe il suo superpotere ideale?",
+    "Quale citazione o frase motivazionale ama di più?",
+    "Quale piatto tipico della sua infanzia gli manca di più?",
+    "Qual è la cosa più coraggiosa che ha fatto?",
+    "Quale hobby vorrebbe avere più tempo per coltivare?",
+    "Qual è il suo ricordo più bello con la famiglia?",
+    "Quale parola in dialetto usa spesso?",
+    "Qual è la prima cosa che nota in una persona nuova?",
+    "Quale gioco da tavolo preferisce in assoluto?",
+
+    /* ---- Cosa ordina ---- */
+    "Cosa ordina sempre al sushi (il suo pezzo immancabile)?",
+    "All you can eat: quanti piatti riesce a ordinare prima di arrendersi?",
+    "Cosa ordina al bar per colazione?",
+    "Come prende il caffè (normale, macchiato, lungo, corretto, d'orzo...)?",
+    "Cosa ordina come aperitivo (Spritz, birra, analcolico...)?",
+    "Quale pizza ordina quando non sa cosa prendere?",
+    "In pizzeria: bibita, birra o acqua?",
+    "Cosa ordina al McDonald's (o al fast food)?",
+    "Cosa ordina al kebab o alla piadineria?",
+    "Qual è il dolce che ordina sempre al ristorante?",
+    "Cosa ordina in gelateria: coppetta o cono? E quali gusti?",
+    "Al ristorante cinese o thailandese, qual è il suo piatto fisso?",
+    "Cosa ordina quando fa una consegna a domicilio stanco/a la sera?",
+    "In discoteca o al pub, qual è il suo drink di riferimento?",
+    "Al ristorante, ordina il vino o lascia scegliere agli altri?",
+
+    /* ---- Prime volte ---- */
+    "Dove vi siete conosciuti la prima volta?",
+    "Qual è stata la prima cosa che ha pensato di te?",
+    "Qual è stato il primo viaggio che avete fatto insieme?",
+    "Per cosa avete litigato la prima volta?",
+    "Qual è stato il primo regalo che ti ha fatto?",
+    "Qual è stato il primo film (o serie) che avete visto insieme?",
+    "Qual è stato il primo concerto o evento a cui siete andati insieme?",
+    "Qual è stato il primo ristorante in cui avete mangiato insieme?",
+    "Qual è la prima foto insieme che ricorda?",
+    "Qual è stata la prima figuraccia che ha fatto davanti a te?",
+    "Chi ha scritto per primo all'altro/a?",
+    "In che mese (e anno) vi siete conosciuti?",
+
+    /* ---- Ricordi insieme ---- */
+    "Qual è il ricordo più divertente che avete insieme?",
+    "Qual è la serata più lunga che avete passato insieme?",
+    "Qual è stato il momento in cui avete riso di più insieme?",
+    "Qual è il viaggio insieme che ricorda con più piacere?",
+    "Qual è stata la disavventura peggiore che avete vissuto insieme?",
+    "In quale posto vorrebbe tornare con te?",
+    "Qual è la canzone che vi ricorda un momento passato insieme?",
+    "Qual è il regalo più bello che ti ha fatto?",
+    "Qual è la foto insieme che preferisce?",
+    "Qual è la cosa più gentile che hai fatto per lui/lei?",
+    "Qual è il piatto che avete mangiato insieme e che non dimenticherà mai?",
+    "Qual è il film visto insieme che gli/le è piaciuto di più?",
+    "Qual è stata la giornata più stancante passata insieme?",
+    "Qual è il posto più strano in cui vi siete ritrovati insieme?",
+    "Qual è stato il momento in cui gli/le sei stato/a più d'aiuto?",
+    "Qual è la festa insieme che ricorda meglio?",
+    "Qual è la vostra battuta o frase in codice preferita?",
+    "Qual è stata la volta che vi siete persi insieme?",
+    "Qual è stato il momento più emozionante vissuto insieme?",
+    "Qual è la cosa che avete imparato a fare insieme?",
+
+    /* ---- Futuro e sogni ---- */
+    "Come sarebbe la sua casa ideale?",
+    "In quale città vorrebbe vivere tra dieci anni?",
+    "Quale viaggio vorrebbe assolutamente fare nei prossimi anni?",
+    "Quale auto si comprerebbe se avesse i soldi?",
+    "Che lavoro si vede fare tra dieci anni?",
+    "Quale animale vorrebbe avere in casa in futuro?",
+    "Come vorrebbe festeggiare i suoi 50 anni?",
+    "Quale esperienza estrema vorrebbe provare almeno una volta?",
+    "Cosa farebbe se andasse in pensione domani?",
+    "Quale concerto o evento vorrebbe vedere dal vivo prima o poi?",
+    "Quale lingua vorrebbe parlare fluentemente tra cinque anni?",
+    "Che tipo di attività aprirebbe se potesse?",
+    "In quale decennio del passato vorrebbe vivere per un anno?",
+    "Quale sport vorrebbe iniziare a praticare?",
+    "Quale stanza della casa dei sogni non potrebbe mancare?",
+    "Città, campagna o mare: dove vorrebbe invecchiare?",
+    "Quale capitale europea vorrebbe visitare per prima?",
+    "Cosa farebbe con un anno sabbatico pagato?",
+    "Quale piatto vorrebbe saper cucinare alla perfezione tra qualche anno?",
+    "Quale traguardo vorrebbe raggiungere entro il prossimo compleanno?"
+  ];
+
+  /* Domande valide solo per una delle due modalità (amore / amici) */
+  const MODE_QUESTIONS = {
+    amore: [
+      "Dove siete andati al vostro primo appuntamento?",
+      "Com'era vestito/a al primo appuntamento?",
+      "Chi ha dato il primo bacio?",
+      "Chi ha detto per primo \"ti amo\"?",
+      "Qual è stato il primo soprannome che ti ha dato?",
+      "Dove avete passato il primo San Valentino insieme?",
+      "Qual è stato il vostro primo bacio: dove e quando?",
+      "Qual è stata la prima volta che vi siete detti 'ti amo': dove eravate?",
+      "Qual è il vostro anniversario più bello finora?",
+      "Qual è stata la litigata più stupida che avete fatto?",
+      "Qual è la prima vacanza al mare (o in montagna) che avete fatto insieme?",
+      "Qual è stato il primo piatto che ti ha cucinato?",
+      "Che cosa ti ha conquistato di lui/lei la prima sera?",
+      "Qual è la prima canzone che avete sentito insieme in macchina?",
+      "Qual è la sorpresa più bella che ti ha fatto?",
+      "Qual è la prima persona a cui ha parlato di te?",
+      "In che giorno avete deciso di stare insieme ufficialmente?",
+      "Qual è la prima foto di coppia che avete pubblicato?",
+      "Qual è il ristorante del vostro anniversario più importante?",
+      "Qual è il messaggio più dolce che ti ha mandato?",
+      "Qual è il primo regalo di Natale che ti ha fatto?",
+      "Qual è la prima cosa che avete comprato insieme?",
+      "Qual è stato il momento in cui ha capito di essere innamorato/a?",
+      "Com'era vestito/a la prima volta che ti ha presentato alla sua famiglia?",
+      "Qual è la vostra 'cosa' di coppia che fate solo voi due?",
+      "Qual è il soprannome che usa di più per te oggi?",
+      "Che nome sceglierebbe per un figlio maschio?",
+      "Che nome sceglierebbe per una figlia femmina?",
+      "Dove vorrebbe fare il viaggio di nozze (o il prossimo grande viaggio insieme)?",
+      "Come immagina la vostra casa tra dieci anni?",
+      "Quanti figli vorrebbe (se ne vuole)?",
+      "Come immagina il vostro matrimonio ideale (o il prossimo grande anniversario)?",
+      "Quale animale vorrebbe adottare insieme a te?",
+      "Dove vi vede tra vent'anni?",
+      "Quale tradizione vorrebbe iniziare insieme a te?",
+      "Quale stanza della casa vorrebbe decidere tutta da solo/a?"
+    ],
+    amici: [
+      "Qual è stata la prima serata fuori che avete fatto insieme?",
+      "Qual è la prima avventura (o disavventura) che avete vissuto insieme?",
+      "In che occasione vi siete sentiti davvero amici per la prima volta?",
+      "Qual è stata la prima vacanza che avete fatto insieme?",
+      "Qual è la serata più assurda che avete passato insieme?",
+      "Qual è il segreto più grande che vi siete confidati?",
+      "Qual è la litigata più stupida che avete mai fatto?",
+      "Chi vi ha presentati?",
+      "Qual è il messaggio vocale più lungo che ti ha mandato?",
+      "Qual è il soprannome che ti ha dato?",
+      "Qual è la cosa più folle che avete fatto insieme?",
+      "Quale scherzo vi siete fatti a vicenda?",
+      "Qual è il compleanno insieme che ricorda di più?"
+    ]
+  };
+
+  /* =========================================================
+     ROUND "CHI DEI DUE…" — la coppia conta fino a 3 e indica
+     insieme chi dei due corrisponde alla frase: se indicano la
+     stessa persona, punto. Mischiate con le domande classiche.
+     ========================================================= */
+  const CHI_DEI_DUE = [
+    "Chi dei due è più geloso/a?",
+    "Chi dei due cucina meglio?",
+    "Chi dei due chiede scusa per primo dopo un litigio?",
+    "Chi dei due arriva sempre in ritardo?",
+    "Chi dei due spende di più?",
+    "Chi dei due è più disordinato/a?",
+    "Chi dei due guida meglio?",
+    "Chi dei due si addormenta prima davanti a un film?",
+    "Chi dei due passa più tempo al telefono?",
+    "Chi dei due è più permaloso/a?",
+    "Chi dei due ha più pazienza?",
+    "Chi dei due si perde più facilmente?",
+    "Chi dei due è più testardo/a?",
+    "Chi dei due è più romantico/a?",
+    "Chi dei due regge meglio l'alcol?",
+    "Chi dei due ci mette di più a prepararsi per uscire?",
+    "Chi dei due ha più paura dei ragni (o degli insetti)?",
+    "Chi dei due sceglie il ristorante quando uscite?",
+    "Chi dei due ride per primo a una battuta stupida?",
+    "Chi dei due dimentica più spesso date importanti?",
+    "Chi dei due sarebbe sopravvissuto più a lungo su un'isola deserta?",
+    "Chi dei due piange più facilmente guardando un film?",
+    "Chi dei due è più competitivo/a nei giochi?",
+    "Chi dei due mangia di più?",
+    "Chi dei due è il più mattiniero?",
+    "Chi dei due ha i gusti musicali peggiori?",
+    "Chi dei due organizza i viaggi?",
+    "Chi dei due vince di solito le discussioni?",
+    "Chi dei due è più bravo/a a fare regali?",
+    "Chi dei due fa più foto in vacanza?",
+    "Chi dei due sceglie il film la sera?",
+    "Chi dei due ruba il cibo dal piatto dell'altro?",
+    "Chi dei due canta di più in macchina?",
+    "Chi dei due è più ansioso/a prima di un viaggio?",
+    "Chi dei due fa più complimenti?",
+    "Chi dei due ha più amici?",
+    "Chi dei due è più bravo/a con i bambini?",
+    "Chi dei due dorme di più?",
+    "Chi dei due è più bravo/a a risparmiare?",
+    "Chi dei due è più disordinato/a in macchina?",
+    "Chi dei due prende più multe?",
+    "Chi dei due ha più vestiti?",
+    "Chi dei due è più bravo/a a montare i mobili?",
+    "Chi dei due si ammala più spesso?",
+    "Chi dei due esagera di più quando ha un raffreddore?",
+    "Chi dei due è più sportivo/a?",
+    "Chi dei due è più nostalgico/a?",
+    "Chi dei due è più bravo/a a mentire?",
+    "Chi dei due si arrabbia per primo?",
+    "Chi dei due dice più parolacce?",
+    "Chi dei due conosce meglio la famiglia dell'altro?",
+    "Chi dei due ha più manie strane?",
+    "Chi dei due sceglie dove andare in vacanza?",
+    "Chi dei due è più bravo/a a ballare?",
+    "Chi dei due passa più tempo davanti allo specchio?",
+    "Chi dei due è più goloso/a di dolci?",
+    "Chi dei due ricorda meglio i dettagli delle vostre uscite?",
+    "Chi dei due direbbe per primo/a di sì a un'avventura improvvisa?"
+  ];
+
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /* Mazzo della partita: domande classiche + quelle della modalità
+     scelta + round "Chi dei due…", tutto mescolato. */
+  function buildDeck(){
+    const classic = [...QUESTIONS, ...(MODE_QUESTIONS[selectedMode] || [])]
+      .map(text => ({ text, chi: false }));
+    const chi = CHI_DEI_DUE.map(text => ({ text, chi: true }));
+    return shuffle([...classic, ...chi]);
+  }
+
+  let selectedMode = null;
+  let teams = [];
+  let order = [];
+  let index = 0;
+
+  /* ---- Elementi DOM ---- */
+  const setupView = document.getElementById("setupView");
+  const gameView = document.getElementById("gameView");
+  const teamsSetup = document.getElementById("teamsSetup");
+  const addTeamBtn = document.getElementById("addTeamBtn");
+  const startBtn = document.getElementById("startBtn");
+  const modeCards = document.querySelectorAll(".mode-card");
+  const scoreGrid = document.getElementById("scoreGrid");
+  const questionText = document.getElementById("questionText");
+  const modeLabel = document.getElementById("modeLabel");
+  const counter = document.getElementById("counter");
+  const nextBtn = document.getElementById("nextBtn");
+  const restartBtn = document.getElementById("restartBtn");
+
+  /* ---- Selezione modalità ---- */
+  modeCards.forEach(card => {
+    card.addEventListener("click", () => {
+      modeCards.forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedMode = card.dataset.mode;
+    });
+  });
+
+  /* ---- Gestione righe squadre (min 2, max 6) ---- */
+  function addTeamRow(defaultName){
+    const rows = teamsSetup.querySelectorAll(".team-row");
+    if (rows.length >= 6) return;
+    const row = document.createElement("div");
+    row.className = "team-row";
+    row.innerHTML = `<input type="text" value="${defaultName}" maxlength="24"><button type="button" class="removeTeam">✕</button>`;
+    teamsSetup.appendChild(row);
+  }
+  addTeamBtn.addEventListener("click", () => {
+    const count = teamsSetup.querySelectorAll(".team-row").length + 1;
+    addTeamRow(`Coppia ${count}`);
+  });
+  teamsSetup.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("removeTeam")) return;
+    const rows = teamsSetup.querySelectorAll(".team-row");
+    if (rows.length <= 2) return; // minimo 2 squadre in gioco
+    e.target.closest(".team-row").remove();
+  });
+
+  /* ---- Avvio partita ---- */
+  startBtn.addEventListener("click", () => {
+    if (!selectedMode){
+      alert("Seleziona prima una modalità: Coppie Innamorate o Coppie di Amici!");
+      return;
+    }
+    const inputs = teamsSetup.querySelectorAll("input");
+    teams = Array.from(inputs).map((input, i) => ({
+      name: input.value.trim() || `Coppia ${i + 1}`,
+      score: 0
+    }));
+
+    order = buildDeck();
+    index = 0;
+
+    renderScoreboard();
+    showQuestion();
+
+    setupView.style.display = "none";
+    gameView.style.display = "flex";
+    counter.style.display = "inline-block";
+  });
+
+  /* ---- Tabellone punteggi ---- */
+  function renderScoreboard(){
+    scoreGrid.innerHTML = "";
+    teams.forEach((team, i) => {
+      const card = document.createElement("div");
+      card.className = "score-card";
+      card.innerHTML = `
+        <input class="team-name" type="text" value="${team.name}" data-index="${i}" maxlength="24">
+        <div class="score-value" id="score-${i}">${team.score}</div>
+        <button class="score-btn" data-index="${i}">+1 Punto</button>
+      `;
+      scoreGrid.appendChild(card);
+    });
+  }
+
+  scoreGrid.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("score-btn")) return;
+    const i = Number(e.target.dataset.index);
+    teams[i].score++;
+    document.getElementById(`score-${i}`).textContent = teams[i].score;
+  });
+
+  scoreGrid.addEventListener("change", (e) => {
+    if (!e.target.classList.contains("team-name")) return;
+    const i = Number(e.target.dataset.index);
+    teams[i].name = e.target.value.trim() || `Coppia ${i + 1}`;
+  });
+
+  /* ---- Navigazione domande ---- */
+  function showQuestion(){
+    const q = order[index];
+    questionText.textContent = q.text;
+    if (q.chi){
+      modeLabel.textContent = "👉 Chi dei due… Contate fino a 3 e indicate insieme: stessa persona = punto!";
+    } else {
+      modeLabel.textContent = selectedMode === "amore"
+        ? "💑 Quanto si conoscono le coppie innamorate?"
+        : "🧑‍🤝‍🧑 Quanto si conoscono le coppie di amici?";
+    }
+    counter.textContent = `Domanda ${index + 1}/${order.length}`;
+  }
+
+  nextBtn.addEventListener("click", () => {
+    index++;
+    if (index >= order.length){
+      order = buildDeck();
+      index = 0;
+    }
+    showQuestion();
+  });
+
+  /* ---- Nuova partita: torna al setup mantenendo i nomi inseriti ---- */
+  restartBtn.addEventListener("click", () => {
+    gameView.style.display = "none";
+    counter.style.display = "none";
+    setupView.style.display = "flex";
+  });
+</script>
+
+
+<!-- ============================================================
+     WIDGET PUNTEGGIO GLOBALE — visibile in ogni gioco, legge/scrive
+     la stessa chiave localStorage impostata in index.html. Non
+     dipende dalle variabili interne del gioco che lo ospita.
+     Per ogni squadra due numeri ben separati:
+       ⚡ PUNTI MATCH (score)      = i punti della partita in corso;
+          si azzerano ogni volta che si torna al menu dei giochi.
+       🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
+          +1 con "🏁 Termina Partita" a chi ha più punti match,
+          oppure a mano con + / −. Non si azzerano mai da soli.
+     ============================================================ -->
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="shared.js"></script>
+</body>
+</html>
