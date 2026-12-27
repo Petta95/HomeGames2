@@ -9,7 +9,7 @@
 .cp .lg-scritta{ margin:0; font:700 clamp(19px,2.6vw,30px)/1.35 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; text-align:center; } .lg-principale .via{ min-width:200px; margin-top:16px; } .cp .lg-campo .riga{ margin-top:14px; }
 .cp .lg-nota{ margin:12px 0 0; color:var(--testo-2); font-size:16px; text-align:center; } .cp .lg-campo .esito{ min-height:0; margin:12px 0 0; font-size:18px; } .cp .lg-campo .esito:empty{ display:none; }
 .lg-comandi{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
-.lg-campo button,.lg-testo button,.lg-data button{ font-family:var(--font); } .lg-campo .tasto,#sol .tasto,.lg-data .tasto{ min-width:46px; min-height:46px; padding:0 14px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; color:var(--inchiostro); font:600 17px var(--font); cursor:pointer; } .cp .tasto.attivo{ background:var(--accento); border-color:var(--accento); color:#fff; } .cp .tasto:disabled:not(.attivo){ color:var(--testo-2); cursor:default; } .lg-campo .tasto:hover:enabled{ border-color:var(--accento); }
+.lg-campo button,.lg-testo button,.lg-data button{ font-family:var(--font); } .lg-campo .tasto,#sol .tasto,.lg-data .tasto{ min-width:46px; min-height:46px; padding:0 14px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; color:var(--inchiostro); font:600 17px var(--font); cursor:pointer; } .cp .tasto.attivo,.cp #sol .tasto.attivo,.cp .lg-data .tasto.attivo{ background:var(--accento); border-color:var(--accento); color:#fff; } .cp .tasto:disabled:not(.attivo){ color:var(--testo-2); cursor:default; } .lg-campo .tasto:hover:enabled{ border-color:var(--accento); }
 .cp .hg-btn:disabled{ opacity:.45; cursor:default; }
 /* griglie */
 .lg-griglia{ --lato:min(calc((100vw - 32px) / var(--n)),56px); display:grid; grid-template-columns:repeat(var(--n),var(--lato)); width:max-content; margin:0 auto; border:2.5px solid var(--inchiostro); background:#fff; }
@@ -49,3 +49,6 @@
 @media (prefers-reduced-motion:reduce){ .vaso i{ transition:none; } }
 .lg-nono .lato{ word-spacing:4px; }
 body.lg-prova .global-score-widget{ display:none !important; }
+.lg-cappelli{ display:block; width:100%; max-width:440px; margin:0 auto; font-family:var(--font); }
+.lg-carte.frasi{ grid-template-columns:1fr; } .lg-carte.frasi button{ display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:58px; text-align:left; } .lg-carte.frasi b{ font-size:17px; font-weight:500; } .lg-carte.frasi small{ flex:none; min-width:64px; text-align:right; }
+.lg-multipla>div>span{ flex-wrap:wrap; }

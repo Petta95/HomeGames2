@@ -3,7 +3,7 @@
    Prove in logica-prove.js (solo schermo principale), campi di risposta in logica-campi.js. */
 (() => {
   const el = document.getElementById("gioco"), conta = document.getElementById("conta"), esc = HG.esc, $ = i => document.getElementById(i), L = LogicaCampi, VISTE = "hg2:logica-viste";
-  const squadre = HGStanza.squadre, scelta = { modo: "insieme", quante: 10, min: 0 };
+  const squadre = HGStanza.squadre, scelta = { modo: "insieme", gruppo: "tutto", quante: 10, min: 0 };
   const tempo = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   let S = null, orologio = null;
   const leggi = () => { try { const x = JSON.parse(localStorage.getItem(VISTE)); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
@@ -12,12 +12,15 @@
   const resta = () => S.fine ? Math.max(0, Math.ceil((S.fine - Date.now()) / 1000)) : null;
   const solo = () => scelta.modo === "insieme", telefoni = () => scelta.modo === "telefoni";
 
+  const indovinello = p => LOGICA_INDOVINELLI.includes(p.tipo), scelte = () => LOGICA_PROVE.filter(p => scelta.gruppo === "tutto" || indovinello(p) === (scelta.gruppo === "indovinelli"));
+  const totale = () => Math.min(scelta.quante, scelte().length);      // mai più prove di quelle che ci sono
+
   /* ---- scelta della prova: prima le mai viste, e tra queste i tipi non ancora usciti nella partita ---- */
   function pesca(){
-    const tutte = LOGICA_PROVE; let viste = leggi(); const ultimo = S.tipi[S.tipi.length - 1], diverse = tutte.filter(p => p.tipo !== ultimo && !S.usate.includes(p.id));
+    const tutte = scelte(); let viste = leggi(); const ultimo = S.tipi[S.tipi.length - 1], diverse = tutte.filter(p => p.tipo !== ultimo && !S.usate.includes(p.id));
     let c = diverse.filter(p => !viste.includes(p.id));
-    if (!c.length) { if (tutte.every(p => viste.includes(p.id))) { viste = S.usate.slice(); scrivi(viste); } c = diverse.length ? diverse : tutte.filter(p => p.tipo !== ultimo); }
-    if (!c.length) c = tutte;
+    if (!c.length) { if (tutte.every(p => viste.includes(p.id))) { viste = viste.filter(id => !tutte.some(p => p.id === id)).concat(S.usate); scrivi(viste); } c = diverse.length ? diverse : tutte.filter(p => p.tipo !== ultimo); }
+    if (!c.length) c = tutte.filter(p => !S.usate.includes(p.id)); if (!c.length) c = tutte;
     // tra i tipi meno usciti nella partita, a caso: chi ha più prove da vedere esce un po' più spesso, così finiscono insieme
     const volte = t => S.tipi.filter(x => x === t).length, min = Math.min(...c.map(p => volte(p.tipo))), q = c.filter(p => volte(p.tipo) === min), p = q[Math.floor(Math.random() * q.length)];
     S.tipi.push(p.tipo); S.usate.push(p.id); if (!viste.includes(p.id)) scrivi([...viste, p.id]); return p;
@@ -27,22 +30,24 @@
   function setup(){
     inProva(false); ferma(); S = null; conta.hidden = true;
     const gruppo = (k, t, v) => "<h2>" + t + '</h2><div class="scelte" data-k="' + k + '">' + v.map(x => '<button type="button" data-v="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>";
-    el.innerHTML = '<h1>Mettete in moto la testa</h1><p class="sotto">' + new Set(LOGICA_PROVE.map(p => p.tipo)).size + " tipi di prove diverse, una alla volta. Tenete a portata di mano carta e penna.</p>" +
+    el.innerHTML = '<h1>Mettete in moto la testa</h1><p class="sotto">' + LOGICA_PROVE.length + " prove di " + new Set(LOGICA_PROVE.map(p => p.tipo)).size + " tipi, una alla volta. Tenete a portata di mano carta e penna.</p>" +
       gruppo("modo", "Come giocate?", [["insieme", "Insieme"], ["telefoni", "Uno contro uno, con i telefoni"], ["passa", "Uno contro uno, un dispositivo"]]) + '<p class="sotto" id="spiega" style="margin-top:10px"></p>' +
+      gruppo("gruppo", "Che prove volete?", [["tutto", "Tutto"], ["indovinelli", "Solo indovinelli"], ["rompicapi", "Solo griglie e rompicapi"]]) + '<p class="sotto" id="spiega2" style="margin-top:10px"></p>' +
       gruppo("quante", "Quante prove?", [5, 10, 15, 20].map(x => [x, x])) + gruppo("min", "Tempo per prova", [[0, "Senza limite"], [3, "3 minuti"], [5, "5 minuti"], [10, "10 minuti"]]) +
       '<button type="button" class="hg-btn via" id="via">Inizia</button>' + HGStanza.codiceHtml;
     const segna = () => { el.querySelectorAll(".scelte").forEach(g => g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(scelta[g.dataset.k]) === b.dataset.v)));
-      $("spiega").textContent = { insieme: "Uno schermo, una risposta condivisa. Potete riprovare quante volte volete.", telefoni: "Ognuno risponde in segreto dal proprio telefono. Un punto a chi indovina; se indovinano in più, uno extra al più veloce.", passa: "Vi passate il dispositivo: chi risponde non vede la risposta dell'altro. Un punto a chi indovina." }[scelta.modo]; };
-    el.querySelectorAll(".scelte").forEach(g => g.onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; scelta[g.dataset.k] = g.dataset.k === "modo" ? v : +v; segna(); }); segna(); HGStanza.codiceVia();
+      $("spiega").textContent = { insieme: "Uno schermo, una risposta condivisa. Potete riprovare quante volte volete.", telefoni: "Ognuno risponde in segreto dal proprio telefono. Un punto a chi indovina; se indovinano in più, uno extra al più veloce.", passa: "Vi passate il dispositivo: chi risponde non vede la risposta dell'altro. Un punto a chi indovina." }[scelta.modo];
+      const n = scelte().length; $("spiega2").textContent = { tutto: "Storie da ragionare e griglie da riempire, mescolate.", indovinelli: "Cappelli, prigionieri, bugiardi, pirati: " + n + " storie da risolvere ragionando.", rompicapi: "Griglie, codici, circuiti, scacchi, travasi: " + n + " prove da risolvere sullo schermo." }[scelta.gruppo] + (scelta.quante > n ? " Ne giocherete " + n + "." : ""); };
+    el.querySelectorAll(".scelte").forEach(g => g.onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; scelta[g.dataset.k] = typeof scelta[g.dataset.k] === "number" ? +v : v; segna(); }); segna(); HGStanza.codiceVia();
     $("via").onclick = () => telefoni() ? HGStanza.apri({ gioco: "logica", pagina: "logic-games.html", el, inizia: parti, vista, ricevi, cambia: aggiorna, chiudi: setup }) : parti();
   }
   function parti(){
     S = { n: 0, tipi: [], usate: [], fase: "prova", punti: squadre().map(() => 0), risolte: 0, colpo: 0, saltate: 0, aiutiTot: 0, fatte: 0 }; prossima();
   }
   function prossima(){
-    if (S.n >= scelta.quante) return finito();
+    if (S.n >= totale()) return finito();
     S.n++; S.p = pesca(); Object.assign(S, { fase: "prova", aiuti: 0, errori: 0, risposte: {}, tempi: {}, bozza: undefined, fine: 0, chiude: 0 });
-    conta.hidden = false; conta.textContent = S.n + " di " + scelta.quante;
+    conta.hidden = false; conta.textContent = S.n + " di " + totale();
     if (scelta.modo === "passa") { const n = squadre().length; S.giro = Array.from({ length: n }, (_, i) => (i + S.n - 1) % n); S.turno = 0; return copertina(); }
     inizia(); if (telefoni()) TrivialNet.broadcast();
   }
@@ -62,7 +67,7 @@
   const btn = (id, t, cl = "bordo") => '<button type="button" class="hg-btn ' + cl + '" id="' + id + '">' + t + "</button>";
   function copertina(){
     inProva(false); ferma(); const t = squadre()[S.giro[S.turno]];
-    el.innerHTML = '<p class="sotto">Prova ' + S.n + " di " + scelta.quante + '</p><h1>Tocca a <span style="border-bottom:5px solid ' + esc(t.color) + '">' + esc(t.name) + '</span></h1><p class="sotto">Passate il dispositivo. Gli altri non guardano lo schermo.</p>' + (S.n > 1 ? classifica() : "") + '<button type="button" class="hg-btn via" id="via">Mostra la prova</button><div><button type="button" class="testuale" id="chiudi">Chiudi la partita</button></div>';
+    el.innerHTML = '<p class="sotto">Prova ' + S.n + " di " + totale() + '</p><h1>Tocca a <span style="border-bottom:5px solid ' + esc(t.color) + '">' + esc(t.name) + '</span></h1><p class="sotto">Passate il dispositivo. Gli altri non guardano lo schermo.</p>' + (S.n > 1 ? classifica() : "") + '<button type="button" class="hg-btn via" id="via">Mostra la prova</button><div><button type="button" class="testuale" id="chiudi">Chiudi la partita</button></div>';
     $("via").onclick = () => { S.bozza = undefined; inizia(); }; $("chiudi").onclick = chiudi;
   }
   const inProva = x => document.body.classList.toggle("lg-prova", x);      // durante la prova il tabellone non copre il campo
@@ -106,7 +111,7 @@
   }
   function vista(p){
     if (S.fase === "fine") return { fase: "fine", punti: S.punti };
-    const v = { fase: S.fase, n: S.n, tot: scelta.quante, prova: pubblica(S.p), aiuti: S.p.aiuti.slice(0, S.aiuti), resta: S.fase === "prova" ? resta() : null, fatta: p.team in S.risposte, punti: S.punti };
+    const v = { fase: S.fase, n: S.n, tot: totale(), prova: pubblica(S.p), aiuti: S.p.aiuti.slice(0, S.aiuti), resta: S.fase === "prova" ? resta() : null, fatta: p.team in S.risposte, punti: S.punti };
     if (S.fase === "rivela") Object.assign(v, { ok: !!S.esiti[p.team], extra: S.veloce === p.team, sol: L.valoreSol(S.p), perche: S.p.perche });
     return v;
   }
@@ -125,7 +130,7 @@
       const ordine = telefoni() ? q.map((_, i) => i).filter(i => inGioco().includes(i) || chi.includes(i)) : chi;
       alto = "<h1>" + (buoni.length ? buoni.length === ordine.length && buoni.length > 1 ? "Giusta per tutti" : buoni.map(i => esc(q[i].name)).join(" e ") + (buoni.length > 1 ? " hanno" : " ha") + " indovinato" : "Nessuno ha indovinato") + '</h1><div class="lg-risposte">' + ordine.map(i => '<div style="border-color:' + esc(q[i].color) + '"><b>' + esc(q[i].name) + '</b><span class="' + (S.esiti[i] ? "ok" : "no") + '">' + (S.esiti[i] ? "✓ Giusta" : S.risposte[i] == null ? "✗ Nessuna risposta" : "✗ Sbagliata") + "</span><small>" + (S.esiti[i] ? "+1" + (S.veloce === i ? " e +1 più veloce" : "") : "+0") + '</small><div class="lg-data" data-r="' + i + '"></div></div>').join("") + "</div>";
     }
-    el.innerHTML = testa(p, null) + alto + '<div class="lg-foglio"><section class="lg-testo"><h2>Soluzione</h2><div id="sol"></div>' + '</section><section class="lg-perche"><h2>Perché</h2>' + L.testo(p.perche) + (solo() ? "" : classifica()) + '<div class="lg-principale">' + btn("avanti", S.n < scelta.quante ? "Prossima prova" : "Risultato finale", "via") + '</div></section></div><details class="lg-rileggi"><summary>Rileggi la prova</summary><h2>' + esc(p.titolo) + "</h2>" + L.testo(p.testo) + L.figura(p.fig) + '</details><button type="button" class="testuale" id="chiudi">Chiudi la partita</button>';
+    el.innerHTML = testa(p, null) + alto + '<div class="lg-foglio"><section class="lg-testo"><h2>Soluzione</h2><div id="sol"></div>' + '</section><section class="lg-perche"><h2>Perché</h2>' + L.testo(p.perche) + (solo() ? "" : classifica()) + '<div class="lg-principale">' + btn("avanti", S.n < totale() ? "Prossima prova" : "Risultato finale", "via") + '</div></section></div><details class="lg-rileggi"><summary>Rileggi la prova</summary><h2>' + esc(p.titolo) + "</h2>" + L.testo(p.testo) + L.figura(p.fig) + '</details><button type="button" class="testuale" id="chiudi">Chiudi la partita</button>';
     disegnaSol($("sol"), p.in, L.valoreSol(p));
     el.querySelectorAll("[data-r]").forEach(d => { const v = S.risposte[d.dataset.r]; if (v == null) return; const b = L.breve(p.in, v); if (b !== null) d.textContent = b; else if (!S.esiti[d.dataset.r]) L.monta(d, p.in, v, null, "sol"); });
     $("avanti").onclick = prossima; $("chiudi").onclick = chiudi; $("avanti").focus({ preventScroll: true }); window.scrollTo(0, 0); if (telefoni()) TrivialNet.broadcast();

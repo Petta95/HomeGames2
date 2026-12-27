@@ -47,6 +47,16 @@
 
   /* ---- figure che accompagnano il testo ---- */
   const FIG = {
+    // persone in fila davanti a un muro: p = lettera + cappello (b bianco, n nero, ? ignoto); la prima è al di là del muro
+    cappelli: f => {
+      const uno = (t, i) => { const k = t[1], x = i ? 122 + (i - 1) * 66 : 40, y = 150 - Math.max(0, i - 1) * 26, v = i ? -1 : 1, buio = k === "n";
+        return (i > 1 ? '<path d="M' + (x - 33) + " " + y + "h66V152h-66z" + '" fill="var(--pesca)" stroke="var(--inchiostro)" stroke-width="2"/>' : "") +
+          '<path d="M' + (x - 17) + " " + y + "v-22a17 17 0 0 1 34 0v22z" + '" fill="var(--accento)"/><text x="' + x + '" y="' + (y - 9) + '" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">' + esc(t[0]) + "</text>" +
+          '<circle cx="' + x + '" cy="' + (y - 52) + '" r="14" fill="var(--albicocca)"/><path d="M' + (x + v * 12) + " " + (y - 55) + "l" + v * 8 + ' 5l' + -v * 8 + ' 4z" fill="var(--albicocca)"/><circle cx="' + (x + v * 6) + '" cy="' + (y - 54) + '" r="2.2" fill="var(--inchiostro)"/>' +
+          '<path d="M' + (x - 21) + " " + (y - 61) + "h42M" + (x - 13) + " " + (y - 62) + "v-24h26v24z" + '" fill="' + (buio ? "var(--inchiostro)" : "#fff") + '" stroke="var(--inchiostro)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"' + (k === "?" ? ' stroke-dasharray="4 5"' : "") + "/>" + (k === "?" ? '<text x="' + x + '" y="' + (y - 67) + '" text-anchor="middle" fill="var(--inchiostro)" font-size="18" font-weight="700">?</text>' : ""); };
+      const nome = { b: "cappello bianco", n: "cappello nero", "?": "cappello ignoto" };
+      return '<svg class="lg-cappelli" viewBox="0 0 300 158" role="img" aria-label="Da sinistra: ' + f.p.map((t, i) => esc(t[0]) + ", " + nome[t[1]] + (i ? "" : ", poi un muro")).join("; ") + '. B, C e D guardano verso il muro, su gradini sempre più alti."><path d="M4 152H296" stroke="var(--inchiostro)" stroke-width="3" stroke-linecap="round"/><path d="M72 22h16v130H72z" fill="var(--testo-2)"/><path d="M72 48h16M72 74h16M72 100h16M72 126h16" stroke="var(--pesca-chiara)" stroke-width="2"/>' + f.p.map(uno).join("") + "</svg>";
+    },
     testo: f => '<pre class="lg-scritta">' + esc(f.t) + "</pre>",
     matrice: f => '<div class="lg-matrice" role="img" aria-label="Tabella tre per tre, l\'ultima figura manca">' + f.c.map(t => "<span>" + tassello(t) + "</span>").join("") + "<span><b>?</b></span></div>",
     celle: f => '<div class="lg-griglia lg-mini" style="--n:' + f.n + '">' + [...f.m].map(x => '<span class="lg-c' + (x === "1" ? " pieno" : "") + '"></span>').join("") + "</div>",
@@ -61,6 +71,7 @@
   };
 
   /* ---- campi: vuoto(c), html(c, v, u, fermo), tocca(c, v, u, azione, i) → nuovo valore, pronto(c, v) ---- */
+  const opzDi = (c, i) => Array.isArray(c.opz[0]) ? c.opz[i] : c.opz;      // multipla: opzioni comuni, oppure un elenco per ogni voce
   const C = {
     griglia: {
       vuoto: c => c.dati, pronto: (c, v) => !v.includes("."),
@@ -175,12 +186,12 @@
     },
     multipla: {
       vuoto: c => c.voci.map(() => -1), pronto: (c, v) => !v.includes(-1),
-      html: (c, v, u, fermo) => '<div class="lg-multipla">' + c.voci.map((n, i) => '<div role="group" aria-label="' + esc(n) + '"><b>' + esc(n) + "</b><span>" + c.opz.map((o, k) => pul("dire", i + "-" + k, esc(o), "tasto" + (v[i] === k ? " attivo" : ""), 'aria-pressed="' + (v[i] === k) + '"' + (fermo ? " disabled" : ""))).join("") + "</span></div>").join("") + "</div>",
+      html: (c, v, u, fermo) => '<div class="lg-multipla">' + c.voci.map((n, i) => '<div role="group" aria-label="' + esc(n) + '"><b>' + esc(n) + "</b><span>" + opzDi(c, i).map((o, k) => pul("dire", i + "-" + k, esc(o), "tasto" + (v[i] === k ? " attivo" : ""), 'aria-pressed="' + (v[i] === k) + '"' + (fermo ? " disabled" : ""))).join("") + "</span></div>").join("") + "</div>",
       tocca(c, v, u, a, i){ const [x, k] = i.split("-").map(Number); return v.map((z, j) => j === x ? k : z); }
     },
     spunte: {
       vuoto: c => c.voci.map(() => 0), pronto: (c, v) => v.includes(1),
-      html: (c, v, u, fermo) => '<div class="lg-carte">' + c.voci.map((n, i) => pul("gira", i, "<b>" + esc(n) + "</b><small>" + (v[i] ? "✓ da girare" : "&nbsp;") + "</small>", v[i] ? "attivo" : "", 'aria-pressed="' + !!v[i] + '"' + (fermo ? " disabled" : ""))).join("") + "</div>",
+      html: (c, v, u, fermo) => '<div class="lg-carte' + (c.frasi ? " frasi" : "") + '">' + c.voci.map((n, i) => pul("gira", i, "<b>" + esc(n) + "</b><small>" + (v[i] ? c.frasi ? "✓ scelta" : "✓ da girare" : "&nbsp;") + "</small>", v[i] ? "attivo" : "", 'aria-pressed="' + !!v[i] + '"' + (fermo ? " disabled" : ""))).join("") + "</div>",
       tocca: (c, v, u, a, i) => v.map((z, j) => j === +i ? 1 - z : z)
     },
     scelta: {
@@ -237,10 +248,10 @@
       case "nim": return "Togliere " + v[1] + (c.mucchi.length > 1 ? " dal mucchio da " + c.mucchi[v[0]] : "");
       case "codice": return v; case "scacchi": return v.slice(0, 2) + " → " + v.slice(2);
       case "ordine": return v.map(i => c.voci[i]).join(", ");
-      case "spunte": return c.voci.filter((_, i) => v[i]).join(", ");
+      case "spunte": return c.frasi ? null : c.voci.filter((_, i) => v[i]).join(", ");
       case "circuito": return "Accesi: " + ([...v].map((x, i) => x === "1" ? i + 1 : "").filter(Boolean).join(", ") || "nessuno");
       case "fiammiferi": return daBit(c.eq, v).replace("-", "−");
-      case "multipla": return c.voci.map((n, i) => n + ": " + c.opz[v[i]].toLowerCase()).join(", ");
+      case "multipla": return c.voci.map((n, i) => n.replace(/\?$/, "") + ": " + (Array.isArray(c.opz[0]) ? opzDi(c, i)[v[i]] : c.opz[v[i]].toLowerCase())).join(", ");
       default: return null;
     }
   }

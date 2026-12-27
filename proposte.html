@@ -20,7 +20,7 @@ main{ padding-top:32px; padding-bottom:56px; }
 </style>
 </head>
 <body class="hg" data-pagina="proposte">
-<main class="hg-larga"><h1>Proponi un'idea</h1><p style="margin:0;max-width:62ch">Per una domanda di un gioco preciso usa il pulsante Proponi dentro quel gioco. Qui puoi raccontare un gioco nuovo o migliorare il sito.</p>
+<main class="hg-larga"><h1>Proponi un'idea</h1><p style="margin:0;max-width:62ch">Per una domanda di un gioco preciso usa il pulsante Proponi dentro quel gioco. Qui puoi raccontare un gioco nuovo o migliorare il sito. Le proposte arrivano a chi cura il sito; una copia resta su questo dispositivo.</p>
 <div class="due"><div id="modulo" style="flex:1 1 400px"></div>
 <section class="elenco"><h2>Proposte su questo dispositivo</h2><p id="quante" style="margin:0 0 12px;color:var(--testo-2)"></p><div class="hg-scelte"><button type="button" id="copia">Copia per Claude</button><button type="button" id="scarica">Scarica il file</button></div><p id="esito" role="status" style="margin:8px 0 0"></p><ul id="lista"></ul></section></div></main>
 <script src="js/config.js"></script>
@@ -35,7 +35,7 @@ main{ padding-top:32px; padding-bottom:56px; }
   function disegna(){ const l = HGProposte.leggi().reverse();
     $("quante").textContent = l.length ? (l.length === 1 ? "1 proposta salvata." : l.length + " proposte salvate.") : "Ancora nessuna proposta.";
     $("copia").disabled = $("scarica").disabled = !l.length;
-    $("lista").innerHTML = l.map(p => `<li><div>${HG.esc(p.testo)}<small>${HG.esc(nome(p.gioco))} · ${HG.esc(p.tipo)}${p.nome ? " · " + HG.esc(p.nome) : ""} · ${new Date(p.quando).toLocaleDateString("it-IT")}${p.inviata ? " · inviata" : ""}</small></div><button type="button" data-id="${HG.esc(p.id)}">Elimina</button></li>`).join(""); }
+    $("lista").innerHTML = l.map(p => `<li><div>${HG.esc(p.testo)}<small>${HG.esc(nome(p.gioco))} · ${HG.esc(p.tipo)}${p.nome ? " · " + HG.esc(p.nome) : ""} · ${new Date(p.quando).toLocaleDateString("it-IT")}${p.inviata ? " · inviata" : " · in attesa di invio"}</small></div><button type="button" data-id="${HG.esc(p.id)}">Elimina</button></li>`).join(""); }
   const testo = () => "# Proposte HomeGames\n\n" + HGProposte.leggi().map(p => `- [${p.gioco}] ${p.tipo}${p.nome ? " (" + p.nome + ")" : ""}, ${p.quando.slice(0, 10)}: ${p.testo.replace(/\s*\n\s*/g, " / ")}`).join("\n") + "\n";
   $("copia").onclick = async () => { try { await navigator.clipboard.writeText(testo()); $("esito").textContent = "Copiate: incollale in una chat con Claude."; } catch(e) { $("esito").textContent = "Copia non riuscita: usa Scarica il file."; } };
   $("scarica").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo()], { type: "text/markdown" })); a.download = "proposte-homegames.md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };

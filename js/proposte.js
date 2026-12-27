@@ -13,7 +13,7 @@
       const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
       const j = await r.json();
       if (!j.ok) throw new Error(j.errore || "rifiutata");
-      segna(p.id); return "inviata";
+      segna(p.id); dispatchEvent(new CustomEvent("hg-proposta")); return "inviata";
     } catch(e){ return "in attesa"; }
   }
   async function aggiungi({ gioco, tipo, testo, nome }){
