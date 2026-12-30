@@ -2,7 +2,7 @@
    Host: HGStanza.apri({gioco, pagina, el, inizia, vista(player), ricevi(player, msg), cambia(), chiudi})
    Telefono: HGStanza.entra({gioco, pagina, codice, el, disegna(v, manda)}) */
 (() => {
-  const esc = HG.esc, squadre = () => { const d = HGSquadre.leggi(); return d.teams.slice(0, d.count).map(t => ({ name: t.name, color: t.color })); };
+  const esc = HG.esc, squadre = HGSquadre.attive;
   const rete = o => TrivialNet.configure({ prefix: "homegames2-" + o.gioco + "-v1-", play: o.pagina });
   const pronti = () => TrivialNet.players().filter(p => p.team !== null && p.online);
   function apri(o){
@@ -50,6 +50,5 @@
   // modulo "Hai un codice?" da mettere in fondo alla schermata iniziale
   const codiceHtml = '<form class="nomi" id="entra"><input maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Hai un codice?" aria-label="Codice della partita"><button class="hg-btn bordo">Entra</button></form>';
   const codiceVia = () => { document.getElementById("entra").onsubmit = e => { e.preventDefault(); const k = TrivialNet.cleanCode(e.target.firstChild.value); if (k.length === 4) location.search = "?r=" + k; }; };
-  const punti = (i, n) => { const d = HGSquadre.leggi(); if (!d.teams[i]) return; d.teams[i].score = (Number(d.teams[i].score) || 0) + n; HGSquadre.scrivi(d); window.renderGlobalScoreWidget && renderGlobalScoreWidget(); };
-  window.HGStanza = { apri, entra, squadre, pronti, codiceHtml, codiceVia, punti, invito: TrivialNet.cleanCode(new URLSearchParams(location.search).get("r")) };
+  window.HGStanza = { apri, entra, squadre, pronti, codiceHtml, codiceVia, punti: HGSquadre.punti, invito: TrivialNet.cleanCode(new URLSearchParams(location.search).get("r")) };
 })();

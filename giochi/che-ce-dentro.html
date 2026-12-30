@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Che c'è dentro? — HomeGames</title>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../css/coppia.css">
+<link rel="stylesheet" href="../css/chi-ce.css">
+<script src="../js/suoni.js"></script>
+</head>
+<body class="in-gioco" data-gioco="che-ce-dentro">
+<nav class="navbar"><span class="nav-title">Che c'è dentro?</span><span class="nav-counter" id="conta" hidden></span></nav>
+<main class="cp cc-pagina cibo" id="gioco"></main>
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="che-ce-dentro-dati.js"></script>
+<script>
+  // motore in chi-ce.js, piatti in che-ce-dentro-dati.js
+  CHICE = {
+    id: "che-ce-dentro", cartella: "assets/img/che-ce-dentro/", uno: "Foto", posti: "ricetta",
+    titolo: "Che c'è dentro?", sotto: "Un piatto o un cocktail e 20 ingredienti: trovate quelli veri. Uno giusto vale un punto e potete continuare. Un intruso e tocca agli altri.",
+    giusti: n => "Trovate " + n + " ingredienti", trovato: "c'è!", mancava: n => n === 1 ? "Mancava un ingrediente" : "Mancavano " + n + " ingredienti",
+    gruppi: [["tutti", "Tutto il menù"], ["italia", "Piatti italiani"], ["mondo", "Piatti dal mondo"], ["dolci", "Dolci"], ["salse", "Salse"], ["cocktail", "Cocktail"]],
+    voci: CIBO_DATI, nomeCrediti: "Foto, autori e licenze",
+    crediti: "<p>Foto da Wikimedia Commons, ridimensionate e in parte ritagliate. Ogni foto resta sotto la sua licenza.</p><ul>" +
+      CIBO_DATI.map(v => '<li><a href="' + HG.esc(v.foto[3]) + '" target="_blank" rel="noopener">' + HG.esc(v.n) + "</a>: " + HG.esc(v.foto[0]) + ", " + (v.foto[2] ? '<a href="' + HG.esc(v.foto[2]) + '" target="_blank" rel="noopener">' + HG.esc(v.foto[1]) + "</a>" : HG.esc(v.foto[1])) + "</li>").join("") + "</ul>"
+  };
+</script>
+<script src="chi-ce.js"></script>
+</body>
+</html>

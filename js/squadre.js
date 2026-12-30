@@ -9,6 +9,9 @@
   }
   function scrivi(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
   function azzeraMatch(){ const d = leggi(); d.teams.forEach(t => t.score = 0); scrivi(d); }
-  window.HGSquadre = { leggi, scrivi, nuova, azzeraMatch, MAX: 6 };
+  const attive = () => { const d = leggi(); return d.teams.slice(0, d.count).map(t => ({ name: t.name, color: t.color })); };
+  // aggiunge n punti match alla squadra i e aggiorna il tabellone (che suona da solo)
+  function punti(i, n){ const d = leggi(); if (!d.teams[i]) return; d.teams[i].score = (Number(d.teams[i].score) || 0) + n; scrivi(d); if (window.renderGlobalScoreWidget) renderGlobalScoreWidget(); }
+  window.HGSquadre = { leggi, scrivi, nuova, azzeraMatch, attive, punti, MAX: 6 };
   leggi();                                    // alla prima visita crea le due squadre
 })();

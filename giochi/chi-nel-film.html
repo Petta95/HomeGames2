@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi c'era nel film? — HomeGames</title>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../css/coppia.css">
+<link rel="stylesheet" href="../css/chi-ce.css">
+<script src="../js/suoni.js"></script>
+</head>
+<body class="in-gioco" data-gioco="chi-nel-film">
+<nav class="navbar"><span class="nav-title">Chi c'era nel film?</span><span class="nav-counter" id="conta" hidden></span></nav>
+<main class="cp cc-pagina film" id="gioco"></main>
+<div id="globalScoreWidget" class="global-score-widget"></div>
+<link rel="stylesheet" href="../css/punti.css">
+<script src="../js/squadre.js"></script>
+<script src="../js/punti.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/giochi.js"></script>
+<script src="../js/icone.js"></script>
+<script src="../js/proposte.js"></script>
+<script src="../js/site.js"></script>
+<script src="chi-nel-film-dati.js"></script>
+<script>
+  // motore in chi-ce.js, film in chi-nel-film-dati.js
+  CHICE = {
+    id: "chi-nel-film", cartella: "assets/img/chi-nel-film/", uno: "Locandina", posti: "biglietti",
+    titolo: "Chi c'era nel film?", sotto: "Una locandina e 20 nomi: solo 5 sono nel cast. Un nome giusto vale un punto e potete continuare. Uno sbagliato e tocca agli altri.",
+    giusti: n => "Trovate i " + n + " attori", trovato: "c'era!", mancava: n => n === 1 ? "Mancava un attore" : "Mancavano " + n + " attori",
+    gruppi: [["tutti", "Tutti i film"], ["italiani", "Italiani"], ["classici", "Classici fino agli anni '70"], ["8090", "Anni '80 e '90"], ["2000", "Dal 2000 a oggi"]],
+    voci: FILM_DATI, nomeCrediti: "Locandine e fonti",
+    crediti: "<p>Le locandine sono dei rispettivi titolari (case di produzione e distribuzione, autori). Sono usate a bassa risoluzione solo per riconoscere il film, ritagliate o con i nomi degli attori coperti. Cast controllati su Wikipedia e Wikidata. Fonte di ogni immagine:</p><ul>" +
+      FILM_DATI.map(f => '<li><a href="https://en.wikipedia.org/wiki/File:' + HG.esc(f.loc) + '" target="_blank" rel="noopener">' + HG.esc(f.n) + "</a> (" + f.s + ")</li>").join("") + "</ul>"
+  };
+</script>
+<script src="chi-ce.js"></script>
+</body>
+</html>
