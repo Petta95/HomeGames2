@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Indovina Chi — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   body.theme-guess{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   .ic-head{ text-align: center; padding: 10px 20px 6px; }
   .ic-title{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.8rem); text-transform: uppercase; letter-spacing: 1px;
-    background: linear-gradient(90deg, #2e7d32, #c9410c, #c9410c); -webkit-background-clip: text; background-clip: text; color: transparent;
+    background: linear-gradient(90deg, var(--giusto), var(--accento), var(--accento)); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .ic-sub{ color: var(--text-muted); margin-top: 8px; font-size: clamp(1rem, 2vw, 1.15rem); }
   .ic-grid{
@@ -31,8 +33,8 @@
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
   }
   .sec:hover{ transform: translateY(-6px); border-color: var(--c); box-shadow: 0 18px 45px -12px var(--c); }
-  .sec-img{ height: 190px; background: #fff center/cover no-repeat; position: relative; }
-  .sec-img::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #fff); }
+  .sec-img{ height: 190px; background: var(--bianco) center/cover no-repeat; position: relative; }
+  .sec-img::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--bianco)); }
   .sec-img .q{
     position: absolute; z-index: 1; right: 14px; top: 12px; font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.4rem;
     width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--c); color: #fff;
@@ -51,7 +53,7 @@
     width: min(820px, calc(100% - 44px)); margin: 22px auto 0; text-align: center; color: var(--text-muted); line-height: 1.6;
     background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 14px 20px;
   }
-  .how strong{ color: #2e1a12; }
+  .how strong{ color: var(--inchiostro); }
   /* modalità: classica (il master guarda chi grida prima) o Kahoot (si prenota dal telefono) */
   .mode{
     width: min(820px, calc(100% - 44px)); margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px;
@@ -60,7 +62,7 @@
   .mode .lab{ font-family: 'Rubik', sans-serif; font-weight: 800; }
   .seg{ display: inline-flex; border-radius: 999px; border: 1px solid var(--glass-border); overflow: hidden; }
   .seg button{ font: 800 .95rem 'Rubik', sans-serif; padding: 8px 18px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; }
-  .seg button.on{ background: var(--accent); color: #fff; }
+  .seg button.on{ background: var(--accent); color: var(--su-accento); }
   .mode .note{ flex-basis: 100%; text-align: center; color: var(--text-muted); font-size: .9rem; line-height: 1.45; }
 </style>
 <script src="../js/suoni.js"></script>

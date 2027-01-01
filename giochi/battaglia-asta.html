@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Battaglia all'Asta — HomeGames</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -21,17 +23,17 @@
           body: ['Rubik', 'sans-serif'],
         },
         colors: {
-          white: '#2e1a12',  // le classi *-white del vecchio tema scuro diventano inchiostro
-          'bg-deep': '#ffffff',
-          'bg-panel': '#fff5ec',
-          'cyan-neon': '#c9410c',
-          'pink-neon': '#0f6e74',
-          'gold-neon': '#a93407',
+          white: 'rgb(var(--inchiostro-rgb) / <alpha-value>)',  // le classi *-white del vecchio tema scuro diventano inchiostro
+          'bg-deep': 'var(--sfondo)',
+          'bg-panel': 'var(--pesca-chiara)',
+          'cyan-neon': 'rgb(var(--accento-rgb) / <alpha-value>)',
+          'pink-neon': 'rgb(var(--petrolio-rgb) / <alpha-value>)',
+          'gold-neon': 'rgb(var(--accento-scuro-rgb) / <alpha-value>)',
         },
         boxShadow: {
-          'glow-cyan': '0 8px 24px -10px rgba(46,26,18,.4)',
-          'glow-pink': '0 8px 24px -10px rgba(46,26,18,.4)',
-          'glow-gold': '0 8px 24px -10px rgba(46,26,18,.4)',
+          'glow-cyan': '0 8px 24px -10px rgb(var(--ombra-rgb) / .4)',
+          'glow-pink': '0 8px 24px -10px rgb(var(--ombra-rgb) / .4)',
+          'glow-gold': '0 8px 24px -10px rgb(var(--ombra-rgb) / .4)',
         }
       }
     }
@@ -41,12 +43,12 @@
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
 <style>
-  html, body{ background:#fff; font-family:'Rubik', sans-serif; overflow-x:hidden; }
+  html, body{ background:var(--sfondo); font-family:'Rubik', sans-serif; overflow-x:hidden; }
   .font-display{ font-family:'Rubik', sans-serif; }
 
   ::-webkit-scrollbar{ width:8px; height:8px; }
   ::-webkit-scrollbar-track{ background:transparent; }
-  ::-webkit-scrollbar-thumb{ background:#ffe9d6; border-radius:10px; }
+  ::-webkit-scrollbar-thumb{ background:var(--pesca); border-radius:10px; }
 
   .bg-blobs span{
     position:absolute; border-radius:50%; filter:blur(100px); opacity:0.28;
@@ -59,27 +61,27 @@
   }
 
   .glass{
-    background: #fff;
-    border: 1px solid #f0ddcd;
+    background: var(--bianco);
+    border: 1px solid var(--linea);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
 
   .team-slot{
     flex:1 1 0; min-width:0; min-height:0; border-radius:10px;
-    border:2px dashed #f0ddcd;
+    border:2px dashed var(--linea);
     display:flex; align-items:center; justify-content:center;
-    background:#fff; overflow:hidden; cursor:default;
+    background:var(--bianco); overflow:hidden; cursor:default;
   }
   .team-slot.filled{ border-style:solid; cursor:zoom-in; }
   .team-slot img{ width:100%; height:100%; object-fit:cover; }
 
   .item-fallback{
     width:100%; height:100%; display:flex; align-items:center; justify-content:center;
-    background: radial-gradient(circle at 30% 20%, #fff5ec, transparent 60%), #fff;
+    background: radial-gradient(circle at 30% 20%, var(--pesca-chiara), transparent 60%), var(--bianco);
   }
 
-  .dream-scene-wrap{ border-radius:14px; overflow:hidden; border:1px solid #f0ddcd; }
+  .dream-scene-wrap{ border-radius:14px; overflow:hidden; border:1px solid var(--linea); }
   .dream-scene-wrap svg{ display:block; }
   .dream-scene-caption{ text-align:center; font-weight:800; font-size:0.85rem; margin-top:6px; }
 
@@ -88,11 +90,11 @@
      reali della foto, cosi' le immagini verticali non lasciano grandi bordi bianchi. */
   .main-item-frame{
     position:relative; max-width:100%; max-height:100%; border-radius:18px; overflow:hidden;
-    background:#f4f5fa; display:flex; align-items:center; justify-content:center;
+    background:var(--pesca-chiara,#f4f5fa); display:flex; align-items:center; justify-content:center;
     cursor:zoom-in; margin:auto;
   }
   .main-item-frame img{ display:block; width:100%; height:100%; object-fit:contain; }
-  .main-item-frame .item-fallback{ background: radial-gradient(circle at 30% 20%, #fff5ec, transparent 60%), #e9ebf5; }
+  .main-item-frame .item-fallback{ background: radial-gradient(circle at 30% 20%, var(--pesca-chiara), transparent 60%), var(--bianco); }
   .main-item-frame .item-fallback span{ font-size: clamp(3.5rem, 12vw, 7rem); }
   .zoom-hint{
     position:absolute; bottom:8px; right:8px; opacity:0.85;
@@ -102,10 +104,10 @@
   }
   .price-badge{
     position:absolute; bottom:2px; right:2px;
-    background:#c9410c; color:#fff; font-family:'Rubik', sans-serif;
+    background:var(--accento); color:var(--su-accento); font-family:'Rubik', sans-serif;
     font-size:0.62rem; font-weight:800; line-height:1;
     padding:2.5px 5px; border-radius:6px;
-    box-shadow:0 1px 4px rgba(46,26,18,0.088);
+    box-shadow:0 1px 4px rgb(var(--ombra-rgb) / 0.088);
     pointer-events:none;
   }
 
@@ -118,18 +120,18 @@
   }
 
   /* Scene dei giocatori (immagine della categoria + polaroid degli elementi vinti) */
-  .scene-frame{ display:block; width:100%; border-radius:12px; overflow:hidden; background:#fff; cursor:zoom-in; position:relative; }
+  .scene-frame{ display:block; width:100%; border-radius:12px; overflow:hidden; background:var(--bianco); cursor:zoom-in; position:relative; }
   .scene-frame canvas{ display:block; width:100%; height:auto; }
-  .calib-rect{ position:absolute; border:2px solid #c9410c; background:rgba(201,65,12,0.126); pointer-events:none; }
-  .calib-rect span{ position:absolute; top:2px; left:4px; font:800 14px Rubik,sans-serif; color:#2e1a12; text-shadow:none; }
+  .calib-rect{ position:absolute; border:2px solid var(--accento); background:rgb(var(--accento-rgb) / 0.126); pointer-events:none; }
+  .calib-rect span{ position:absolute; top:2px; left:4px; font:800 14px Rubik,sans-serif; color:var(--inchiostro); text-shadow:none; }
 
   .cat-card{ transition: all .2s ease; }
-  .cat-card:hover{ border-color: rgba(201,65,12,0.6); transform: translateY(-2px); }
+  .cat-card:hover{ border-color: rgb(var(--accento-rgb) / 0.6); transform: translateY(-2px); }
   .cat-section-title{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.95rem;
-    color: rgba(46,26,18,0.75); margin: 0 0 10px 4px; letter-spacing: 0.02em;
+    color: rgb(var(--inchiostro-rgb) / 0.75); margin: 0 0 10px 4px; letter-spacing: 0.02em;
   }
-  .cat-card.selected{ border-color:#c9410c; box-shadow:0 0 25px -6px rgba(46,26,18,0.132); background:rgba(201,65,12,0.056); }
+  .cat-card.selected{ border-color:var(--accento); box-shadow:0 0 25px -6px rgb(var(--ombra-rgb) / 0.132); background:rgb(var(--accento-rgb) / 0.056); }
 
   .bid-btn:active{ transform:scale(0.94); }
 
@@ -137,7 +139,7 @@
   @keyframes pulseOffer{ 0%{ transform:scale(1);} 50%{ transform:scale(1.12);} 100%{ transform:scale(1);} }
 
   .modal-overlay{
-    position:fixed; inset:0; background:rgba(46,26,18,0.55);
+    position:fixed; inset:0; background:rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;
     z-index:1000; padding:20px; opacity:0; pointer-events:none; transition:opacity .25s ease;
   }
@@ -151,10 +153,10 @@
 <body class="in-gioco text-white min-h-screen relative" data-gioco="battaglia-asta" data-pieno>
 
 <!-- Sfondo animato -->
-<div class="bg-blobs fixed inset-0 -z-10 overflow-hidden" style="background:radial-gradient(circle at 20% 20%, #fff 0%, #fff 55%);">
-  <span style="width:480px;height:480px;background:#c9410c;top:-10%;left:-10%;animation-duration:24s;"></span>
-  <span style="width:520px;height:520px;background:#c9410c;bottom:-15%;right:-10%;animation-duration:28s;animation-delay:-6s;"></span>
-  <span style="width:360px;height:360px;background:#c9410c;top:45%;left:55%;animation-duration:22s;animation-delay:-3s;"></span>
+<div class="bg-blobs fixed inset-0 -z-10 overflow-hidden" style="background:radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bianco) 55%);">
+  <span style="width:480px;height:480px;background:var(--accento);top:-10%;left:-10%;animation-duration:24s;"></span>
+  <span style="width:520px;height:520px;background:var(--accento);bottom:-15%;right:-10%;animation-duration:28s;animation-delay:-6s;"></span>
+  <span style="width:360px;height:360px;background:var(--accento);top:45%;left:55%;animation-duration:22s;animation-delay:-3s;"></span>
 </div>
 
 <!-- NAVBAR -->
@@ -184,20 +186,20 @@
       <li>Quando un giocatore arriva a <strong class="text-white">5 elementi</strong>, l'altro è <strong class="text-gold-neon">obbligato</strong> a prendere gli elementi successivi, uno dopo l'altro e gratis, senza poter passare, finché non arriva anche lui a 5.</li>
       <li>La partita finisce <strong class="text-white">solo quando entrambi hanno 5 elementi</strong>: a quel punto si apre il <strong class="text-white">Resoconto Finale</strong>. Confrontate le rose e votate ad alta voce il vincitore della manche. Il punteggio si accumula per le sfide successive. Clicca su un'immagine in qualsiasi momento per vederla a schermo intero.</li>
     </ol>
-    <button id="closeInfoBtn" class="mt-6 w-full py-3 rounded-xl bg-gold-neon text-[#ffffff] font-display font-bold hover:brightness-110 transition">Ho Capito, si Gioca! ▶</button>
+    <button id="closeInfoBtn" class="mt-6 w-full py-3 rounded-xl bg-gold-neon text-[color:var(--su-accento)] font-display font-bold hover:brightness-110 transition">Ho Capito, si Gioca! ▶</button>
   </div>
 </div>
 
 <!-- MODALE ZOOM IMMAGINE -->
 <div class="modal-overlay" id="zoomModal">
   <div class="modal-card relative max-w-2xl w-full">
-    <button id="closeZoomBtn" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#ffffff] text-[#2e1a12] flex items-center justify-center shadow-lg text-lg font-bold z-10">✕</button>
-    <div class="rounded-2xl overflow-hidden bg-[#ffffff] flex items-center justify-center" style="max-height:80vh;">
+    <button id="closeZoomBtn" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[color:var(--bianco)] text-[color:var(--inchiostro)] flex items-center justify-center shadow-lg text-lg font-bold z-10">✕</button>
+    <div class="rounded-2xl overflow-hidden bg-[color:var(--bianco)] flex items-center justify-center" style="max-height:80vh;">
       <img id="zoomImg" src="" alt="" style="max-width:100%;max-height:80vh;object-fit:contain;">
     </div>
     <p id="zoomCaption" class="text-center font-display font-bold text-lg mt-3"></p>
     <div class="flex justify-center mt-2">
-      <a id="zoomDownloadBtn" href="#" download class="hidden font-display font-bold text-sm px-5 py-2 rounded-full bg-gold-neon text-[#ffffff] hover:brightness-110 transition">⬇️ Scarica</a>
+      <a id="zoomDownloadBtn" href="#" download class="hidden font-display font-bold text-sm px-5 py-2 rounded-full bg-gold-neon text-[color:var(--su-accento)] hover:brightness-110 transition">⬇️ Scarica</a>
     </div>
   </div>
 </div>
@@ -248,7 +250,7 @@
 <main id="calibView" class="hidden max-w-6xl mx-auto px-4 pb-16 pt-2 flex flex-col gap-3">
   <h2 class="font-display font-black text-2xl text-gold-neon">🎯 Calibrazione degli spazi</h2>
   <div class="flex flex-wrap gap-2 items-center">
-    <select id="calibCat" class="glass rounded-xl px-3 py-2 text-sm bg-[#fff5ec]"></select>
+    <select id="calibCat" class="glass rounded-xl px-3 py-2 text-sm bg-[color:var(--pesca-chiara)]"></select>
     <button id="calibUndo" class="glass rounded-full px-4 py-2 text-sm font-bold">↶ Annulla ultimo</button>
     <button id="calibReset" class="glass rounded-full px-4 py-2 text-sm font-bold">Ricomincia</button>
     <button id="calibLoad" class="glass rounded-full px-4 py-2 text-sm font-bold">Carica spazi attuali</button>
@@ -259,7 +261,7 @@
     <div id="calibRects" class="absolute inset-0"></div>
   </div>
   <div class="flex gap-2 items-start">
-    <textarea id="calibOut" readonly rows="3" class="flex-1 glass rounded-xl p-2 text-xs font-mono bg-[#fff5ec]"></textarea>
+    <textarea id="calibOut" readonly rows="3" class="flex-1 glass rounded-xl p-2 text-xs font-mono bg-[color:var(--pesca-chiara)]"></textarea>
     <button id="calibCopy" class="glass rounded-full px-4 py-2 text-sm font-bold">Copia</button>
   </div>
   <p class="text-white/75 text-sm">Anteprima con le polaroid dei primi 5 elementi:</p>
@@ -272,7 +274,7 @@
   <div id="auctionGrid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(380px,1fr)_minmax(0,1.15fr)] gap-2 sm:gap-3 flex-1 min-h-0">
 
     <!-- Scena Giocatore 1 (sinistra): si riempie con le polaroid degli elementi vinti -->
-    <div class="order-2 lg:order-1 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:#c9410c;">
+    <div class="order-2 lg:order-1 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:var(--accento);">
       <div class="flex items-center justify-between gap-2 px-1">
         <span id="boardNameA" class="font-display font-bold text-cyan-neon truncate text-sm sm:text-base"></span>
         <div class="flex items-baseline gap-1.5 shrink-0">
@@ -315,10 +317,10 @@
         </div>
 
         <div class="w-full grid grid-cols-2 gap-2">
-          <button id="assignABtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-cyan-neon text-[#ffffff] hover:brightness-110 transition shadow-glow-cyan disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
+          <button id="assignABtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-cyan-neon text-[color:var(--su-accento)] hover:brightness-110 transition shadow-glow-cyan disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
             Aggiudica a <span id="assignANameLabel"></span>
           </button>
-          <button id="assignBBtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-pink-neon text-[#ffffff] hover:brightness-110 transition shadow-glow-pink disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
+          <button id="assignBBtn" class="font-display font-extrabold py-2 sm:py-2.5 px-2 text-sm rounded-xl bg-pink-neon text-[color:var(--su-accento)] hover:brightness-110 transition shadow-glow-pink disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none">
             Aggiudica a <span id="assignBNameLabel"></span>
           </button>
           <button id="passBtn" class="col-span-2 font-display font-bold py-1.5 sm:py-2 text-sm rounded-xl glass text-white/70 hover:text-white transition disabled:opacity-30 disabled:cursor-not-allowed">
@@ -331,7 +333,7 @@
     </div>
 
     <!-- Scena Giocatore 2 (destra): si riempie con le polaroid degli elementi vinti -->
-    <div class="order-3 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:#0f6e74;">
+    <div class="order-3 glass rounded-2xl p-2 sm:p-2.5 border-t-4 flex flex-col gap-2 lg:self-center min-w-0" style="border-color:var(--petrolio);">
       <div class="flex items-center justify-between gap-2 px-1">
         <span id="boardNameB" class="font-display font-bold text-pink-neon truncate text-sm sm:text-base"></span>
         <div class="flex items-baseline gap-1.5 shrink-0">
@@ -351,14 +353,14 @@
   </h2>
 
   <div class="w-full grid grid-cols-1 xl:grid-cols-2 gap-5">
-    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:#c9410c;">
+    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:var(--accento);">
       <div class="flex items-center justify-between mb-3">
         <h3 id="finalNameA" class="font-display font-extrabold text-lg text-cyan-neon"></h3>
         <span id="finalBudgetA" class="text-sm font-bold text-white/70"></span>
       </div>
       <div id="finalItemsA" class="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-3 gap-3"></div>
     </div>
-    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:#0f6e74;">
+    <div class="glass rounded-3xl p-5 border-t-4" style="border-color:var(--petrolio);">
       <div class="flex items-center justify-between mb-3">
         <h3 id="finalNameB" class="font-display font-extrabold text-lg text-pink-neon"></h3>
         <span id="finalBudgetB" class="text-sm font-bold text-white/70"></span>
@@ -404,8 +406,8 @@
   <div class="glass rounded-2xl p-5 flex flex-col items-center gap-3 w-full sm:w-auto">
     <p id="voteHint" class="text-white/75 text-sm font-semibold text-center">Vota il Vincitore della Manche (ad Alta Voce)</p>
     <div class="flex gap-3">
-      <button id="voteABtn" class="font-display font-bold px-6 py-3 rounded-xl bg-cyan-neon text-[#ffffff] hover:brightness-110 transition">🏆 <span id="voteANameLabel"></span></button>
-      <button id="voteBBtn" class="font-display font-bold px-6 py-3 rounded-xl bg-pink-neon text-[#ffffff] hover:brightness-110 transition">🏆 <span id="voteBNameLabel"></span></button>
+      <button id="voteABtn" class="font-display font-bold px-6 py-3 rounded-xl bg-cyan-neon text-[color:var(--su-accento)] hover:brightness-110 transition">🏆 <span id="voteANameLabel"></span></button>
+      <button id="voteBBtn" class="font-display font-bold px-6 py-3 rounded-xl bg-pink-neon text-[color:var(--su-accento)] hover:brightness-110 transition">🏆 <span id="voteBNameLabel"></span></button>
     </div>
     <p id="matchScoreFinalText" class="text-white/75 text-sm mt-1"></p>
   </div>
@@ -2295,7 +2297,7 @@ function itemImageHTML(item){
   const priceBadge = item.price !== undefined
     ? `<span class="price-badge">${item.price}€</span>`
     : "";
-  return `<button type="button" class="zoom-trigger relative w-full h-full flex items-center justify-center bg-[#ffffff] rounded-md p-1" data-zoom-file="${item.file}" data-zoom-name="${item.name}" data-zoom-emoji="${item.emoji}">
+  return `<button type="button" class="zoom-trigger relative w-full h-full flex items-center justify-center bg-[color:var(--bianco)] rounded-md p-1" data-zoom-file="${item.file}" data-zoom-name="${item.name}" data-zoom-emoji="${item.emoji}">
             <img src="${itemSrc(item)}" alt="${item.name}" data-fallback-emoji="${item.emoji}" onerror="handleImgError(this)"
                  style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;">
             ${priceBadge}
@@ -2385,7 +2387,7 @@ function updateStartButton(){
   const ready = !!state.categoryKey;
   startBtn.disabled = !ready;
   startBtn.className = ready
-    ? "font-display font-extrabold text-lg px-10 py-4 rounded-full bg-gradient-to-r from-cyan-neon to-pink-neon text-[#0a0e1a] hover:brightness-110 transition shadow-glow-cyan"
+    ? "font-display font-extrabold text-lg px-10 py-4 rounded-full bg-gradient-to-r from-cyan-neon to-pink-neon text-[color:var(--su-accento)] hover:brightness-110 transition shadow-glow-cyan"
     : "font-display font-extrabold text-lg px-10 py-4 rounded-full bg-white/10 text-white/75 cursor-not-allowed transition";
 }
 

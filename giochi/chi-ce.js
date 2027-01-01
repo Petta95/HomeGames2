@@ -1,7 +1,8 @@
 /* Motore di "Chi c'era nel film?" e "Che c'è dentro?": un'immagine, 20 opzioni, alcune giuste.
-   A turno si tocca un'opzione: giusta +1 e si continua, sbagliata tocca agli altri.
+   A turno si tocca un'opzione: giusta +1 e si continua, sbagliata tocca agli altri. Il round finisce da solo.
+   Con staffetta: true invece si cambia turno dopo ogni scelta e ogni passo, e il round finisce solo con "Svela tutto".
    Per una variante nuova bastano una pagina e un file di dati:
-     CHICE = { id, cartella, uno, titolo, sotto, giusti(n), trovato, mancava, posti: "biglietti" | "ricetta",
+     CHICE = { id, cartella, uno, titolo, sotto, staffetta?, giusti(n), trovato, mancava, posti: "biglietti" | "ricetta",
                gruppi: [[id, nome]], voci: [{ id, g, n, s, si: [...], no: [...], nota?, fonte? }], nomeCrediti, crediti: "html" }; immagine = cartella + id + ".jpg"
    si + no fanno sempre 20. Le voci già uscite sono in hg2:<id>-viste e tornano solo a mazzo finito. */
 (() => {
@@ -41,7 +42,7 @@
     S.i++; if (S.i >= S.mazzo.length) return finito();
     const v = S.v = S.mazzo[S.i], q = squadre();
     scrivi([...new Set([...leggi(), v.id])]);
-    Object.assign(S, { tocca: S.i % q.length, trovati: [], round: q.map(() => 0), passi: 0, serie: 0, chiuso: false, fermo: 0, avviso: "" });
+    Object.assign(S, { tocca: S.i % q.length, trovati: [], round: q.map(() => 0), passi: 0, serie: 0, chiuso: false, completo: false, fermo: 0, avviso: "" });
     S.opzioni = mescola([...v.si, ...v.no]);
     conta.hidden = false; conta.textContent = "Round " + (S.i + 1) + " di " + S.mazzo.length;
     el.innerHTML = `<div class="cc-turno" id="turno" role="status"></div>
@@ -63,26 +64,36 @@
   }
   function posti(){
     const v = S.v, manca = v.si.length - S.trovati.length;
-    $("quanti").textContent = S.chiuso ? "" : manca === v.si.length ? C.giusti(v.si.length) : "Ne " + (manca === 1 ? "manca 1" : "mancano " + manca) + " su " + v.si.length;
+    $("quanti").textContent = S.chiuso || !manca ? "" : manca === v.si.length ? C.giusti(v.si.length) : "Ne " + (manca === 1 ? "manca 1" : "mancano " + manca) + " su " + v.si.length;
     const persi = S.chiuso ? v.si.filter(x => !S.trovati.some(t => t.x === x)) : [], q = squadre();
     $("posti").innerHTML = v.si.map((_, k) => { const t = S.trovati[k], p = persi[k - S.trovati.length];
       return t ? `<li class="preso" style="--sq:${esc((q[t.t] || q[0]).color)}">${esc(t.x)}</li>` : p ? `<li class="perso">${esc(p)}</li>` : `<li aria-label="ancora da trovare">?</li>`; }).join("");
   }
   function turno(){
-    const t = squadre()[S.tocca];
+    if (S.completo) return completo();
+    const t = squadre()[S.tocca], fine = C.staffetta ? "Svela tutto" : "Chiudi il round", sicuro = C.staffetta ? "Tocca ancora per svelare" : "Tocca ancora: svelo tutto";
     $("turno").style.setProperty("--sq", t.color);
     $("turno").innerHTML = `<b>Tocca a ${esc(t.name)}</b><span>${esc(S.avviso)}</span>`;
-    $("sotto").innerHTML = `<button type="button" class="hg-btn bordo" id="passa">${S.serie ? "Mi fermo, passo" : "Passo"}</button><button type="button" class="testuale" id="chiudi">Chiudi il round</button>`;
+    $("sotto").innerHTML = `<button type="button" class="hg-btn bordo" id="passa">${S.serie ? "Mi fermo, passo" : "Passo"}</button><button type="button" class="testuale" id="chiudi">${fine}</button>`;
     $("passa").onclick = passa;
     // due tocchi: chiudere mostra le risposte e non si torna indietro
-    $("chiudi").onclick = e => { const b = e.currentTarget; if (b.dataset.sicuro) return chiudi("Round chiuso"); b.dataset.sicuro = "1"; b.textContent = "Tocca ancora: svelo tutto"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sicuro; b.textContent = "Chiudi il round"; } }, 3000); };
+    $("chiudi").onclick = e => { const b = e.currentTarget; if (b.dataset.sicuro) return chiudi(C.staffetta ? "Tutto svelato" : "Round chiuso"); b.dataset.sicuro = "1"; b.textContent = sicuro; setTimeout(() => { if (b.isConnected) { delete b.dataset.sicuro; b.textContent = fine; } }, 3000); };
+  }
+  // staffetta, tutto trovato: niente altre scelte, resta solo "Svela tutto" (un tocco: non c'è più niente da rovinare)
+  function completo(){
+    [...$("griglia").children].forEach(b => { b.disabled = true; });
+    $("turno").style.setProperty("--sq", "var(--giusto)");
+    $("turno").innerHTML = `<b>${esc(C.tutti)}</b><span>${esc(S.avviso)}</span>`;
+    $("sotto").innerHTML = '<button type="button" class="hg-btn via" id="chiudi">Svela tutto</button>';
+    $("chiudi").onclick = () => { if (Date.now() >= S.fermo) chiudi(C.tutti); };
+    if (matchMedia("(max-width:899px)").matches) $("chiudi").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function cambia(avviso){ S.tocca = (S.tocca + 1) % squadre().length; S.serie = 0; S.avviso = avviso; S.fermo = Date.now() + 450; turno(); }
   function passa(){
     if (S.chiuso || Date.now() < S.fermo) return;
     const chi = squadre()[S.tocca].name; HGSuoni.clic();
     S.passi = S.serie ? 0 : S.passi + 1;                      // si contano solo i passi senza aver toccato niente
-    if (S.passi >= squadre().length) return chiudi("Avete passato tutti");
+    if (!C.staffetta && S.passi >= squadre().length) return chiudi("Avete passato tutti");
     cambia(chi + (chi.startsWith("Squadra") ? " passa" : " ha passato"));
   }
   function tocca(i){
@@ -92,9 +103,10 @@
     if (S.v.si.includes(x)) {
       b.className = "si"; b.style.setProperty("--sq", squadre()[S.tocca].color); S.trovati.push({ x, t: S.tocca }); S.serie++; S.punti[S.tocca]++; S.round[S.tocca]++;
       HGSquadre.punti(S.tocca, 1); HGSuoni.giusta(); posti();
+      if (C.staffetta) { S.completo = S.trovati.length === S.v.si.length; return cambia("✓ " + x + " " + C.trovato + " Un punto a " + chi + "."); }
       if (S.trovati.length === S.v.si.length) return chiudi("Trovati tutti!");
       S.avviso = "✓ " + x + " " + C.trovato + (S.serie > 1 ? " " + S.serie + " di fila!" : " Continuate o passate."); turno();
-    } else { b.className = "no"; HGSuoni.sbagliata(); cambia("✗ " + x + " non c'è. " + chi + " si ferma."); }
+    } else { b.className = "no"; HGSuoni.sbagliata(); cambia("✗ " + x + " non c'è." + (C.staffetta ? "" : " " + chi + " si ferma.")); }
   }
   function chiudi(perche){
     if (S.chiuso) return; S.chiuso = true; const q = squadre(), v = S.v, persi = v.si.length - S.trovati.length; posti();

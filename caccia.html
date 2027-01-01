@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/tema.js"></script>
 <title>Caccia al tesoro — HomeGames</title>
 <meta name="description" content="Crea una caccia al tesoro con filastrocche in rima e sfide da giocare sul telefono o su carta.">
 <link rel="icon" type="image/png" href="icon-32.png">
@@ -10,9 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/temi.css">
 <link rel="stylesheet" href="css/sfide.css">
 <style>
-body{ margin:0; background:#fff; }
+body{ margin:0; background:var(--sfondo); }
 h1{ margin:0 0 20px; font-size:clamp(34px,5vw,48px); line-height:1.05; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
 .apertura{ background:var(--pesca); } .apertura>div{ display:flex; flex-wrap:wrap; align-items:center; gap:24px 56px; padding-top:30px; padding-bottom:34px; }
 .apertura .scelte{ flex:1 1 440px; min-width:0; } .apertura h2{ margin:16px 0 8px; font-size:18px; } .apertura svg{ flex:1 1 300px; max-width:460px; min-width:0; }
@@ -20,11 +22,11 @@ h1{ margin:0 0 20px; font-size:clamp(34px,5vw,48px); line-height:1.05; letter-sp
 #temi{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; margin-top:16px; }
 #temi article{ display:flex; flex-direction:column; padding:22px; border:1.5px solid var(--linea); border-radius:20px; } #temi h3{ margin:0 0 8px; font-size:21px; } #temi p{ margin:0 0 18px; flex:1; color:var(--testo-2); }
 #caccia{ scroll-margin-top:calc(var(--testata) + 8px); padding-bottom:64px; } .testa{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; } .testa div{ flex:1 1 300px; } .testa p{ margin:0; color:var(--testo-2); }
-label{ display:block; margin-top:12px; font-weight:600; font-size:15px; } textarea{ display:block; width:100%; margin-top:4px; padding:10px 12px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; font-weight:400 !important; font-size:16px !important; resize:vertical; field-sizing:content; }
+label{ display:block; margin-top:12px; font-weight:600; font-size:15px; } textarea{ display:block; width:100%; margin-top:4px; padding:10px 12px; border:1.5px solid var(--linea); border-radius:12px; background:var(--bianco); font-weight:400 !important; font-size:16px !important; resize:vertical; field-sizing:content; }
 #tappe{ list-style:none; margin:22px 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)); gap:16px; }
 #tappe li{ display:flex; gap:14px; padding:18px; border-radius:18px; background:var(--pesca-chiara); } #tappe h3{ margin:8px 0 0; font-size:19px; } .corpo{ flex:1; min-width:0; }
-.num{ flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--inchiostro); color:#fff; font-weight:700; } #tappe li:last-child .num{ background:var(--accento); }
-select{ display:block; width:100%; min-height:46px; margin-top:4px; padding:0 10px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; font-size:16px !important; font-weight:400 !important; }
+.num{ flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--inchiostro); color:var(--bianco); font-weight:700; } #tappe li:last-child .num{ background:var(--accento); }
+select{ display:block; width:100%; min-height:46px; margin-top:4px; padding:0 10px; border:1.5px solid var(--linea); border-radius:12px; background:var(--bianco); font-size:16px !important; font-weight:400 !important; }
 #boxSquadre p{ margin:14px 0 10px; } #linkSquadre button{ border-width:2px; }
 .sol{ margin:8px 0 0; color:var(--testo-2); } .azioni{ display:flex; flex-wrap:wrap; gap:0 18px; } .testa .fatti{ flex:0 1 auto; } .fatti .hg-btn{ background:var(--accento); border:0; font-weight:600; } #esito:not(:empty){ margin:12px 0; font-weight:600; } #modoNota{ margin:8px 0 0; max-width:52ch; color:var(--testo-2); }
 #anteprima>div{ padding:28px 20px; } #anteprima{ width:min(560px,calc(100vw - 24px)); }
@@ -33,7 +35,7 @@ select{ display:block; width:100%; min-height:46px; margin-top:4px; padding:0 10
 @media print{
   body>*:not(#biglietti){ display:none !important; } #biglietti{ display:block; }
   .regia{ break-after:page; } .regia li{ margin:6px 0; }
-  .biglietto{ break-inside:avoid; margin:0 0 8mm; padding:8mm; border:2px dashed #2e1a12; border-radius:6mm; } .biglietto h3{ margin:0 0 3mm; font-size:22pt; color:#c9410c; } .biglietto p{ margin:0 0 3mm; font-size:14pt; } .biglietto .ind{ font-size:18pt; font-weight:600; } .biglietto .numero{ margin:0; font-size:54pt; font-weight:800; line-height:1.1; } .biglietto small{ display:block; font-size:11pt; font-weight:400; }
+  .biglietto{ break-inside:avoid; margin:0 0 8mm; padding:8mm; border:2px dashed var(--inchiostro); border-radius:6mm; } .biglietto h3{ margin:0 0 3mm; font-size:22pt; color:var(--accento); } .biglietto p{ margin:0 0 3mm; font-size:14pt; } .biglietto .ind{ font-size:18pt; font-weight:600; } .biglietto .numero{ margin:0; font-size:54pt; font-weight:800; line-height:1.1; } .biglietto small{ display:block; font-size:11pt; font-weight:400; }
 }
 </style>
 </head>
@@ -41,7 +43,7 @@ select{ display:block; width:100%; min-height:46px; margin-top:4px; padding:0 10
 <main>
 <section class="apertura"><div class="hg-larga"><div class="scelte"><h1>Crea la tua caccia al tesoro</h1>
 <h2>Chi gioca?</h2><div class="hg-scelte" id="chi"></div><h2>Quanto dura?</h2><div class="hg-scelte" id="durata"></div><h2>Dove?</h2><div class="hg-scelte" id="dove"></div><h2>Quante squadre?</h2><div class="hg-scelte" id="squadre"></div><h2>Come si gioca?</h2><div class="hg-scelte" id="modo"></div><p id="modoNota"></p></div>
-<svg viewBox="0 0 520 400" role="img" aria-label="Mappa di esempio con tappe e tesoro" style="display:block;width:100%;height:auto"><path fill="#fff" d="M16 40L176 14 344 40 504 14V360L344 386 176 360 16 386z"></path><path fill="#FFF5EC" d="M176 14L344 40V386L176 360z"></path><path fill="#FFB36B" opacity=".55" d="M16 270C90 230 130 300 176 280V360L16 386zM344 40L504 14V130C450 160 400 100 344 130z"></path><path d="M70 320C60 220 170 250 180 180S300 90 320 180 330 310 440 250" fill="none" stroke="#2E1A12" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 16"></path><circle cx="70" cy="320" r="22" fill="#2E1A12"></circle><text x="70" y="327" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Rubik">1</text><circle cx="180" cy="180" r="22" fill="#2E1A12"></circle><text x="180" y="187" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Rubik">2</text><circle cx="320" cy="180" r="22" fill="#2E1A12"></circle><text x="320" y="187" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Rubik">3</text><path fill="#C9410C" d="M412 226l18-18 22 24 22-24 18 18-24 22 24 22-18 18-22-24-22 24-18-18 24-22z"></path></svg></div></section>
+<svg viewBox="0 0 520 400" role="img" aria-label="Mappa di esempio con tappe e tesoro" style="display:block;width:100%;height:auto"><path fill="var(--ill-chiaro,#fff)" d="M16 40L176 14 344 40 504 14V360L344 386 176 360 16 386z"></path><path fill="var(--ill-piega,#fff5ec)" d="M176 14L344 40V386L176 360z"></path><path fill="var(--ill-2,#ffb36b)" opacity=".55" d="M16 270C90 230 130 300 176 280V360L16 386zM344 40L504 14V130C450 160 400 100 344 130z"></path><path d="M70 320C60 220 170 250 180 180S300 90 320 180 330 310 440 250" fill="none" stroke="var(--ill-scuro,#2e1a12)" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 16"></path><circle cx="70" cy="320" r="22" fill="var(--ill-scuro,#2e1a12)"></circle><text x="70" y="327" text-anchor="middle" fill="var(--ill-chiaro,#fff)" font-size="20" font-weight="700" font-family="Rubik">1</text><circle cx="180" cy="180" r="22" fill="var(--ill-scuro,#2e1a12)"></circle><text x="180" y="187" text-anchor="middle" fill="var(--ill-chiaro,#fff)" font-size="20" font-weight="700" font-family="Rubik">2</text><circle cx="320" cy="180" r="22" fill="var(--ill-scuro,#2e1a12)"></circle><text x="320" y="187" text-anchor="middle" fill="var(--ill-chiaro,#fff)" font-size="20" font-weight="700" font-family="Rubik">3</text><path fill="var(--ill-1,#c9410c)" d="M412 226l18-18 22 24 22-24 18 18-24 22 24 22-18 18-22-24-22 24-18-18 24-22z"></path></svg></div></section>
 <section class="hg-larga blocco"><h2>Quattro proposte per voi</h2><div id="temi"></div></section>
 <section class="hg-larga blocco" id="caccia" hidden><div class="testa"><div><h2 id="titolo"></h2><p id="riassunto"></p></div><div class="hg-scelte fatti"><button type="button" class="hg-btn" id="gioca">Gioca</button><button type="button" id="copia">Copia il link</button><button type="button" id="stampa">Stampa i biglietti</button></div></div><p id="esito" role="status"></p>
 <div id="boxSquadre"><p>Ogni squadra fa le stesse tappe partendo da un posto diverso, così non si seguono. Il tesoro è l'ultimo per tutti.</p><div class="hg-scelte" id="linkSquadre"></div></div><div id="boxApertura"><label for="apertura">Prove iniziali: chi ne vince di più parte per primo, gli altri dopo 30 secondi</label><textarea id="apertura" rows="4"></textarea><button type="button" class="cambia" id="altreProve">Cambia prove</button></div>

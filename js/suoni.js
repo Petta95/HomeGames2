@@ -94,7 +94,7 @@
   let ultimi = 0;
   function coriandoli(colori){
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || performance.now() - ultimi < 1200 && ultimi) return;
-    ultimi = performance.now(); const c = ["#c9410c", "#ffb36b", "#ffe9d6", ...(colori || []).filter(Boolean)], r = Math.random, d = document.createElement("div");
+    ultimi = performance.now(); const c = ["var(--accento)", "var(--albicocca)", "var(--pesca)", ...(colori || []).filter(Boolean)], r = Math.random, d = document.createElement("div");
     d.className = "hg-coriandoli"; d.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 120; i++) { const p = document.createElement("i"); p.style.cssText = `left:${r() * 100}%;width:${6 + r() * 7}px;height:${9 + r() * 9}px;animation-duration:${2 + r() * 1.8}s;animation-delay:${r() * .6}s;--dx:${(r() - .5) * 240}px;--giri:${r() * 1080 - 540}deg`; p.style.backgroundColor = c[Math.floor(r() * c.length)]; d.append(p); }
     document.body.append(d); setTimeout(() => d.remove(), 4600);

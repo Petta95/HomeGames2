@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Ruota del Brindisi — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   body.theme-gold{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   body.theme-gold.hot{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   .mode-switch{
     display: inline-flex; gap: 6px; padding: 5px; margin: 0 auto 14px;
@@ -27,19 +29,19 @@
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--text-muted);
     background: transparent; border: none; padding: 9px 20px; border-radius: 999px; cursor: pointer;
   }
-  .mode-btn.active{ background: var(--accent); color: #fff; }
+  .mode-btn.active{ background: var(--accent); color: var(--su-accento); }
   .wheel-layout{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; width: min(1100px, 100%); margin: 0 auto; }
   .wheel-wrap{ position: relative; width: min(460px, 100%); aspect-ratio: 1; margin: 0 auto; }
   .wheel-wrap canvas{ width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 60px -10px var(--accent-glow); transition: transform 4.6s cubic-bezier(0.12, 0.8, 0.12, 1); }
   .pointer{
     position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 2;
-    border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 34px solid #c9410c;
-    filter: drop-shadow(0 4px 8px rgba(46,26,18,0.132));
+    border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 34px solid var(--accento);
+    filter: drop-shadow(0 4px 8px rgb(var(--ombra-rgb) / 0.132));
   }
   .hub-btn{
     position: absolute; inset: 0; margin: auto; width: 26%; height: 26%; border-radius: 50%; z-index: 2;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(0.9rem, 2.4vw, 1.3rem);
-    color: #fff; background: var(--accent); border: 4px solid #f0ddcd; cursor: pointer;
+    color: var(--su-accento); background: var(--accent); border: 4px solid var(--linea); cursor: pointer;
     box-shadow: 0 0 24px var(--accent-glow);
   }
   .hub-btn:disabled{ cursor: default; filter: grayscale(0.4); }
@@ -157,7 +159,7 @@
 
   const canvas = document.getElementById("wheel");
   const ctx = canvas.getContext("2d");
-  const SPICCHI = [["#c9410c", "#ffffff"], ["#ffe9d6", "#2e1a12"], ["#2e1a12", "#ffffff"], ["#ffb36b", "#2e1a12"]];
+  const SPICCHI = [["--accento", "--su-accento"], ["--pesca", "--inchiostro"], ["--inchiostro", "--bianco"], ["--albicocca", "--su-albicocca"]];
   const spinBtn = document.getElementById("spinBtn");
   let mode = "normal", rotation = 0, spinning = false, spins = 0, adultOk = false;
 
@@ -167,12 +169,12 @@
     segs.forEach((s, i) => {
       const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
       ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 6, a0, a1); ctx.closePath();
-      const tinta = SPICCHI[i % SPICCHI.length]; ctx.fillStyle = tinta[0]; ctx.fill();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6; ctx.stroke();
+      const tinta = SPICCHI[i % SPICCHI.length]; ctx.fillStyle = HGTema.colore(tinta[0]); ctx.fill();
+      ctx.strokeStyle = HGTema.colore("--bianco"); ctx.lineWidth = 6; ctx.stroke();
       // testo radiale; nella metà sinistra viene capovolto per restare leggibile
       const mid = (a0 + a1) / 2, left = Math.cos(mid) < -0.01;
       ctx.save(); ctx.translate(R, R); ctx.rotate(left ? mid + Math.PI : mid);
-      ctx.textBaseline = "middle"; ctx.fillStyle = tinta[1];
+      ctx.textBaseline = "middle"; ctx.fillStyle = HGTema.colore(tinta[1]);
       ctx.font = "800 30px Rubik, sans-serif";
       const lw = ctx.measureText(s.label).width;
       const outer = left ? -(R - 34) : R - 34;
@@ -181,7 +183,7 @@
       ctx.fillText(s.icon, left ? outer + lw + 14 : outer - lw - 14, 2);
       ctx.restore();
     });
-    ctx.beginPath(); ctx.arc(R, R, R - 4, 0, 2 * Math.PI); ctx.lineWidth = 8; ctx.strokeStyle = "#2e1a12"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(R, R, R - 4, 0, 2 * Math.PI); ctx.lineWidth = 8; ctx.strokeStyle = HGTema.colore("--inchiostro"); ctx.stroke();
   }
 
   function spin(){
@@ -231,6 +233,7 @@
 
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawWheel);
   drawWheel();
+  window.addEventListener("hg-tema", drawWheel);
 </script>
 <script src="../js/config.js"></script>
 <script src="../js/giochi.js"></script>

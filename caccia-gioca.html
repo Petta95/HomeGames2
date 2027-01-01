@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/tema.js"></script>
 <title>Gioca la caccia — HomeGames</title>
 <meta name="description" content="Gioca una caccia al tesoro con filastrocche in rima e sfide da giocare sul telefono o su carta.">
 <link rel="icon" type="image/png" href="icon-32.png">
@@ -10,9 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/temi.css">
 <link rel="stylesheet" href="css/sfide.css">
 <style>
-body{ margin:0; background:#fff; } main{ max-width:640px; margin:0 auto; padding:22px 20px 64px; }
+body{ margin:0; background:var(--sfondo); } main{ max-width:640px; margin:0 auto; padding:22px 20px 64px; }
 #barra{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; font-weight:600; color:var(--testo-2); } progress{ display:block; width:100%; height:10px; margin-bottom:22px; accent-color:var(--accento); }
 .rima{ margin:0 0 22px; padding:24px 20px; border-radius:20px; background:var(--pesca); font-size:clamp(17px,4.6vw,22px); line-height:1.35; font-weight:600; } .rima span{ display:block; } .rima span+span{ margin-top:12px; }
 #scena h1{ margin:0 0 14px; font-size:30px; line-height:1.1; font-weight:800; text-align:center; } .intro{ margin:0 0 20px; font-size:18px; text-align:center; }

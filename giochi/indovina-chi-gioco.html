@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Indovina Chi — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   body.theme-guess{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   /* tutta la partita sta in uno schermo: la foto prende lo spazio che resta.
      --hg-zoom arriva da shared.js (modalità TV) così l'altezza resta giusta anche ingrandita */
@@ -30,14 +32,14 @@
     background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 5px solid var(--c);
     font-family: 'Rubik', sans-serif; font-weight: 800;
   }
-  .chip b{ font-size: 1.25rem; color: var(--c); min-width: 1.4em; text-align: center; }
+  .chip b{ font-size: 1.25rem; color: color-mix(in srgb,var(--inchiostro) var(--schiarisci),var(--c)); min-width: 1.4em; text-align: center; }
   .chip.bump{ animation: bump .6s ease; }
   @keyframes bump{ 40%{ transform: scale(1.12); box-shadow: 0 0 30px -4px var(--c); } }
 
   /* foto */
   .frame{
     position: relative; width: 100%; flex: 1 1 auto !important; min-height: 120px; border-radius: 24px; overflow: hidden;
-    background: #fff; border: 1px solid var(--glass-border); box-shadow: 0 30px 80px -40px var(--sec);
+    background: var(--bianco); border: 1px solid var(--glass-border); box-shadow: 0 30px 80px -40px var(--sec);
   }
   .frame .bg{ position: absolute; inset: -30px; background: center/cover no-repeat; filter: blur(28px) brightness(.45); transform: scale(1.1); }
   .frame img{ position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -47,10 +49,10 @@
   /* altezza fissa: la foto non cambia misura quando compare la risposta */
   .answer{ height: clamp(64px, 11vh, 104px); display: flex; flex-direction: column; justify-content: center; text-align: center; }
   .answer .lab{ font-size: .8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
-  .answer .name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.5rem, min(5vw, 6vh), 3.4rem); line-height: 1.05; color: #2e1a12; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .answer .extra{ font-weight: 700; color: var(--sec); font-size: 1.05rem; margin-top: 2px; }
+  .answer .name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.5rem, min(5vw, 6vh), 3.4rem); line-height: 1.05; color: var(--inchiostro); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .answer .extra{ font-weight: 700; color: color-mix(in srgb,var(--inchiostro) var(--schiarisci),var(--sec)); font-size: 1.05rem; margin-top: 2px; }
   /* la domanda sta qui (non sopra la foto) finché non si rivela */
-  .answer .ask{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.1rem, min(4.5vw, 4vh), 1.7rem); line-height: 1.15; color: #2e1a12; }
+  .answer .ask{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.1rem, min(4.5vw, 4vh), 1.7rem); line-height: 1.15; color: var(--inchiostro); }
   .answer.show{ animation: pop .45s ease; }
   @keyframes pop{ from{ opacity: 0; transform: scale(.9); } to{ opacity: 1; transform: none; } }
 
@@ -64,35 +66,35 @@
     background: var(--c); color: #fff; border: none; box-shadow: 0 10px 26px -12px var(--c); transition: transform .15s ease;
   }
   .award button:hover{ transform: translateY(-2px); }
-  .award button.none{ background: #fff5ec; color: #2e1a12; border: 1px solid var(--glass-border); box-shadow: none; }
+  .award button.none{ background: var(--pesca-chiara); color: var(--inchiostro); border: 1px solid var(--glass-border); box-shadow: none; }
   .award button:disabled{ opacity: .3; cursor: default; transform: none; }
   .tools{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
   .tool{
     font-weight: 700; font-size: .85rem; color: var(--text-muted); background: var(--glass-bg); border: 1px solid var(--glass-border);
     border-radius: 999px; padding: 5px 12px; cursor: pointer;
   }
-  .tool:hover, .tool.on{ color: #2e1a12; border-color: var(--sec); }
+  .tool:hover, .tool.on{ color: var(--inchiostro); border-color: var(--sec); }
   .keys{ color: var(--text-muted); font-size: .75rem; text-align: center; }
   .tools .keys{ margin-left: 6px; }
   /* doppio punto (Cibo: piatto + stato, Città: città + stato) */
   .award.dual{ flex-direction: column; flex-wrap: nowrap; gap: 6px; }
   .arow{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
-  .arow .alab{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: .85rem; color: var(--sec); min-width: 82px; text-align: right; }
+  .arow .alab{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: .85rem; color: color-mix(in srgb,var(--inchiostro) var(--schiarisci),var(--sec)); min-width: 82px; text-align: right; }
   .award.dual button{ padding: 7px 14px; font-size: .9rem; border-radius: 12px; }
   .arow.decided button{ opacity: .25; pointer-events: none; }
-  .arow.decided button.picked{ opacity: 1; outline: 3px solid #f0ddcd; outline-offset: 2px; }
+  .arow.decided button.picked{ opacity: 1; outline: 3px solid var(--linea); outline-offset: 2px; }
   /* zoom */
   .frame{ cursor: zoom-in; }
   .lightbox{
     position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
-    background: #fff; backdrop-filter: blur(6px); cursor: zoom-out; animation: lbIn .2s ease;
+    background: var(--bianco); backdrop-filter: blur(6px); cursor: zoom-out; animation: lbIn .2s ease;
   }
-  .lightbox img{ width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(46,26,18,0.132)); }
+  .lightbox img{ width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 60px rgb(var(--ombra-rgb) / 0.132)); }
   .lightbox .lb-close{
     position: absolute; top: 14px; right: 18px; width: 46px; height: 46px; border-radius: 50%; font-size: 1.3rem; cursor: pointer;
-    color: #2e1a12; background: #fff5ec; border: 1px solid #f0ddcd;
+    color: var(--inchiostro); background: var(--pesca-chiara); border: 1px solid var(--linea);
   }
-  .lightbox .lb-hint{ position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: rgba(46,26,18,0.72); font-size: .8rem; }
+  .lightbox .lb-hint{ position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: rgb(var(--inchiostro-rgb) / 0.72); font-size: .8rem; }
   @keyframes lbIn{ from{ opacity: 0; } to{ opacity: 1; } }
   /* ---------- Kahoot: prenotazione dal telefono ---------- */
   .answer .booked{
@@ -103,26 +105,26 @@
   }
   .answer .booked small{ font-size: .55em; font-weight: 700; opacity: .85; }
   .answer .kh{ font-size: .85rem; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
-  .answer .kh .x{ color: #b3261e; }
-  .award button.booker{ outline: 3px solid #f0ddcd; outline-offset: 2px; }
+  .answer .kh .x{ color: var(--sbagliato); }
+  .award button.booker{ outline: 3px solid var(--linea); outline-offset: 2px; }
   .award button.wrong{ opacity: .5; }
-  .tool.room{ color: #2e1a12; border-color: var(--sec); }
+  .tool.room{ color: var(--inchiostro); border-color: var(--sec); }
   .klobby{
     position: fixed; inset: 0; z-index: 100001; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto;
-    background: rgba(46,26,18,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgb(var(--ombra-rgb) / 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .kcard{
     width: min(980px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-    background: #fff; border: 1px solid var(--glass-border); border-radius: 24px; padding: 22px;
+    background: var(--bianco); border: 1px solid var(--glass-border); border-radius: 24px; padding: 22px;
   }
   .kjoin{ display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
   .kjoin .how{ color: var(--text-muted); font-weight: 600; }
-  .kcode{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2.8rem, 8vw, 5rem); letter-spacing: .18em; line-height: 1; padding: 8px 20px 8px 32px; border-radius: 20px; background: #fff; color: #2e1a12; box-shadow: 0 0 50px -12px var(--sec); }
+  .kcode{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2.8rem, 8vw, 5rem); letter-spacing: .18em; line-height: 1; padding: 8px 20px 8px 32px; border-radius: 20px; background: var(--bianco); color: var(--inchiostro); box-shadow: 0 0 50px -12px var(--sec); }
   .kqr{ background: #fff; border-radius: 16px; padding: 8px; width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; }
   .kqr svg{ width: 100%; height: 100%; }
   .kurl{ font-family: 'Rubik', sans-serif; font-weight: 700; font-size: .9rem; word-break: break-all; color: var(--accent2); }
   .knet{ font-weight: 700; font-size: .88rem; color: var(--text-muted); }
-  .knet.ok{ color: #2e7d32; } .knet.ko{ color: #b3261e; }
+  .knet.ok{ color: var(--giusto); } .knet.ko{ color: var(--sbagliato); }
   .kside{ display: flex; flex-direction: column; gap: 10px; }
   .kside h3{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.15rem; }
   .kside h3 small{ color: var(--text-muted); font-size: .8rem; font-weight: 700; }
@@ -491,7 +493,7 @@
         const url = TrivialNet.joinUrl(code);
         $("kCode").textContent = code;
         $("kUrl").textContent = url.replace(/^https?:\/\//, "");
-        TrivialNet.qrSvg(url).then(svg => { $("kQr").innerHTML = svg || '<span style="color:#fff;font-weight:700">QR non disponibile</span>'; });
+        TrivialNet.qrSvg(url).then(svg => { $("kQr").innerHTML = svg || '<span style="color:#2e1a12;font-weight:700">QR non disponibile</span>'; });
         setNet("✅ Stanza pronta: i telefoni possono collegarsi", "ok");
         renderLobby();
       },

@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>L'Intruso — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -17,19 +19,19 @@
      gestione squadre/punteggi globali degli altri giochi.
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
     --ok: var(--giusto);
-    --ok-soft: #e3f1e1;
+    --ok-soft: var(--giusto-chiaro);
     --ko: var(--sbagliato);
-    --ko-soft: #fbe4e0;
+    --ko-soft: var(--sbagliato-chiaro);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,7 +46,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.26;
@@ -62,7 +64,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -110,7 +112,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-outline{ background: transparent; border: 2px solid var(--accent); color: var(--accent); }
@@ -132,7 +134,7 @@
     transition: background 0.2s ease, color 0.2s ease;
   }
   .switch-btn:hover{ color: var(--text-main); }
-  .switch-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .switch-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
 
   /* ---- Tabellone punteggi ---- */
   .score-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; width: 100%; max-width: 900px; }
@@ -156,7 +158,7 @@
   /* ---- Domanda ---- */
   .question-card{
     width: 100%; max-width: 900px; border-radius: 26px; padding: 22px 26px;
-    background: linear-gradient(160deg, rgba(201,65,12,0.098), rgba(201,65,12,0.042));
+    background: linear-gradient(160deg, rgb(var(--accento-rgb) / 0.098), rgb(var(--accento-rgb) / 0.042));
     border: 2px solid var(--accent); box-shadow: 0 0 50px -16px var(--accent-glow);
     animation: fadeIn 0.4s ease;
   }
@@ -174,7 +176,7 @@
     padding: 10px 22px; border-radius: 999px; background: var(--glass-bg); border: 2px solid var(--team, var(--accent));
     box-shadow: 0 0 24px -8px var(--team, var(--accent)); transition: all 0.3s ease; animation: fadeIn 0.3s ease;
   }
-  .turn-banner b{ color: var(--team, var(--accent)); }
+  .turn-banner b{ color: color-mix(in srgb, var(--inchiostro) var(--schiarisci), var(--team, var(--accent))); }
   .turn-banner.ok{ border-color: var(--ok); }
   .turn-banner.ko{ border-color: var(--ko); background: var(--ko-soft); }
 
@@ -195,8 +197,8 @@
   .face.front{ transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
   .flip:not(:disabled):hover .face.front{ border-color: var(--accent); box-shadow: 0 0 26px -8px var(--accent-glow); transform: translateY(-3px); }
   .face.back{ transform: rotateY(180deg); }
-  .flip.safe .face.back{ border-color: var(--ok); background: linear-gradient(160deg, rgba(46,125,50,0.126), rgba(46,125,50,0.028)); box-shadow: 0 0 26px -10px rgba(46,26,18,0.132); }
-  .flip.intruder .face.back{ border-color: var(--ko); background: linear-gradient(160deg, rgba(179,38,30,0.196), rgba(179,38,30,0.042)); box-shadow: 0 0 34px -6px rgba(46,26,18,0.165); }
+  .flip.safe .face.back{ border-color: var(--ok); background: linear-gradient(160deg, rgb(var(--giusto-rgb) / 0.126), rgb(var(--giusto-rgb) / 0.028)); box-shadow: 0 0 26px -10px rgb(var(--ombra-rgb) / 0.132); }
+  .flip.intruder .face.back{ border-color: var(--ko); background: linear-gradient(160deg, rgb(var(--sbagliato-rgb) / 0.196), rgb(var(--sbagliato-rgb) / 0.042)); box-shadow: 0 0 34px -6px rgb(var(--ombra-rgb) / 0.165); }
   .flip.intruder.boom{ animation: shake 0.55s ease; }
   .flip.late .face.back{ opacity: 0.8; }
   @keyframes shake{
@@ -205,16 +207,16 @@
   }
   .avatar{
     width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
-    font-size: 1.9rem; font-family: 'Rubik', sans-serif; font-weight: 800; color: #2e1a12;
-    background: var(--av, #fff5ec); box-shadow: inset 0 0 0 2px rgba(46,26,18,0.026);
+    font-size: 1.9rem; font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--inchiostro);
+    background: var(--av, var(--pesca-chiara)); box-shadow: inset 0 0 0 2px rgb(var(--ombra-rgb) / 0.026);
   }
-  .avatar.initials{ font-size: 1.25rem; letter-spacing: 0.5px; }
-  .avatar .flag{ width: 44px; height: auto; border-radius: 5px; box-shadow: 0 3px 10px rgba(46,26,18,0.077); }
+  .avatar.initials{ color: #fff; font-size: 1.25rem; letter-spacing: 0.5px; }
+  .avatar .flag{ width: 44px; height: auto; border-radius: 5px; box-shadow: 0 3px 10px rgb(var(--ombra-rgb) / 0.077); }
   .avatar.photo{ position: relative; width: 96px; height: 96px; border-radius: 18px; overflow: hidden; font-size: 1.4rem; }
-  .avatar.photo img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+  .avatar.photo img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bianco); }
   .back .avatar.photo{ width: 58px; height: 58px; border-radius: 14px; font-size: 0.9rem; }
   .back .avatar{ width: 40px; height: 40px; font-size: 1.3rem; }
-  .back .avatar.initials{ font-size: 0.9rem; }
+  .back .avatar.initials{ color: #fff; font-size: 0.9rem; }
   .back .avatar .flag{ width: 32px; }
   .face > span{ display: block; }
   .face > .avatar{ display: grid; }
@@ -224,25 +226,25 @@
   .flip.safe .card-value{ color: var(--ok); }
   .flip.intruder .card-value{ color: var(--ko); }
   .card-badge{ font-size: 0.7rem; font-weight: 800; letter-spacing: 0.5px; padding: 2px 9px; border-radius: 999px; }
-  .flip.safe .card-badge{ background: var(--ok); color: #fff; }
-  .flip.intruder .card-badge{ background: var(--ko); color: #fff; }
+  .flip.safe .card-badge{ background: var(--ok); color: var(--su-accento); }
+  .flip.intruder .card-badge{ background: var(--ko); color: var(--su-accento); }
   .card-by{ font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
 
   .controls{ display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
   /* ---- Modale regole ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff); background-color: #fff;
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco)); background-color: var(--bianco);
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 30px;
     max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -251,7 +253,7 @@
   .modal-card li strong{ color: var(--accent); }
   .modal-card p.modal-note{ color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; line-height: 1.45; }
 
-  .flash{ position: fixed; inset: 0; pointer-events: none; z-index: 1500; background: radial-gradient(circle, rgba(179,38,30,0), rgba(179,38,30,0.245)); animation: flash 0.7s ease forwards; }
+  .flash{ position: fixed; inset: 0; pointer-events: none; z-index: 1500; background: radial-gradient(circle, rgb(var(--sbagliato-rgb) / 0), rgb(var(--sbagliato-rgb) / 0.245)); animation: flash 0.7s ease forwards; }
   @keyframes flash{ from{ opacity: 1; } to{ opacity: 0; } }
 
   @media (max-width: 980px){
@@ -1436,7 +1438,7 @@
     const img = card.img;
     if (img){
       const h = hueOf(card.name);
-      return `<span class="avatar photo initials" style="--av:linear-gradient(140deg, hsl(${h} 70% 52%), hsl(${(h + 40) % 360} 70% 38%))">${escapeHtml(initialsOf(card.name))}<img src="${escapeHtml(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
+      return `<span class="avatar photo initials" style="--av:linear-gradient(140deg, hsl(${h} 70% 27%), hsl(${(h + 40) % 360} 70% 22%))">${escapeHtml(initialsOf(card.name))}<img src="${escapeHtml(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
     }
     if (e){
       const cps = [...e].map(c => c.codePointAt(0));
@@ -1450,7 +1452,7 @@
     const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : card.name.slice(0, 2)).toUpperCase();
     let h = 0;
     for (const ch of card.name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-    return `<span class="avatar initials" style="--av:linear-gradient(140deg, hsl(${h} 70% 52%), hsl(${(h + 40) % 360} 70% 38%))">${escapeHtml(initials)}</span>`;
+    return `<span class="avatar initials" style="--av:linear-gradient(140deg, hsl(${h} 70% 27%), hsl(${(h + 40) % 360} 70% 22%))">${escapeHtml(initials)}</span>`;
   }
 
   /* =========================================================
@@ -1534,7 +1536,7 @@
         : state.phase === "over" ? (i === state.loser ? " lost" : " scored") : "";
       return `<div class="score-card${cls}" style="--team:${escapeHtml(team.color)}">
         <div class="team-name-row">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${(scoreBaseline[i] || 0) + team.local}</div>
@@ -1630,7 +1632,7 @@
     });
     if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
     renderScoreboard();
-    const names = winners.map(t => `<b style="color:${escapeHtml(t.color)}">${escapeHtml(t.name)}</b>`).join(", ");
+    const names = winners.map(t => `<b style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(t.color)})">${escapeHtml(t.name)}</b>`).join(", ");
     renderTurn(`💥 ${escapeHtml(state.teams[loser].name)} ${forced ? "è costretta a prendere" : "ha trovato"} l'intruso! +1 a ${names}`, "ko");
     $("turnBanner").style.setProperty("--team", state.teams[loser].color);
     setTimeout(() => HGSuoni.coriandoli(winners.map(t => t.color)), 350);

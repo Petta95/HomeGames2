@@ -3,15 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../js/tema.js"></script>
 <title>Coppia contro Coppia — HomeGames</title>
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="../css/coppia.css">
 <style>
-.cp canvas{ display:block; width:100%; aspect-ratio:4/3; border:2px solid var(--linea); border-radius:18px; background:#fff; touch-action:none; cursor:crosshair; }
-.cp .parola{ margin:4px 0; font-size:clamp(30px,8vw,46px); line-height:1.1; font-weight:800; } .cp .vietate{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px 0 0; } .cp .vietate span{ padding:6px 14px; border-radius:99px; background:#fff; color:var(--sbagliato); font-weight:700; text-decoration:line-through; }
+.cp canvas{ display:block; width:100%; aspect-ratio:4/3; border:2px solid var(--linea); border-radius:18px; background:var(--bianco); touch-action:none; cursor:crosshair; }
+.cp .parola{ margin:4px 0; font-size:clamp(30px,8vw,46px); line-height:1.1; font-weight:800; } .cp .vietate{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px 0 0; } .cp .vietate span{ padding:6px 14px; border-radius:99px; background:var(--bianco); color:var(--sbagliato); font-weight:700; text-decoration:line-through; }
 .cp .tempo{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; font-weight:700; font-size:20px; } .cp .hg-btn.verde{ background:var(--giusto); }
 </style>
 <script src="../js/suoni.js"></script>
@@ -95,7 +97,7 @@
     el.innerHTML = `<p class="sotto">Solo per chi disegna</p><div class="carta"><p class="parola">${esc(x)}</p></div><button type="button" class="hg-btn via">Ho letto, nascondi e disegna</button><div><button type="button" class="testuale" data-altra>Un'altra parola</button></div>`;
     el.querySelector("[data-altra]").onclick = () => disegno(k, i, p);
     el.querySelector(".via").onclick = () => {
-      el.innerHTML = orologio(i) + '<canvas width="960" height="720" aria-label="Foglio da disegno"></canvas><div class="riga"><button type="button" class="hg-btn verde via" data-si>✓ Indovinato</button><button type="button" class="hg-btn bordo via" data-pulisci>Cancella tutto</button></div>';
+      el.innerHTML = orologio(i) + '<canvas class="sempre-chiaro" width="960" height="720" aria-label="Foglio da disegno"></canvas><div class="riga"><button type="button" class="hg-btn verde via" data-si>✓ Indovinato</button><button type="button" class="hg-btn bordo via" data-pulisci>Cancella tutto</button></div>';
       const c = el.querySelector("canvas"), g = c.getContext("2d"); let giu = false; g.lineWidth = 9; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#2e1a12";
       const punto = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 960, (e.clientY - r.top) / r.height * 720]; };
       c.onpointerdown = e => { giu = true; try { c.setPointerCapture(e.pointerId); } catch(x){} g.beginPath(); g.moveTo(...punto(e)); g.lineTo(...punto(e)); g.stroke(); };

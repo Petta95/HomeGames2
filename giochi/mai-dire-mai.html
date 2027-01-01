@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Mai Dire Mai — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   body.theme-violet{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   .pack-switch{
     display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; margin: 0 auto 18px;
@@ -26,8 +28,8 @@
     padding: 9px 20px; border-radius: 999px; cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  .pack-btn:hover{ color: #2e1a12; }
-  .pack-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .pack-btn:hover{ color: var(--inchiostro); }
+  .pack-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
   .question-text .nhie{ display: block; font-size: 0.55em; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
   .question-card.flip{ animation: cardIn 0.35s ease; }
   @keyframes cardIn{ from{ opacity: 0; transform: translateY(14px) scale(0.98); } to{ opacity: 1; transform: none; } }
@@ -116,7 +118,7 @@
     "baciato qualcuno dello stesso sesso", "fatto sesso in un luogo pubblico", "finto un orgasmo", "usato un'app di incontri",
     "avuto un appuntamento con due persone nello stesso giorno", "fatto sesso al primo appuntamento", "dormito con un ex dopo esserci lasciati",
     "fatto sesso in casa dei genitori", "fatto il bagno nudo", "avuto una fantasia su qualcuno qui presente", "mandato un messaggio piccante alla persona sbagliata",
-    "fatto sesso al telefono o in videochiamata", "comprato un sex toy", "fatto un succhiotto visibile a qualcuno", "fatto sesso in spiaggia",
+    "fatto sesso al telefono o in videochiamata", "comprato un sex toy", "fatto un succhiotto visibile a qualcuno", "fatto sesso in spiaggia", "fatto sesso in mare",
     "baciato più di una persona nella stessa sera", "avuto una relazione segreta", "fatto un gioco di ruolo a letto", "avuto un'avventura in vacanza",
     "fatto sesso in un bagno pubblico", "provato le manette", "detto il nome sbagliato in un momento intimo", "fatto sesso con qualcuno conosciuto quella sera",
     "mandato un vocale piccante", "fatto uno spogliarello", "avuto un'esperienza a tre", "visto un film per adulti con qualcuno", "fatto sesso in ufficio o a scuola",

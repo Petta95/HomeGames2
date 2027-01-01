@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../js/tema.js"></script>
 <title>Che c'è dentro? — HomeGames</title>
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="../css/coppia.css">
 <link rel="stylesheet" href="../css/chi-ce.css">
@@ -29,7 +31,7 @@
   // motore in chi-ce.js, piatti in che-ce-dentro-dati.js
   CHICE = {
     id: "che-ce-dentro", cartella: "assets/img/che-ce-dentro/", uno: "Foto", posti: "ricetta",
-    titolo: "Che c'è dentro?", sotto: "Un piatto o un cocktail e 20 ingredienti: trovate quelli veri. Uno giusto vale un punto e potete continuare. Un intruso e tocca agli altri.",
+    titolo: "Che c'è dentro?", sotto: "Un piatto o un cocktail e 20 ingredienti: trovate quelli veri. Un ingrediente a testa: se è giusto vale un punto, poi tocca sempre agli altri.", staffetta: true, tutti: "Trovati tutti gli ingredienti!",
     giusti: n => "Trovate " + n + " ingredienti", trovato: "c'è!", mancava: n => n === 1 ? "Mancava un ingrediente" : "Mancavano " + n + " ingredienti",
     gruppi: [["tutti", "Tutto il menù"], ["italia", "Piatti italiani"], ["mondo", "Piatti dal mondo"], ["dolci", "Dolci"], ["salse", "Salse"], ["cocktail", "Cocktail"]],
     voci: CIBO_DATI, nomeCrediti: "Foto, autori e licenze",

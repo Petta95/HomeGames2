@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Il Picco — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 
 <style>
@@ -36,7 +38,7 @@
   /* ---- Overlay modale (regole) ---- */
   .modal-overlay{
     position: fixed; inset: 0;
-    background: rgba(46,26,18,0.55);
+    background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px;
@@ -45,13 +47,13 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border);
     border-radius: 26px;
     padding: 36px;
     max-width: 640px; width: 100%;
     max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97);
     transition: transform 0.25s ease;
     text-align: left;
@@ -116,7 +118,7 @@
     overflow: hidden;
     border: 4px solid var(--accent);
     box-shadow: 0 0 40px -6px var(--accent-glow);
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
@@ -129,7 +131,7 @@
   .challenge-badge{
     font-family: 'Rubik', sans-serif; font-weight: 700;
     letter-spacing: 0.5px; text-transform: uppercase;
-    font-size: 0.85rem; color: #fff;
+    font-size: 0.85rem; color: var(--su-accento);
     background: linear-gradient(120deg, var(--accent), var(--accent2));
     padding: 8px 20px; border-radius: 999px;
   }
@@ -146,26 +148,26 @@
   }
   .peak-card.show{ display: flex; }
   .peak-card.solved{
-    background: linear-gradient(160deg, rgba(46,125,50,0.112), #fff);
-    border: 2px solid #2e7d32;
-    box-shadow: 0 0 60px -12px rgba(46,26,18,0.121);
+    background: linear-gradient(160deg, rgb(var(--giusto-rgb) / 0.112), var(--bianco));
+    border: 2px solid var(--giusto);
+    box-shadow: 0 0 60px -12px rgb(var(--ombra-rgb) / 0.121);
   }
   .peak-card.revealed{
-    background: linear-gradient(160deg, rgba(201,65,12,0.098), #fff);
-    border: 2px solid #c9410c;
-    box-shadow: 0 0 60px -12px rgba(46,26,18,0.11);
+    background: linear-gradient(160deg, rgb(var(--accento-rgb) / 0.098), var(--bianco));
+    border: 2px solid var(--accento);
+    box-shadow: 0 0 60px -12px rgb(var(--ombra-rgb) / 0.11);
   }
   .peak-status{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.05rem;
     text-align: center;
   }
-  .peak-card.solved .peak-status{ color: #2e7d32; }
-  .peak-card.revealed .peak-status{ color: #c9410c; }
+  .peak-card.solved .peak-status{ color: var(--giusto); }
+  .peak-card.revealed .peak-status{ color: var(--accento); }
 
   .top5-list{ width: 100%; display: flex; flex-direction: column; gap: 8px; }
   .top5-row{
     display: flex; align-items: center; gap: 14px;
-    background: #fff;
+    background: var(--bianco);
     border: 1px solid var(--glass-border);
     border-radius: 12px;
     padding: 10px 16px;
@@ -180,10 +182,10 @@
     border-width: 2px;
     box-shadow: 0 0 20px -8px currentColor;
   }
-  .peak-card.solved .top5-row.top5-first{ border-color: #2e7d32; background: rgba(46,125,50,0.084); }
-  .peak-card.solved .top5-row.top5-first .top5-value{ color: #2e7d32; }
-  .peak-card.revealed .top5-row.top5-first{ border-color: #c9410c; background: rgba(201,65,12,0.084); }
-  .peak-card.revealed .top5-row.top5-first .top5-value{ color: #c9410c; }
+  .peak-card.solved .top5-row.top5-first{ border-color: var(--giusto); background: rgb(var(--giusto-rgb) / 0.084); }
+  .peak-card.solved .top5-row.top5-first .top5-value{ color: var(--giusto); }
+  .peak-card.revealed .top5-row.top5-first{ border-color: var(--accento); background: rgb(var(--accento-rgb) / 0.084); }
+  .peak-card.revealed .top5-row.top5-first .top5-value{ color: var(--accento); }
 
   /* ---- Storico tentativi ---- */
   .attempts-list{
@@ -195,7 +197,7 @@
   .attempts-empty{ color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 14px 0; }
   .attempt-row{
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    background: #fff;
+    background: var(--bianco);
     border: 1px solid var(--glass-border);
     border-radius: 14px;
     padding: 11px 16px;
@@ -204,13 +206,13 @@
   }
   .attempt-guess{ font-weight: 700; font-size: 0.95rem; }
   .attempt-result{ font-weight: 700; font-size: 0.88rem; white-space: nowrap; color: var(--text-muted); }
-  .attempt-row.hit-good{ border-color: #c9410c; background: rgba(201,65,12,0.084); }
-  .attempt-row.hit-good .attempt-result{ color: #c9410c; }
+  .attempt-row.hit-good{ border-color: var(--accento); background: rgb(var(--accento-rgb) / 0.084); }
+  .attempt-row.hit-good .attempt-result{ color: var(--accento); }
   .attempt-row.hit-peak{
-    border-color: #2e7d32; background: rgba(46,125,50,0.098);
-    box-shadow: 0 0 24px -8px rgba(46,26,18,0.11);
+    border-color: var(--giusto); background: rgb(var(--giusto-rgb) / 0.098);
+    box-shadow: 0 0 24px -8px rgb(var(--ombra-rgb) / 0.11);
   }
-  .attempt-row.hit-peak .attempt-result{ color: #2e7d32; }
+  .attempt-row.hit-peak .attempt-result{ color: var(--giusto); }
   .attempt-row.hit-unknown{ opacity: 0.65; }
 
   /* ---- Console Petta (stile thermostat) ---- */
@@ -226,7 +228,7 @@
   .gm-input-row{ display: flex; gap: 10px; }
   .gm-input-row input{
     flex: 1;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     border: 2px solid var(--glass-border);
     border-radius: 14px;
     padding: 14px 18px;
@@ -242,7 +244,7 @@
   .gm-input-row input:disabled{ opacity: 0.5; }
   .gm-submit-btn{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; border: none; border-radius: 14px;
+    color: var(--su-accento); border: none; border-radius: 14px;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.95rem;
     padding: 0 22px; cursor: pointer; white-space: nowrap;
     transition: transform 0.15s ease, filter 0.15s ease;
@@ -251,7 +253,7 @@
   .gm-submit-btn:disabled{ opacity: 0.4; cursor: not-allowed; }
   .gm-hint{ color: var(--text-muted); font-size: 0.78rem; text-align: center; }
   .gm-hint kbd{
-    background: #fff5ec; border: 1px solid var(--glass-border);
+    background: var(--pesca-chiara); border: 1px solid var(--glass-border);
     border-radius: 5px; padding: 1px 6px; font-family: 'Rubik', sans-serif; font-size: 0.75rem;
   }
 
@@ -2366,7 +2368,7 @@
       : `"${escapeHtml(guessText)}"`;
 
     const who = player
-      ? `<b style="color:${escapeHtml(player.color || "#c9410c")}">${escapeHtml(player.name)}</b>: `
+      ? `<b style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(player.color || "#c9410c")})">${escapeHtml(player.name)}</b>: `
       : "";
     row.innerHTML = `<span class="attempt-guess">${who}${guessLabel}</span><span class="attempt-result">${resultHtml}</span>`;
     attemptsList.prepend(row);

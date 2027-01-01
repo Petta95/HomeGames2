@@ -1,27 +1,36 @@
-/* HomeGames 2 · base comune di TUTTE le pagine. Palette "Tramonto".
-   60% bianco · 30% pesca · 10% arancio bruciato. Usa sempre queste variabili. */
-:root{
+/* HomeGames 2 · base comune di TUTTE le pagine. Tema Chiaro, palette "Tramonto".
+   60% bianco · 30% pesca · 10% arancio bruciato. Usa sempre queste variabili: gli altri temi (css/temi.css) le cambiano.
+   .sempre-chiaro e le tavole di Logic Games restano carta bianca in ogni tema: i testi parlano di bianco e nero. */
+:root,.sempre-chiaro,.lg-griglia:not(.lg-luci),.lg-cappelli,.lg-dado svg{
   --bianco:#fff; --pesca:#ffe9d6; --pesca-chiara:#fff5ec;
   --accento:#c9410c; --accento-scuro:#a93407; --albicocca:#ffb36b;
   --inchiostro:#2e1a12; --testo-2:#6e574b; --linea:#f0ddcd;
-  --giusto:#2e7d32; --sbagliato:#b3261e;
+  --giusto:#2e7d32; --sbagliato:#b3261e; --giusto-chiaro:#e3f1e1; --sbagliato-chiaro:#fbe4e0;
+  --sfondo:#fff; /* la pagina; --bianco è per card, campi e finestre */
+  --su-accento:#fff; --su-albicocca:#2e1a12; /* testo sopra accento, giusto e sbagliato; sopra albicocca */
+  --petrolio:#0f6e74; --piede:#2e1a12; --su-piede:#fff; --fascia:#c9410c; --su-fascia:#fff;
+  /* terne per le trasparenze: rgb(var(--ombra-rgb) / .2) */
+  --inchiostro-rgb:46 26 18; --accento-rgb:201 65 12; --accento-scuro-rgb:169 52 7; --petrolio-rgb:15 110 116;
+  --giusto-rgb:46 125 50; --sbagliato-rgb:179 38 30; --ombra-rgb:46 26 18;
+  --schiarisci:0%; /* quanto inchiostro mescolare ai nomi scritti nel colore della squadra */
   --font:'Rubik',system-ui,sans-serif;
-  --testata:0px; /* altezza dell'header: la misura js/site.js */
 }
+:root{ --testata:0px; /* altezza dell'header: la misura js/site.js */ }
 .hg,.hg *{ box-sizing:border-box; }
 .hg{ font-family:var(--font); color:var(--inchiostro); line-height:1.45; }
 .hg a{ color:inherit; }
 .hg button,.hg input,.hg select,.hg textarea{ font:inherit; color:inherit; }
 .hg :focus-visible,.hg:focus-visible{ outline:3px solid var(--accento); outline-offset:2px; }
 .hg-larga{ max-width:1240px; margin:0 auto; padding-left:20px; padding-right:20px; }
-.hg-btn{ display:inline-grid; place-items:center; min-height:46px; padding:0 20px; border:0; border-radius:12px; background:var(--accento); color:#fff !important; font-weight:600 !important; text-decoration:none; cursor:pointer; }
+.hg-btn{ display:inline-grid; place-items:center; min-height:46px; padding:0 20px; border:0; border-radius:12px; background:var(--accento); color:var(--su-accento) !important; font-weight:600 !important; text-decoration:none; cursor:pointer; }
 .hg-btn:hover{ background:var(--accento-scuro); }
-.hg-btn.chiaro{ background:#fff; color:var(--inchiostro) !important; }
+.hg-btn.chiaro{ background:var(--bianco); color:var(--inchiostro) !important; }
 .hg-btn.chiaro:hover{ background:var(--pesca-chiara); }
-.hg-btn.bordo{ background:#fff; color:var(--accento) !important; border:2px solid var(--accento); }
+.hg-btn.bordo{ background:var(--bianco); color:var(--accento) !important; border:2px solid var(--accento); }
 
 /* ---------- Header sempre visibile ---------- */
-.hg-testata{ position:sticky; top:0; z-index:900; background:#fff; border-bottom:1.5px solid var(--linea); text-align:left; font-size:16px; }
+html{ background:var(--sfondo); color-scheme:light; }
+.hg-testata{ position:sticky; top:0; z-index:900; background:var(--bianco); border-bottom:1.5px solid var(--linea); text-align:left; font-size:16px; }
 .hg-riga1{ display:flex; align-items:center; gap:10px 16px; padding-top:10px; }
 .hg-logo{ display:flex; align-items:center; gap:9px; font-weight:800; font-size:22px; letter-spacing:-.02em; text-decoration:none; flex:none; }
 .hg-logo svg{ width:34px; height:34px; }
@@ -35,7 +44,7 @@
 .hg-cat button{ flex:none; height:44px; padding:0 13px; border:0; border-bottom:3px solid transparent; background:none; font-weight:600; font-size:15px; cursor:pointer; }
 .hg-cat button:hover{ color:var(--accento); }
 .hg-cat button[aria-expanded=true],.hg-cat button.qui{ color:var(--accento); border-bottom-color:var(--accento); }
-.hg-menu{ position:absolute; left:0; right:0; top:100%; max-height:calc(100vh - var(--testata)); overflow-y:auto; background:#fff; border-bottom:1.5px solid var(--linea); box-shadow:0 24px 32px -20px #2e1a1255; }
+.hg-menu{ position:absolute; left:0; right:0; top:100%; max-height:calc(100vh - var(--testata)); overflow-y:auto; background:var(--bianco); border-bottom:1.5px solid var(--linea); box-shadow:0 24px 32px -20px rgb(var(--ombra-rgb) / .333); }
 .hg-menu>div{ padding-top:16px; padding-bottom:20px; }
 .hg-menu-testa{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:18px; }
 .hg-menu-testa button{ height:44px; padding:0 10px; border:0; background:none; color:var(--accento); font-weight:600; cursor:pointer; font-size:16px; }
@@ -47,8 +56,8 @@
 .hg-voce b{ display:block; font-weight:600; } .hg-voce small{ font-size:14px; color:var(--testo-2); }
 
 /* ---------- Card dei giochi ---------- */
-.hg-card{ display:flex; flex-direction:column; overflow:hidden; border:1.5px solid var(--linea); border-radius:18px; background:#fff; text-decoration:none; transition:transform .18s ease,box-shadow .18s ease; }
-.hg-card:hover{ transform:translateY(-4px); box-shadow:0 14px 28px -14px #2e1a1266; }
+.hg-card{ display:flex; flex-direction:column; overflow:hidden; border:1.5px solid var(--linea); border-radius:18px; background:var(--bianco); text-decoration:none; transition:transform .18s ease,box-shadow .18s ease; }
+.hg-card:hover{ transform:translateY(-4px); box-shadow:0 14px 28px -14px rgb(var(--ombra-rgb) / .4); }
 .hg-card .fig{ display:grid; place-items:center; height:136px; background:var(--pesca); }
 .hg-card .fig svg{ width:104px; height:104px; }
 .hg-card .txt{ display:flex; flex-direction:column; gap:6px; flex:1; padding:14px 16px 16px; }
@@ -57,34 +66,34 @@
 .hg-card small{ font-size:14px; font-weight:500; }
 
 /* ---------- Regole e proposte ---------- */
-.hg-sotto{ background:#fff; border-top:1.5px solid var(--linea); text-align:left; font-size:16px; position:relative; z-index:1; }
+.hg-sotto{ background:var(--bianco); border-top:1.5px solid var(--linea); text-align:left; font-size:16px; position:relative; z-index:1; }
 .hg-sotto>div{ display:flex; flex-wrap:wrap; gap:28px 56px; padding-top:36px; padding-bottom:90px; }
 .hg-regole{ flex:1 1 300px; } .hg-regole ol{ margin:0; padding-left:22px; } .hg-regole li{ margin-bottom:10px; }
 .hg h2{ margin:0 0 10px; font-size:26px; line-height:1.15; letter-spacing:-.015em; font-weight:700; }
 .hg-proponi{ flex:1 1 400px; padding:24px; border-radius:22px; background:var(--pesca-chiara); }
 .hg-proponi p{ margin:0 0 14px; color:var(--testo-2); }
 .hg-proponi label{ display:block; margin:12px 0 6px; font-weight:600; }
-.hg-proponi textarea,.hg-proponi input,.hg-campo{ width:100%; padding:12px 14px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; font-size:16px !important; }
+.hg-proponi textarea,.hg-proponi input,.hg-campo{ width:100%; padding:12px 14px; border:1.5px solid var(--linea); border-radius:12px; background:var(--bianco); font-size:16px !important; }
 .hg-proponi textarea{ min-height:92px; resize:vertical; }
 .hg-invio{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:14px; }
 .hg-invio span{ flex:1 1 180px; font-size:15px; color:var(--testo-2); }
 .hg-scelte{ display:flex; flex-wrap:wrap; gap:8px; }
-.hg-scelte button{ min-height:44px; padding:0 15px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; font-weight:500; cursor:pointer; }
-.hg-scelte button[aria-pressed=true]{ background:var(--accento); border-color:var(--accento); color:#fff; }
-.hg-finestra{ width:min(920px,calc(100vw - 24px)); max-height:88vh; padding:0; border:0; border-radius:22px; overflow:auto; }
-.hg-finestra::backdrop{ background:#2e1a1288; }
+.hg-scelte button{ min-height:44px; padding:0 15px; border:1.5px solid var(--linea); border-radius:12px; background:var(--bianco); font-weight:500; cursor:pointer; }
+.hg-scelte button[aria-pressed=true]{ background:var(--accento); border-color:var(--accento); color:var(--su-accento); }
+.hg-finestra{ background:var(--bianco); width:min(920px,calc(100vw - 24px)); max-height:88vh; padding:0; border:0; border-radius:22px; overflow:auto; }
+.hg-finestra::backdrop{ background:rgb(var(--ombra-rgb) / .533); }
 .hg-finestra .hg-sotto{ border:0; } .hg-finestra .hg-sotto>div{ padding:24px; }
 .hg-finestra .chiudi{ position:sticky; top:8px; float:right; margin:8px 8px 0 0; z-index:3; }
 
-.hg-piede{ background:var(--inchiostro); color:#fff; }
+.hg-piede{ background:var(--piede); color:var(--su-piede); }
 .hg-piede>div{ display:flex; flex-wrap:wrap; align-items:center; gap:18px 40px; padding-top:34px; padding-bottom:34px; }
-.hg-piede h2{ color:#fff; margin-bottom:4px; } .hg-piede p{ margin:0; color:#ffffffcc; }
+.hg-piede h2{ color:inherit; margin-bottom:4px; } .hg-piede p{ margin:0; color:color-mix(in srgb,var(--su-piede) 80%,transparent); }
 
 /* ---------- Pagine di gioco ---------- */
 body.in-gioco .navbar{ position:static !important; padding:10px 20px; background:var(--pesca-chiara); border-bottom:1px solid var(--linea); backdrop-filter:none; }
 body.in-gioco .bg-blobs{ display:none; }
 .hg-azioni{ display:inline-flex; gap:8px; }
-.hg-azioni button{ min-height:38px; padding:0 14px; border:1.5px solid var(--linea); border-radius:10px; background:#fff; color:var(--inchiostro); font:600 14px var(--font); cursor:pointer; }
+.hg-azioni button{ min-height:38px; padding:0 14px; border:1.5px solid var(--linea); border-radius:10px; background:var(--bianco); color:var(--inchiostro); font:600 14px var(--font); cursor:pointer; }
 .hg-azioni button:hover{ border-color:var(--accento); color:var(--accento); }
 
 @media (max-width:760px){
@@ -101,5 +110,5 @@ body.in-gioco .bg-blobs{ display:none; }
 
 /* overflow-x:hidden su html/body bloccherebbe l'header fisso */
 html,body{ overflow-x:clip !important; } html{ scroll-padding-top:calc(var(--testata) + 12px); }
-.nav-back,.hg-indietro{ display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1.5px solid var(--linea); border-radius:10px; background:#fff; color:var(--inchiostro); font:600 14px var(--font); text-decoration:none; }
+.nav-back,.hg-indietro{ display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1.5px solid var(--linea); border-radius:10px; background:var(--bianco); color:var(--inchiostro); font:600 14px var(--font); text-decoration:none; }
 .hg-indietro:hover{ border-color:var(--accento); color:var(--accento); }

@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Obbligo o Verità — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   body.theme-rose{
     --accent: var(--accento); --accent2: var(--accento-scuro);
-    --accent-soft: var(--pesca); --accent-glow: rgba(46,26,18,.16);
+    --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   .panel{
     width: min(720px, 100%); margin: 0 auto; background: var(--glass-bg); border: 1px solid var(--glass-border);
@@ -23,35 +25,35 @@
   .panel p.hint{ color: var(--text-muted); font-size: 0.92rem; margin-bottom: 14px; }
   .name-row{ display: flex; gap: 8px; margin-bottom: 12px; }
   .name-row input{
-    flex: 1; min-width: 0; font: 600 1rem 'Rubik', sans-serif; color: #2e1a12; background: #fff5ec;
+    flex: 1; min-width: 0; font: 600 1rem 'Rubik', sans-serif; color: var(--inchiostro); background: var(--pesca-chiara);
     border: 1px solid var(--glass-border); border-radius: 12px; padding: 11px 14px; outline: none;
   }
   .name-row input:focus{ border-color: var(--accent); }
   .chips{ display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; margin-bottom: 18px; }
   .chip{
     display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.95rem;
-    background: var(--accent-soft); border: 1px solid var(--accent); color: #2e1a12; padding: 6px 8px 6px 14px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid var(--accent); color: var(--inchiostro); padding: 6px 8px 6px 14px; border-radius: 999px;
   }
-  .chip button{ width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer; background: #ffe9d6; color: #2e1a12; font-weight: 800; }
+  .chip button{ width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer; background: var(--pesca); color: var(--inchiostro); font-weight: 800; }
   .levels{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
   .level{
-    text-align: center; cursor: pointer; border-radius: 16px; padding: 14px 8px; background: #fff;
+    text-align: center; cursor: pointer; border-radius: 16px; padding: 14px 8px; background: var(--bianco);
     border: 1px solid var(--glass-border); color: var(--text-muted); font-family: 'Rubik', sans-serif; font-weight: 700; transition: all 0.2s ease;
   }
   .level small{ display: block; font-family: 'Rubik', sans-serif; font-weight: 500; font-size: 0.78rem; margin-top: 4px; }
-  .level.active{ border-color: var(--accent); background: var(--accent-soft); color: #2e1a12; box-shadow: 0 0 22px -8px var(--accent-glow); }
+  .level.active{ border-color: var(--accent); background: var(--accent-soft); color: var(--inchiostro); box-shadow: 0 0 22px -8px var(--accent-glow); }
   .turn-name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2rem, 6vw, 3.4rem); color: var(--accent); text-align: center; line-height: 1.1; }
   .turn-label{ text-align: center; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem; }
   .choice-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(720px, 100%); margin: 22px auto 0; }
   .choice{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.3rem, 3.4vw, 2rem); cursor: pointer;
-    border-radius: 22px; padding: 26px 10px; border: 2px solid; background: #fff; color: #2e1a12; transition: transform 0.15s ease;
+    border-radius: 22px; padding: 26px 10px; border: 2px solid; background: var(--bianco); color: var(--inchiostro); transition: transform 0.15s ease;
   }
   .choice:hover{ transform: translateY(-3px) scale(1.02); }
-  .choice.truth{ border-color: #c9410c; box-shadow: 0 0 30px -12px rgba(46,26,18,0.22); }
-  .choice.dare{ border-color: #c9410c; box-shadow: 0 0 30px -12px rgba(46,26,18,0.22); }
+  .choice.truth{ border-color: var(--accento); box-shadow: 0 0 30px -12px rgb(var(--ombra-rgb) / 0.22); }
+  .choice.dare{ border-color: var(--accento); box-shadow: 0 0 30px -12px rgb(var(--ombra-rgb) / 0.22); }
   .result-kind{ font-family: 'Rubik', sans-serif; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; font-size: 0.9rem; }
-  .result-kind.truth{ color: #c9410c; } .result-kind.dare{ color: #c9410c; }
+  .result-kind.truth{ color: var(--accento); } .result-kind.dare{ color: var(--accento); }
   .question-card.flip{ animation: cardIn 0.35s ease; }
   @keyframes cardIn{ from{ opacity: 0; transform: translateY(14px) scale(0.98); } to{ opacity: 1; transform: none; } }
   .hidden{ display: none !important; }
@@ -117,7 +119,7 @@
       <button class="btn btn-primary hidden" id="doneBtn">✅ FATTO · PROSSIMO ▶</button>
     </div>
     <div style="text-align:center">
-      <select id="levelSelect" class="small-link" style="text-decoration:none;background:#fff5ec;border:1px solid var(--glass-border);border-radius:10px;padding:6px 10px;color:#2e1a12">
+      <select id="levelSelect" class="small-link" style="text-decoration:none;background:var(--pesca-chiara);border:1px solid var(--glass-border);border-radius:10px;padding:6px 10px;color:var(--inchiostro)">
         <option value="soft">🍹 Soft</option><option value="spicy">🌶️ Spicy</option><option value="hot">🔥 Bollente +18</option>
       </select>
       <button class="small-link" id="editPlayersBtn">✏️ Modifica giocatori</button>

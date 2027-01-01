@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Colore Esatto — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -18,19 +20,19 @@
      squadre/punteggi globali degli altri giochi.
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
     --ok: var(--giusto);
-    --ok-soft: #e3f1e1;
+    --ok-soft: var(--giusto-chiaro);
     --ko: var(--sbagliato);
-    --ko-soft: #fbe4e0;
+    --ko-soft: var(--sbagliato-chiaro);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,7 +47,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.24;
@@ -53,7 +55,7 @@
   }
   .bg-blobs span:nth-child(1){ width: 480px; height: 480px; background: var(--accent); top: -12%; left: -10%; }
   .bg-blobs span:nth-child(2){ width: 520px; height: 520px; background: var(--accent2); bottom: -15%; right: -10%; animation-delay: -8s; }
-  .bg-blobs span:nth-child(3){ width: 380px; height: 380px; background: #c9410c; top: 40%; left: 45%; animation-delay: -15s; opacity: 0.14; }
+  .bg-blobs span:nth-child(3){ width: 380px; height: 380px; background: var(--accento); top: 40%; left: 45%; animation-delay: -15s; opacity: 0.14; }
   @keyframes float{
     0%, 100% { transform: translate(0,0) scale(1); }
     50%      { transform: translate(30px,-25px) scale(1.08); }
@@ -64,7 +66,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -121,7 +123,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-ghost{ background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); }
@@ -161,7 +163,7 @@
   .team-chip{
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--text-muted);
-    background: #fff5ec; border: 2px solid var(--glass-border); border-radius: 999px; padding: 9px 16px;
+    background: var(--pesca-chiara); border: 2px solid var(--glass-border); border-radius: 999px; padding: 9px 16px;
     transition: all 0.2s ease;
   }
   .team-chip.on{ color: var(--text-main); border-color: var(--team); box-shadow: 0 0 18px -6px var(--team); }
@@ -170,7 +172,7 @@
   .diff-label{ font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
   .setup-stats{ display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .pill{
-    font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: #fff5ec;
+    font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: var(--pesca-chiara);
     border: 1px solid var(--glass-border); border-radius: 999px; padding: 6px 12px;
   }
   .pill b{ color: var(--accent); }
@@ -183,7 +185,7 @@
   .q-tags{ display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .q-tag{
     font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(201,65,12,0.35);
+    color: var(--accent); background: var(--accent-soft); border: 1px solid rgb(var(--accento-rgb) / 0.35);
     padding: 4px 12px; border-radius: 999px;
   }
   .q-text{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.25rem, 3.2vw, 1.85rem); line-height: 1.25; }
@@ -193,7 +195,7 @@
     padding: 10px 22px; border-radius: 999px; background: var(--glass-bg); border: 2px solid var(--team, var(--accent));
     box-shadow: 0 0 24px -8px var(--team, var(--accent)); transition: all 0.3s ease; animation: fadeIn 0.3s ease;
   }
-  .turn-banner b{ color: var(--team, var(--accent)); }
+  .turn-banner b{ color: color-mix(in srgb, var(--inchiostro) var(--schiarisci), var(--team, var(--accent))); }
   .turn-banner.ok{ border-color: var(--ok); box-shadow: 0 0 30px -6px var(--ok); }
   .turn-banner.ko{ border-color: var(--ko); box-shadow: 0 0 30px -6px var(--ko); }
 
@@ -205,7 +207,7 @@
   .canvas-box{
     position: relative; border-radius: 24px; padding: 16px; min-height: 320px;
     background:
-      radial-gradient(circle at 50% 40%, #fff5ec, #fff 70%),
+      radial-gradient(circle at 50% 40%, var(--pesca-chiara), var(--bianco) 70%),
       var(--glass-bg);
     border: 2px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -213,13 +215,13 @@
   .canvas-box.ok{ border-color: var(--ok); box-shadow: 0 0 40px -8px var(--ok); }
   .canvas-box.ko{ border-color: var(--ko); box-shadow: 0 0 40px -8px var(--ko); animation: shake 0.45s ease; }
   @keyframes shake{ 20%, 60%{ transform: translateX(-8px); } 40%, 80%{ transform: translateX(8px); } }
-  #cv{ max-width: 100%; max-height: 400px; width: auto; height: auto; display: block; filter: drop-shadow(0 12px 26px rgba(46,26,18,0.099)); }
+  #cv{ max-width: 100%; max-height: 400px; width: auto; height: auto; display: block; filter: drop-shadow(0 12px 26px rgb(var(--ombra-rgb) / 0.099)); }
   #cv.pulse{ animation: pulse 0.35s ease; }
   @keyframes pulse{ 50%{ transform: scale(1.025); } }
   .canvas-loading{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-weight: 700; }
   .badge{
     position: absolute; top: 12px; left: 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px;
-    background: rgba(46,26,18,.78); border: 1px solid var(--glass-border); border-radius: 999px; padding: 4px 10px; color: var(--text-muted);
+    background: var(--bianco); border: 1px solid var(--glass-border); border-radius: 999px; padding: 4px 10px; color: var(--text-muted);
   }
   .badge.ok{ color: var(--ok); border-color: var(--ok); }
 
@@ -227,16 +229,16 @@
   .swatches{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 330px; margin: 0 auto; }
   .swatch{
     position: relative; aspect-ratio: 1 / 1; border-radius: 18px; cursor: pointer;
-    border: 3px solid #f0ddcd; background: var(--c);
-    box-shadow: inset 0 -10px 22px rgba(46,26,18,0.048), 0 8px 20px -10px rgba(46,26,18,0.132);
+    border: 3px solid var(--linea); background: var(--c);
+    box-shadow: inset 0 -10px 22px rgb(var(--ombra-rgb) / 0.048), 0 8px 20px -10px rgb(var(--ombra-rgb) / 0.132);
     transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
   }
   .swatch:hover:not(:disabled){ transform: translateY(-3px) scale(1.04); }
-  .swatch.sel{ border-color: #f0ddcd; transform: scale(1.06); box-shadow: 0 0 0 4px var(--team, var(--accent)), 0 0 30px -4px var(--c); }
+  .swatch.sel{ border-color: var(--linea); transform: scale(1.06); box-shadow: 0 0 0 4px var(--team, var(--accent)), 0 0 30px -4px var(--c); }
   .swatch.wrong{ opacity: 0.28; cursor: not-allowed; transform: none; }
   .swatch.wrong::after, .swatch.right::after{
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 2rem; font-weight: 800; text-shadow: none; color: #2e1a12;
+    font-size: 2rem; font-weight: 800; text-shadow: none; color: var(--inchiostro);
   }
   .swatch.wrong::after{ content: "✕"; }
   .swatch.right{ border-color: var(--ok); box-shadow: 0 0 0 4px var(--ok), 0 0 34px -2px var(--ok); }
@@ -256,34 +258,34 @@
     z-index: 900; pointer-events: none;
   }
   .pop-box{
-    background: #fff; border: 3px solid var(--c); border-radius: 26px; padding: 24px 34px;
+    background: var(--bianco); border: 3px solid var(--c); border-radius: 26px; padding: 24px 34px;
     box-shadow: 0 0 60px -6px var(--c); text-align: center; animation: popIn 0.35s cubic-bezier(.2,1.4,.4,1);
     max-width: 90vw;
   }
-  .pop-big{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1; color: var(--c); }
+  .pop-big{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1; color: color-mix(in srgb,var(--inchiostro) var(--schiarisci),var(--c)); }
   .pop-sub{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.1rem; margin-top: 10px; }
   @keyframes popIn{ from{ opacity: 0; transform: scale(0.6); } to{ opacity: 1; transform: scale(1); } }
   .pop.out .pop-box{ animation: popOut 0.3s ease forwards; }
   @keyframes popOut{ to{ opacity: 0; transform: scale(0.85); } }
   body.flash-ko::before{
     content: ""; position: fixed; inset: 0; z-index: 800; pointer-events: none;
-    background: radial-gradient(circle, rgba(179,38,30,0) 40%, rgba(179,38,30,0.315)); animation: flash 0.6s ease forwards;
+    background: radial-gradient(circle, rgb(var(--sbagliato-rgb) / 0) 40%, rgb(var(--sbagliato-rgb) / 0.315)); animation: flash 0.6s ease forwards;
   }
   @keyframes flash{ to{ opacity: 0; } }
 
   /* ---- Modali ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff); background-color: #fff;
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco)); background-color: var(--bianco);
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 30px;
     max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -292,8 +294,8 @@
   .modal-card li strong{ color: var(--accent); }
   .modal-card p.modal-note{ color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; line-height: 1.45; }
   .m-section{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); margin: 18px 0 10px; }
-  .m-answer{ display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff5ec; border: 1px solid var(--glass-border); }
-  .m-answer i{ width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; border: 2px solid #f0ddcd; }
+  .m-answer{ display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--pesca-chiara); border: 1px solid var(--glass-border); }
+  .m-answer i{ width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; border: 2px solid var(--linea); }
   .m-answer b{ font-family: 'Rubik', sans-serif; }
   .m-answer small{ display: block; color: var(--text-muted); font-weight: 600; }
   .m-teams{ display: flex; flex-direction: column; gap: 8px; }
@@ -311,7 +313,7 @@
 
   .toast{
     position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); opacity: 0; z-index: 1500;
-    background: #fff; border: 1px solid var(--glass-border); border-radius: 999px; padding: 11px 20px;
+    background: var(--bianco); border: 1px solid var(--glass-border); border-radius: 999px; padding: 11px 20px;
     font-weight: 700; transition: all 0.3s ease; pointer-events: none; max-width: 90vw; text-align: center;
   }
   .toast.show{ opacity: 1; transform: translate(-50%, 0); }
@@ -342,7 +344,7 @@
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
-  #badge:not(.ok){ background:#fff; color:#2e1a12; }
+  #badge:not(.ok){ background:var(--bianco); color:var(--inchiostro); }
 </style>
 <script src="../js/suoni.js"></script>
 </head>
@@ -755,7 +757,7 @@
       const on = selectedTeams.includes(i);
       const col = t.color || TEAM_COLORS[i % TEAM_COLORS.length];
       return `<button type="button" class="team-chip${on ? " on" : ""}" data-i="${i}" style="--team:${escapeHtml(col)}">
-        <span class="team-dot" style="background:${escapeHtml(col)}; color:${escapeHtml(col)}"></span>${escapeHtml(t.name)}<span class="tick">${on ? "✓" : ""}</span></button>`;
+        <span class="team-dot" style="background:${escapeHtml(col)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(col)})"></span>${escapeHtml(t.name)}<span class="tick">${on ? "✓" : ""}</span></button>`;
     }).join("");
     $("setupNote").textContent = list
       ? "Tocca le squadre per escluderle o includerle: giocheranno a turno."
@@ -854,7 +856,7 @@
       const cls = (!state.cur.done && i === state.turn ? " turn" : "") + (i === bumpIndex ? " bump" : "");
       return `<div class="score-card${cls}" style="--team:${escapeHtml(team.color)}">
         <div class="team-name-row">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${total(i)}</div>
@@ -1013,7 +1015,7 @@
       <div class="m-section">Punti (vanno anche nel punteggio di serata)</div>
       <div class="m-teams">${state.teams.map((t, i) => `
         <div class="m-team">
-          <span class="nm"><span class="team-dot" style="background:${escapeHtml(t.color)}; color:${escapeHtml(t.color)}"></span><span>${escapeHtml(t.name)}</span></span>
+          <span class="nm"><span class="team-dot" style="background:${escapeHtml(t.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(t.color)})"></span><span>${escapeHtml(t.name)}</span></span>
           <button class="btn btn-ghost btn-small" data-m="minus" data-t="${i}" type="button">−1</button>
           <span class="sc">${total(i)}</span>
           <button class="btn btn-ghost btn-small" data-m="plus" data-t="${i}" type="button">+1</button>

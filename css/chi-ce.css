@@ -12,7 +12,7 @@
 .cc-posti{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0; padding:0; list-style:none; }
 .cc-posti li{ display:grid; place-items:center; min-height:34px; padding:4px 14px; font-size:15px; font-weight:600; line-height:1.15; color:var(--testo-2); background:var(--pesca); }
 .biglietti li{ min-width:64px; padding:4px 18px; -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat; mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat; }
-.biglietti .preso{ background:var(--sq); color:#fff; } .biglietti .perso{ background:var(--inchiostro); color:#fff; }
+.biglietti .preso{ background:var(--sq); color:#fff; } .biglietti .perso{ background:var(--inchiostro); color:var(--bianco); }
 /* cibo: righe di una ricetta */
 .cc-posti.ricetta{ display:grid; grid-template-columns:1fr 1fr; gap:0 18px; padding:6px 14px; border-radius:12px; background:var(--pesca-chiara); text-align:left; }
 .ricetta li{ display:flex; align-items:center; gap:8px; padding:3px 0; border-bottom:1.5px dashed var(--albicocca); background:none; }
@@ -20,16 +20,16 @@
 .ricetta .preso{ color:var(--inchiostro); } .ricetta .preso::before{ border-color:var(--sq); background:var(--sq); } .ricetta .perso{ color:var(--sbagliato); }
 .preso{ animation:cc-entra .25s ease-out; } @keyframes cc-entra{ from{ transform:scale(.8); opacity:0; } }
 .cc-griglia{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-.cc-griglia button{ min-height:58px; padding:6px 8px; border:2px solid var(--linea); border-radius:14px; background:#fff; color:var(--inchiostro); font:600 17px/1.15 var(--font); cursor:pointer; overflow-wrap:break-word; touch-action:manipulation; }
+.cc-griglia button{ min-height:58px; padding:6px 8px; border:2px solid var(--linea); border-radius:14px; background:var(--bianco); color:var(--inchiostro); font:600 17px/1.15 var(--font); cursor:pointer; overflow-wrap:break-word; touch-action:manipulation; }
 .cc-griglia button:hover:enabled{ border-color:var(--accento); } .cc-griglia button:disabled{ cursor:default; }
-.cc-griglia .si{ border-color:var(--giusto); background:var(--giusto); color:#fff; } .cc-griglia .si::before{ content:"✓ "; }
-.cc-griglia .no{ border-color:var(--sbagliato); background:#fff; color:var(--sbagliato); text-decoration:line-through; } .cc-griglia .no::before{ content:"✗ "; }
+.cc-griglia .si{ border-color:var(--giusto); background:var(--giusto); color:var(--su-accento); } .cc-griglia .si::before{ content:"✓ "; }
+.cc-griglia .no{ border-color:var(--sbagliato); background:var(--bianco); color:var(--sbagliato); text-decoration:line-through; } .cc-griglia .no::before{ content:"✗ "; }
 .cc-griglia .mancava{ border:2px dashed var(--giusto); color:var(--giusto); } .cc-griglia .mancava::after{ content:"mancava"; display:block; font-size:13px; font-weight:500; }
 .cc-sotto{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:12px; } .cc-sotto .cp-squadre,.cp .cc-sotto .via{ margin:0; } .cc-sotto .bordo{ font-size:16px; } .cp .cc-nota{ flex-basis:100%; margin:0; font-size:15px; color:var(--testo-2); text-align:left; }
 .cc-squadre{ display:inline-grid; place-items:center; } .cc-squadre + .via{ display:grid; margin:18px auto 0; }
 .cc-crediti{ margin-top:36px; font-size:14px; color:var(--testo-2); text-align:left; } .cc-crediti summary{ min-height:44px; padding-top:12px; text-align:center; font-weight:600; cursor:pointer; } .cc-crediti ul{ padding-left:20px; columns:2 320px; } .cc-crediti li{ margin-bottom:6px; break-inside:avoid; overflow-wrap:anywhere; }
 .cc-fine{ max-width:640px; margin:30px auto 0; }
-.cc-grande{ max-width:min(96vw,900px); padding:12px; border:0; border-radius:18px; text-align:center; } .cc-grande::backdrop{ background:#2e1a12cc; } .cc-grande img{ display:block; max-width:100%; max-height:76vh; margin:0 auto 10px; border-radius:10px; } .cc-grande .hg-btn{ font-family:var(--font); }
+.cc-grande{ max-width:min(96vw,900px); padding:12px; border:0; border-radius:18px; background:var(--bianco); color:var(--inchiostro); text-align:center; } .cc-grande::backdrop{ background:rgb(var(--ombra-rgb) / .8); } .cc-grande img{ display:block; max-width:100%; max-height:76vh; margin:0 auto 10px; border-radius:10px; } .cc-grande .hg-btn{ font-family:var(--font); }
 @media (max-width:899px){
   .cp.cc-pagina{ padding-left:14px; padding-right:14px; } .cc{ grid-template-columns:minmax(0,1fr); gap:12px; }
   .cc-turno{ position:sticky; top:calc(var(--testata) + 4px); z-index:5; min-height:48px; margin-bottom:10px; padding:6px 12px; font-size:15px; } .cc-turno b{ font-size:18px; }

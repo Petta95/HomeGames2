@@ -6,7 +6,9 @@
   const gioco = GIOCHI.find(g => g.id === idGioco);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const url = l => /^https?:/.test(l) ? l : base + l;
-  const icona = g => `<svg viewBox="0 0 100 100" aria-hidden="true">${(ICONE[g.id] || ICONE.trivial).map(([c, d]) => `<path fill="${c}" d="${d}"/>`).join("")}</svg>`;
+  // colori delle illustrazioni: ogni tema può cambiarli (css/temi.css)
+  const ILL = { "#2e1a12": "var(--ill-scuro,#2e1a12)", "#fff": "var(--ill-chiaro,#fff)", "#c9410c": "var(--ill-1,#c9410c)", "#ffb36b": "var(--ill-2,#ffb36b)" };
+  const icona = g => `<svg viewBox="0 0 100 100" aria-hidden="true">${(ICONE[g.id] || ICONE.trivial).map(([c, d]) => `<path fill="${ILL[c.toLowerCase()] || c}" d="${d}"/>`).join("")}</svg>`;
   const durata = g => [g.time === "libero" ? "Durata libera" : g.time, g.players].filter(Boolean).join(" · ");
   const card = g => `<a class="hg-card" href="${url(g.link)}"><span class="fig">${icona(g)}</span><span class="txt"><b>${esc(g.title)}</b><p>${esc(g.breve)}</p><small>${esc(durata(g))}</small></span></a>`;
   const trova = q => { q = q.trim().toLowerCase(); return GIOCHI.filter(g => (g.title + " " + g.breve + " " + g.desc).toLowerCase().includes(q)); };
@@ -17,7 +19,7 @@
   t.className = "hg hg-testata";
   const pagina = corpo.dataset.pagina || "";
   t.innerHTML = `<div class="hg-larga hg-riga1">
-    <a class="hg-logo" href="${base}index.html" aria-label="HomeGames, pagina iniziale"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c9410c"/><path fill="#fff" d="M20 8L33 19H30V32H10V19H7z"/><g fill="#c9410c"><circle cx="16" cy="21" r="2.3"/><circle cx="24" cy="21" r="2.3"/><circle cx="16" cy="28" r="2.3"/><circle cx="24" cy="28" r="2.3"/></g></svg><span>HomeGames</span></a>
+    <a class="hg-logo" href="${base}index.html" aria-label="HomeGames, pagina iniziale"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accento)"/><path fill="var(--su-accento)" d="M20 8L33 19H30V32H10V19H7z"/><g fill="var(--accento)"><circle cx="16" cy="21" r="2.3"/><circle cx="24" cy="21" r="2.3"/><circle cx="16" cy="28" r="2.3"/><circle cx="24" cy="28" r="2.3"/></g></svg><span>HomeGames</span></a>
     <input class="hg-cerca" id="hgCerca" type="search" placeholder="Cerca un gioco" aria-label="Cerca un gioco" autocomplete="off">
     <a class="hg-link${pagina === "squadre" ? " qui" : ""}" href="${base}squadre.html">Squadre</a>
     <a class="hg-link${pagina === "arbitro" ? " qui" : ""}" href="${base}giochi/arbitro.html">Arbitro</a>

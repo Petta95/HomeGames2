@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Sarabanda — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -19,21 +21,21 @@
      autonomo in un unico file).
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   body.theme-sarabanda{
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +49,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.30;
@@ -65,7 +67,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -110,7 +112,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-outline{ background: transparent; border: 2px solid var(--accent); color: var(--accent); }
@@ -120,7 +122,7 @@
 
   /* ---- Modale regole ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none;
@@ -128,10 +130,10 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 36px;
     max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -181,7 +183,7 @@
   }
   .vinyl-disc{
     width: 140px; height: 140px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fff, #fff 70%);
+    background: radial-gradient(circle at 35% 35%, var(--bianco), var(--bianco) 70%);
     border: 6px solid var(--accent);
     display: flex; align-items: center; justify-content: center; font-size: 3rem;
     box-shadow: 0 0 40px -6px var(--accent-glow);
@@ -233,13 +235,13 @@
   .points-btns{ display: flex; gap: 8px; flex-wrap: wrap; }
   .point-btn{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.85rem;
-    border: none; border-radius: 12px; padding: 10px 16px; cursor: pointer; color: #fff;
+    border: none; border-radius: 12px; padding: 10px 16px; cursor: pointer; color: var(--su-accento);
     transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
   }
   .point-btn:hover:not(:disabled){ transform: translateY(-2px); filter: brightness(1.1); }
   .point-btn:disabled{ opacity: 0.35; cursor: not-allowed; transform: none; }
-  .point-btn-2{ background: #2e7d32; }
-  .point-btn-1{ background: #c9410c; }
+  .point-btn-2{ background: var(--giusto); }
+  .point-btn-1{ background: var(--accento); }
   .point-btn.awarded{ opacity: 0.55; filter: grayscale(0.4); }
 
   /* ---- Filtro lingua: Italiano / Internazionale / Entrambi ---- */
@@ -254,7 +256,7 @@
     transition: background 0.2s ease, color 0.2s ease;
   }
   .lang-btn:hover{ color: var(--text-main); }
-  .lang-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .lang-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
   .lang-switch[hidden]{ display: none; }
   /* Sotto-filtro della categoria Film/Serie TV/Cartoni */
   .media-switch{ margin-top: -8px; }
@@ -1087,7 +1089,7 @@
       card.className = "score-card" + (state.awardedTeams.has(i) ? " just-scored" : "");
       card.innerHTML = `
         <div class="team-name-row">
-          <span class="team-dot" style="background:${team.color}; color:${team.color};"></span>
+          <span class="team-dot" style="background:${team.color}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${team.color});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${(scoreBaseline[i] || 0) + team.score}</div>
@@ -1113,7 +1115,7 @@
   function renderPointsGrid(){
     pointsGrid.innerHTML = state.teams.map((team, i) => `
       <div class="points-team-row">
-        <span class="points-team-name" style="color:${team.color}">${escapeHtml(team.name)}</span>
+        <span class="points-team-name" style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${team.color})">${escapeHtml(team.name)}</span>
         <div class="points-btns">
           <button class="point-btn point-btn-2" type="button" data-i="${i}" data-pts="2">${isMediaSong() ? "+2 Opera e Brano" : "+2 Titolo e Artista"}</button>
           <button class="point-btn point-btn-1" type="button" data-i="${i}" data-pts="1">${isMediaSong() ? "+1 Solo l'Opera" : "+1 Solo Uno"}</button>

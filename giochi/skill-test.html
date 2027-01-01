@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Skill Test — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 
 <style>
@@ -47,7 +49,7 @@
   /* ---- Overlay modale generico (regole + zoom immagine) ---- */
   .modal-overlay{
     position: fixed; inset: 0;
-    background: rgba(46,26,18,0.55);
+    background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px;
@@ -56,13 +58,13 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border);
     border-radius: 26px;
     padding: 36px;
     max-width: 640px; width: 100%;
     max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97);
     transition: transform 0.25s ease;
     text-align: left;
@@ -87,14 +89,14 @@
     max-width: 92vw; max-height: 88vh;
     object-fit: contain;
     border-radius: 18px;
-    box-shadow: 0 30px 90px -20px rgba(46,26,18,0.165);
+    box-shadow: 0 30px 90px -20px rgb(var(--ombra-rgb) / 0.165);
     border: 2px solid var(--glass-border);
   }
   .zoom-close-btn{
     position: absolute; top: -16px; right: -16px;
     width: 42px; height: 42px; border-radius: 50%;
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; border: none;
+    color: var(--su-accento); border: none;
     font-size: 1.1rem; font-weight: 800; cursor: pointer;
     box-shadow: 0 0 24px var(--accent-glow);
     transition: transform 0.15s ease;
@@ -111,7 +113,7 @@
     border-radius: 26px;
     padding: 32px 28px;
     display: flex; flex-direction: column; gap: 22px;
-    box-shadow: 0 30px 70px -30px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 70px -30px rgb(var(--ombra-rgb) / 0.132);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   .setup-section-title{
@@ -120,7 +122,7 @@
   }
   .count-grid{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .count-btn{
-    background: #fff;
+    background: var(--bianco);
     border: 2px solid var(--glass-border);
     color: var(--text-main);
     border-radius: 12px;
@@ -140,12 +142,12 @@
   .name-input-badge{
     width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; font-family: 'Rubik', sans-serif; font-weight: 800;
+    color: var(--su-accento); font-family: 'Rubik', sans-serif; font-weight: 800;
     display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
   }
   .name-input-row input{
     flex: 1;
-    background: #fff;
+    background: var(--bianco);
     border: 2px solid var(--glass-border);
     border-radius: 12px;
     padding: 12px 14px;
@@ -180,7 +182,7 @@
   }
   .player-turn-badge{
     position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--su-accento);
     font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px;
     padding: 3px 10px; border-radius: 999px; text-transform: uppercase;
     box-shadow: 0 0 14px var(--accent-glow); white-space: nowrap;
@@ -204,8 +206,8 @@
   .category-bar-title{ font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
   .category-bar-progress{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.88rem;
-    color: var(--accent2); background: rgba(201,65,12,0.084);
-    border: 1px solid rgba(201,65,12,0.4);
+    color: var(--accent2); background: rgb(var(--accento-rgb) / 0.084);
+    border: 1px solid rgb(var(--accento-rgb) / 0.4);
     padding: 5px 14px; border-radius: 999px;
   }
 
@@ -213,11 +215,11 @@
   .hover-toggle{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.04em;
     padding: 5px 14px; border-radius: 999px; cursor: pointer;
-    color: var(--text-muted); background: #fff5ec;
+    color: var(--text-muted); background: var(--pesca-chiara);
     border: 1px solid var(--glass-border);
     transition: all 0.18s ease;
   }
-  .hover-toggle.on{ color: #fff; background: #2e7d32; border-color: #2e7d32; box-shadow: 0 0 14px rgba(46,26,18,0.099); }
+  .hover-toggle.on{ color: var(--su-accento); background: var(--giusto); border-color: var(--giusto); box-shadow: 0 0 14px rgb(var(--ombra-rgb) / 0.099); }
 
   /* ---- Anteprima grande al passaggio del mouse (HOVER ON) ---- */
   .hover-preview{
@@ -226,8 +228,8 @@
     opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease;
     border-radius: 16px; overflow: hidden;
     border: 3px solid var(--accent2);
-    box-shadow: 0 20px 60px rgba(46,26,18,0.143);
-    background: #fff;
+    box-shadow: 0 20px 60px rgb(var(--ombra-rgb) / 0.143);
+    background: var(--bianco);
   }
   .hover-preview.show{ opacity: 1; transform: translateY(-50%) scale(1); }
   .hover-preview img{ display: block; max-width: 46vw; max-height: 86vh; width: auto; height: auto; }
@@ -261,13 +263,13 @@
   /* ---- Banner completamento categoria ---- */
   .completion-banner{
     width: 100%; text-align: center;
-    background: rgba(46,125,50,0.112);
-    border: 2px solid #2e7d32;
+    background: rgb(var(--giusto-rgb) / 0.112);
+    border: 2px solid var(--giusto);
     border-radius: 20px;
     padding: 16px 20px;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.15rem;
-    color: #2e7d32;
-    box-shadow: 0 0 50px -10px rgba(46,26,18,0.11);
+    color: var(--giusto);
+    box-shadow: 0 0 50px -10px rgb(var(--ombra-rgb) / 0.11);
     display: none;
     animation: fadeIn 0.4s ease;
   }
@@ -278,23 +280,23 @@
   }
   .round-award-btn{
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.88rem;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     border: 2px solid var(--glass-border);
     color: var(--text-main);
     padding: 10px 18px; border-radius: 14px; cursor: pointer;
     transition: all 0.18s ease;
   }
-  .round-award-btn:hover{ border-color: #2e7d32; color: #2e7d32; box-shadow: 0 0 18px -6px rgba(46,26,18,0.11); }
-  .round-award-btn.suggested{ border-color: #2e7d32; background: rgba(46,125,50,0.07); }
+  .round-award-btn:hover{ border-color: var(--giusto); color: var(--giusto); box-shadow: 0 0 18px -6px rgb(var(--ombra-rgb) / 0.11); }
+  .round-award-btn.suggested{ border-color: var(--giusto); background: rgb(var(--giusto-rgb) / 0.07); }
   .round-award-reset-btn{
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.88rem;
-    background: rgba(179,38,30,0.056);
-    border: 2px solid rgba(179,38,30,0.5);
-    color: #b3261e;
+    background: rgb(var(--sbagliato-rgb) / 0.056);
+    border: 2px solid rgb(var(--sbagliato-rgb) / 0.5);
+    color: var(--sbagliato);
     padding: 10px 18px; border-radius: 14px; cursor: pointer;
     transition: all 0.18s ease;
   }
-  .round-award-reset-btn:hover{ border-color: #b3261e; color: #2e1a12; box-shadow: 0 0 18px -6px rgba(46,26,18,0.11); }
+  .round-award-reset-btn:hover{ border-color: var(--sbagliato); color: var(--inchiostro); box-shadow: 0 0 18px -6px rgb(var(--ombra-rgb) / 0.11); }
 
   /* =========================================================
      GRIGLIA ELEMENTI — 15 card, 5x3 desktop / 3x5 tablet / 2 col mobile
@@ -320,7 +322,7 @@
 
   .item-img-wrap{
     position: relative; width: 100%; aspect-ratio: 4 / 3;
-    background: linear-gradient(135deg, #fff5ec, #fff);
+    background: linear-gradient(135deg, var(--pesca-chiara), var(--bianco));
     overflow: hidden;
   }
   .item-img-wrap img{ width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 1; }
@@ -328,7 +330,7 @@
     content: "🖼️"; position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     font-size: 2rem; color: var(--text-muted);
-    background: linear-gradient(135deg, #fff5ec, #fff);
+    background: linear-gradient(135deg, var(--pesca-chiara), var(--bianco));
   }
   .item-img-wrap.img-broken img{ display: none; }
 
@@ -355,7 +357,7 @@
     width: 30px; height: 30px; border-radius: 50%;
     background: rgba(46,26,18,.78);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    border: 1px solid #f0ddcd;
+    border: 1px solid var(--linea);
     color: #fff; font-size: 0.85rem;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
@@ -365,13 +367,13 @@
   .zoom-btn:active{ transform: scale(0.95); }
 
   /* ---- Stato CORRETTO ---- */
-  .item-card.found{ border-color: #2e7d32; box-shadow: 0 0 28px -6px rgba(46,26,18,0.11); }
-  .item-card.found .item-feedback-icon{ opacity: 1; transform: scale(1); background: #2e7d32; color: #fff; }
-  .item-card.found .item-footer{ color: #2e7d32; }
+  .item-card.found{ border-color: var(--giusto); box-shadow: 0 0 28px -6px rgb(var(--ombra-rgb) / 0.11); }
+  .item-card.found .item-feedback-icon{ opacity: 1; transform: scale(1); background: var(--giusto); color: var(--su-accento); }
+  .item-card.found .item-footer{ color: var(--giusto); }
 
   /* ---- Stato SBAGLIATO (temporaneo) ---- */
-  .item-card.flash-wrong{ border-color: #b3261e; animation: shake 0.42s ease; box-shadow: 0 0 28px -6px rgba(46,26,18,0.11); }
-  .item-card.flash-wrong .item-feedback-icon{ opacity: 1; transform: scale(1); background: #b3261e; color: #fff; }
+  .item-card.flash-wrong{ border-color: var(--sbagliato); animation: shake 0.42s ease; box-shadow: 0 0 28px -6px rgb(var(--ombra-rgb) / 0.11); }
+  .item-card.flash-wrong .item-feedback-icon{ opacity: 1; transform: scale(1); background: var(--sbagliato); color: var(--su-accento); }
   @keyframes shake{
     0%, 100%{ transform: translateX(0); }
     20%{ transform: translateX(-8px); }
@@ -384,13 +386,13 @@
   .controls-row{ width: 100%; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
   .btn-danger-outline{
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.92rem;
-    background: rgba(179,38,30,0.056);
-    border: 2px solid rgba(179,38,30,0.5);
-    color: #b3261e;
+    background: rgb(var(--sbagliato-rgb) / 0.056);
+    border: 2px solid rgb(var(--sbagliato-rgb) / 0.5);
+    color: var(--sbagliato);
     padding: 12px 22px; border-radius: 14px; cursor: pointer;
     transition: all 0.18s ease;
   }
-  .btn-danger-outline:hover{ border-color: #b3261e; color: #2e1a12; box-shadow: 0 0 20px -6px rgba(46,26,18,0.11); }
+  .btn-danger-outline:hover{ border-color: var(--sbagliato); color: var(--inchiostro); box-shadow: 0 0 20px -6px rgb(var(--ombra-rgb) / 0.11); }
 
   /* =========================================================
      SCHERMATA FINALE — podio
@@ -401,7 +403,7 @@
     width: 64px; height: 64px; border-radius: 50%;
     background: linear-gradient(120deg, var(--accent), var(--accent2));
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.5rem; color: #fff;
+    font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--su-accento);
     box-shadow: 0 0 30px -6px var(--accent-glow);
   }
   .podium-name{ font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.95rem; text-align: center; }
@@ -411,9 +413,9 @@
     background: var(--accent-soft);
     border: 1px solid var(--glass-border); border-bottom: none;
   }
-  .podium-col.rank-1 .podium-bar{ height: 150px; border-color: #c9410c; background: rgba(201,65,12,0.112); }
+  .podium-col.rank-1 .podium-bar{ height: 150px; border-color: var(--accento); background: rgb(var(--accento-rgb) / 0.112); }
   .podium-col.rank-2 .podium-bar{ height: 110px; }
-  .podium-col.rank-3 .podium-bar{ height: 80px; border-color: #c9410c; background: rgba(201,65,12,0.112); }
+  .podium-col.rank-3 .podium-bar{ height: 80px; border-color: var(--accento); background: rgb(var(--accento-rgb) / 0.112); }
   .podium-medal{ font-size: 1.6rem; }
 
   .ranking-list{ width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
@@ -2356,7 +2358,7 @@
       btn.addEventListener("click", () => {
         const i = parseInt(btn.dataset.awardIndex, 10);
         addGlobalPoint(players[i].globalIndex);
-        roundAwardRow.innerHTML = `<span style="color:#2e7d32;">✔ Punto assegnato a ${escapeHtml(players[i].name)}</span>`;
+        roundAwardRow.innerHTML = `<span style="color:var(--giusto);">✔ Punto assegnato a ${escapeHtml(players[i].name)}</span>`;
       });
     });
     const resetBtn = document.getElementById("roundResetBtn");
@@ -2369,7 +2371,7 @@
         localStorage.setItem(GLOBAL_TEAMS_KEY, JSON.stringify(data));
         if (window.renderGlobalScoreWidget) window.renderGlobalScoreWidget();
       }
-      roundAwardRow.innerHTML = `<span style="color:#2e7d32;">✔ Punteggio azzerato</span>`;
+      roundAwardRow.innerHTML = `<span style="color:var(--giusto);">✔ Punteggio azzerato</span>`;
     });
   }
 

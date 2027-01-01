@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>La Stecca — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -17,21 +19,21 @@
      gestione squadre/punteggi globali degli altri giochi.
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
     --ok: var(--giusto);
-    --ok-soft: #e3f1e1;
+    --ok-soft: var(--giusto-chiaro);
     --ko: var(--sbagliato);
-    --ko-soft: #fbe4e0;
-    --warn: #8a5a00;
-    --warn-soft: #fff0cc;
+    --ko-soft: var(--sbagliato-chiaro);
+    --warn: var(--avviso, #8a5a00);
+    --warn-soft: var(--avviso-chiaro, #fff0cc);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,7 +48,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.26;
@@ -64,7 +66,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -123,7 +125,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-outline{ background: transparent; border: 2px solid var(--accent); color: var(--accent); }
@@ -147,11 +149,11 @@
     transition: background 0.2s ease, color 0.2s ease;
   }
   .switch-btn:hover{ color: var(--text-main); }
-  .switch-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .switch-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
   .setup-row{ display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
   .setup-label{ font-weight: 700; color: var(--text-muted); font-size: 0.9rem; }
   .team-select{
-    background: #fff5ec; color: var(--text-main); border: 1px solid var(--glass-border);
+    background: var(--pesca-chiara); color: var(--text-main); border: 1px solid var(--glass-border);
     border-radius: 12px; padding: 9px 12px; font-family: 'Rubik', sans-serif; font-weight: 700;
   }
 
@@ -164,7 +166,7 @@
   }
   .score-card.just-scored{
     border-color: var(--ok); background: var(--ok-soft);
-    box-shadow: 0 0 30px -6px rgba(46,26,18,0.11); transform: translateY(-4px);
+    box-shadow: 0 0 30px -6px rgb(var(--ombra-rgb) / 0.11); transform: translateY(-4px);
   }
   .team-dot{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
   .team-name-row{ display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
@@ -172,7 +174,7 @@
   .score-value{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 2rem; color: var(--accent); line-height: 1.1; }
   .score-sub{ font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
   .pips{ display: flex; gap: 5px; justify-content: center; }
-  .pips i{ width: 11px; height: 11px; border-radius: 50%; background: #fff5ec; border: 1px solid #f0ddcd; }
+  .pips i{ width: 11px; height: 11px; border-radius: 50%; background: var(--pesca-chiara); border: 1px solid var(--linea); }
   .pips i.on{ background: var(--warn); border-color: var(--warn); box-shadow: 0 0 10px var(--warn); }
 
   /* ---- Scelta categoria ---- */
@@ -208,11 +210,11 @@
     background: var(--glass-bg); border: 2px solid var(--glass-border); color: var(--text-muted); transition: all 0.3s ease;
   }
   .progress-dots span.done{ border-color: var(--accent); color: var(--accent); }
-  .progress-dots span.current{ background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); transform: scale(1.12); }
+  .progress-dots span.current{ background: var(--accent); color: var(--su-accento); border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); transform: scale(1.12); }
 
   .element-card{
     width: 100%; max-width: 640px; border-radius: 26px; padding: 22px 24px;
-    background: linear-gradient(160deg, rgba(46,125,50,0.098), rgba(201,65,12,0.042));
+    background: linear-gradient(160deg, rgb(var(--giusto-rgb) / 0.098), rgb(var(--accento-rgb) / 0.042));
     border: 2px solid var(--accent); box-shadow: 0 0 50px -14px var(--accent-glow);
   }
   .element-card.pop{ animation: popIn 0.45s ease; }
@@ -223,7 +225,7 @@
   .element-eyebrow{ font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); font-size: 0.82rem; }
   .element-name{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.1; margin-top: 4px; }
   .element-emoji{ font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; }
-  .flag{ height: 1em; width: auto; border-radius: 6px; vertical-align: -0.12em; box-shadow: 0 4px 14px rgba(46,26,18,0.077); }
+  .flag{ height: 1em; width: auto; border-radius: 6px; vertical-align: -0.12em; box-shadow: 0 4px 14px rgb(var(--ombra-rgb) / 0.077); }
   table.summary .flag, .master-row .flag{ height: 0.95em; border-radius: 3px; }
 
   .duel{ display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; width: 100%; align-items: stretch; }
@@ -235,10 +237,10 @@
     position: relative; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
     background: var(--glass-bg); border: 2px solid var(--glass-border); transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
   }
-  .team-panel.leading{ border-color: var(--ok); background: var(--ok-soft); box-shadow: 0 0 34px -10px rgba(46,26,18,0.132); }
+  .team-panel.leading{ border-color: var(--ok); background: var(--ok-soft); box-shadow: 0 0 34px -10px rgb(var(--ombra-rgb) / 0.132); }
   .lead-badge{
     position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-    background: var(--ok); color: #fff; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.5px;
+    background: var(--ok); color: var(--su-accento); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.5px;
     padding: 4px 12px; border-radius: 999px; display: none; white-space: nowrap;
   }
   .team-panel.leading .lead-badge{ display: block; animation: popIn 0.35s ease; }
@@ -248,7 +250,7 @@
   .panel-total.bump{ animation: bump 0.5s ease; }
   @keyframes bump{ 40%{ transform: scale(1.12); } }
   .answer-input{
-    width: 100%; background: #fff5ec; border: 1px solid var(--glass-border); border-radius: 12px;
+    width: 100%; background: var(--pesca-chiara); border: 1px solid var(--glass-border); border-radius: 12px;
     color: var(--text-main); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 1.1rem;
     padding: 12px 14px; text-align: center;
   }
@@ -256,10 +258,10 @@
   .answer-input.secret{ -webkit-text-security: disc; }
   .answer-input:disabled{ opacity: 0.9; }
   .result-box{
-    min-height: 74px; border-radius: 14px; padding: 10px 12px; background: #fff5ec;
+    min-height: 74px; border-radius: 14px; padding: 10px 12px; background: var(--pesca-chiara);
     border: 1px dashed var(--glass-border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   }
-  .result-box.found{ border-style: solid; border-color: rgba(46,125,50,0.45); }
+  .result-box.found{ border-style: solid; border-color: rgb(var(--giusto-rgb) / 0.45); }
   .result-box.missing{ border-style: solid; border-color: var(--warn); background: var(--warn-soft); }
   .result-name{ font-weight: 800; font-size: 0.98rem; }
   .result-value{ font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.35rem; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -270,7 +272,7 @@
     background: transparent; color: var(--text-muted); border: 1px solid var(--glass-border); transition: all 0.2s ease;
   }
   .edit-btn:hover{ color: var(--warn); border-color: var(--warn); }
-  .result-box.missing .edit-btn{ color: #fff; background: var(--warn); border-color: var(--warn); }
+  .result-box.missing .edit-btn{ color: var(--su-accento); background: var(--warn); border-color: var(--warn); }
 
   .best-box{
     width: 100%; max-width: 760px; border-radius: 16px; padding: 12px 16px;
@@ -286,7 +288,7 @@
   }
   table.summary{ width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 0.95rem; }
   table.summary th{ font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 800; padding: 4px 8px; }
-  table.summary td{ background: #fff5ec; padding: 10px 8px; vertical-align: middle; }
+  table.summary td{ background: var(--pesca-chiara); padding: 10px 8px; vertical-align: middle; }
   table.summary td:first-child{ border-radius: 12px 0 0 12px; text-align: left; font-weight: 800; }
   table.summary td:last-child{ border-radius: 0 12px 12px 0; }
   table.summary .ans{ font-weight: 700; }
@@ -304,7 +306,7 @@
 
   /* ---- Modali ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none;
@@ -312,11 +314,11 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
-    background-color: #fff;
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
+    background-color: var(--bianco);
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 30px;
     max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -334,7 +336,7 @@
   .field{ display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   .field label{ font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
   .field select, .field input{
-    width: 100%; background: rgba(46,26,18,.78); border: 1px solid var(--glass-border); border-radius: 12px;
+    width: 100%; background: var(--bianco); border: 1px solid var(--glass-border); border-radius: 12px;
     color: var(--text-main); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 1rem; padding: 12px 14px;
   }
   .field select:focus, .field input:focus{ outline: none; border-color: var(--warn); }
@@ -343,7 +345,7 @@
   .or-sep{ text-align: center; color: var(--text-muted); font-weight: 800; font-size: 0.8rem; margin: -2px 0 12px; }
   .check{ display: flex; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--text-muted); font-weight: 600; margin-bottom: 16px; }
   .master-list{ display: flex; flex-direction: column; gap: 8px; }
-  .master-row{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; background: #fff5ec; border-radius: 12px; padding: 8px 10px; font-size: 0.88rem; }
+  .master-row{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; background: var(--pesca-chiara); border-radius: 12px; padding: 8px 10px; font-size: 0.88rem; }
   .master-row b{ font-family: 'Rubik', sans-serif; }
   .master-cell{ display: flex; justify-content: space-between; gap: 6px; align-items: center; }
 
@@ -356,7 +358,7 @@
 
   .toast{
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0;
-    background: #fff; border: 1px solid var(--glass-border); color: var(--text-main);
+    background: var(--bianco); border: 1px solid var(--glass-border); color: var(--text-main);
     padding: 12px 18px; border-radius: 14px; font-weight: 700; z-index: 3000; transition: all 0.3s ease; pointer-events: none;
   }
   .toast.show{ opacity: 1; transform: translate(-50%, 0); }
@@ -1055,7 +1057,7 @@
       const pips = state.target ? Array.from({ length: state.target }, (_, k) => `<i class="${k < team.wins ? "on" : ""}"></i>`).join("") : "";
       return `<div class="score-card${justScored === i ? " just-scored" : ""}">
         <div class="team-name-row">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${(scoreBaseline[i] || 0) + team.local}</div>
@@ -1140,7 +1142,7 @@
       ${t === 1 ? '<div class="vs">VS</div>' : ""}
       <div class="team-panel" id="panel-${t}">
         <span class="lead-badge">⬆ IN VANTAGGIO</span>
-        <div class="panel-head"><span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span><span style="color:${escapeHtml(team.color)}">${escapeHtml(team.name)}</span></div>
+        <div class="panel-head"><span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span><span style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)})">${escapeHtml(team.name)}</span></div>
         <div class="panel-total"><span id="total-${t}">0</span><small>totale manche · ${escapeHtml(state.cat.unit)}</small></div>
         <input class="answer-input${state.secret ? " secret" : ""}" id="input-${t}" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Risposta di ${escapeHtml(team.name)}...">
         <div class="result-box" id="result-${t}"><span class="result-note">La risposta comparirà qui</span></div>
@@ -1291,8 +1293,8 @@
     $("summaryCat").textContent = `${state.cat.icon} ${state.cat.name} · valori in ${state.cat.unit}`;
     $("summaryTable").innerHTML = `
       <thead><tr><th style="text-align:left">Elemento</th>
-        <th style="color:${escapeHtml(A.color)}">${escapeHtml(A.name)}</th><th></th>
-        <th style="color:${escapeHtml(B.color)}">${escapeHtml(B.name)}</th><th></th></tr></thead>
+        <th style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(A.color)})">${escapeHtml(A.name)}</th><th></th>
+        <th style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(B.color)})">${escapeHtml(B.name)}</th><th></th></tr></thead>
       <tbody>${state.elements.map((el, e) => `<tr><td>${emojiHTML(el.e)} ${escapeHtml(el.n)}</td>${cellHTML(state.answers[e][0], e, 0)}${cellHTML(state.answers[e][1], e, 1)}</tr>`).join("")}</tbody>
       <tfoot><tr><td style="text-align:left">Totale</td>
         <td></td><td class="val ${ta > tb ? "win" : ""}">${fmtValue(ta, state.cat)}</td>
@@ -1363,12 +1365,16 @@
     $("teamPickRow").hidden = !(global && Math.min(global.count || global.teams.length, 6) > 2);
   }
 
+  // nei temi scuri il colore della squadra viene schiarito per restare leggibile
+  const coloreNome = c => `color-mix(in srgb, var(--inchiostro) var(--schiarisci), ${c})`;
+
   /* ---- Modale vittoria ---- */
   function openWin(trophy, title, name, sub, buttons){
     $("wTrophy").textContent = trophy;
     $("wTitle").textContent = title;
     $("wName").textContent = name;
-    $("wName").style.color = name ? (state.teams.find(t => t.name === name) || {}).color || "" : "";
+    const sq = name && state.teams.find(t => t.name === name);
+    $("wName").style.color = sq ? coloreNome(sq.color) : "";
     $("wSub").textContent = sub;
     $("wButtons").innerHTML = "";
     buttons.forEach(([label, fn, primary]) => {
@@ -1390,7 +1396,7 @@
     const a = state.answers[e][t] || { text: "", name: "", value: 0, found: false, manual: false };
     editing = { e, t };
     $("mTeam").textContent = state.teams[t].name;
-    $("mTeam").style.color = state.teams[t].color;
+    $("mTeam").style.color = coloreNome(state.teams[t].color);
     $("mElement").innerHTML = `${emojiHTML(el.e)} ${escapeHtml(el.n)}`;
     $("mTyped").textContent = a.text ? `"${a.text}"` : "— (nessuna risposta)";
     $("mCurrent").textContent = (a.found || a.manual) ? `${a.name} · ${fmtWithUnit(a.value, state.cat)}` : "0 (non trovata)";
@@ -1483,7 +1489,7 @@
       rows.push(`<div class="master-row"><b>${emojiHTML(el.e)} ${escapeHtml(el.n)}</b>${[0, 1].map(t => {
         const a = state.answers[e][t];
         const label = a ? `${escapeHtml(a.name || "—")} · ${fmtValue(a.value, state.cat)}` : "—";
-        return `<div class="master-cell"><span style="color:${escapeHtml(state.teams[t].color)}">${label}</span><button type="button" class="mini-edit" data-edit="${e}:${t}" title="Modifica">✏️</button></div>`;
+        return `<div class="master-cell"><span style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(state.teams[t].color)})">${label}</span><button type="button" class="mini-edit" data-edit="${e}:${t}" title="Modifica">✏️</button></div>`;
       }).join("")}</div>`);
     }
     $("mlList").innerHTML = rows.length ? rows.join("") : '<p class="modal-note">Nessuna risposta ancora rivelata in questa manche.</p>';

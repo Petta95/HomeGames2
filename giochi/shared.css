@@ -5,17 +5,17 @@
    ========================================================= */
 
 :root{
-  --bg-deep: #fff;
+  --bg-deep: var(--sfondo);
   --text-main: var(--inchiostro);
   --text-muted: var(--testo-2);
-  --glass-bg: #fff;
+  --glass-bg: var(--bianco);
   --glass-border: var(--linea);
 
   /* Accento di default (sovrascritto dai temi sotto) */
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 
 /* ---- Temi per gioco ---- */
@@ -23,61 +23,61 @@ body.theme-orange{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-red{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-blue{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-green{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-yellow{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-purple{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-amber{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-thermo{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-record{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 body.theme-skill{
   --accent: var(--accento);
   --accent2: var(--accento-scuro);
   --accent-soft: var(--pesca);
-  --accent-glow: rgba(46,26,18,.16);
+  --accent-glow: rgb(var(--ombra-rgb) / .16);
 }
 
 /* =========================================================
@@ -99,7 +99,7 @@ html, body{
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+  background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
 }
 .bg-blobs span{
   position: absolute;
@@ -127,7 +127,7 @@ html, body{
   justify-content: space-between;
   gap: 16px;
   padding: 16px 28px;
-  background: #fff5ec;
+  background: var(--pesca-chiara);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--glass-border);
   flex-wrap: wrap;
@@ -241,7 +241,7 @@ html, body{
 }
 .btn-primary{
   background: linear-gradient(120deg, var(--accent), var(--accent2));
-  color: #fff;
+  color: var(--su-accento);
   box-shadow: 0 0 25px var(--accent-glow);
 }
 .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
@@ -265,6 +265,7 @@ html, body{
   font-size: 1.05rem;
   color: var(--text-main);
   max-width: 640px;
+  margin-inline: auto; /* al centro anche fuori da un contenitore flex */
 }
 
 /* =========================================================
@@ -273,7 +274,7 @@ html, body{
 .timer-overlay{
   position: fixed;
   inset: 0;
-  background: #fff;
+  background: var(--bianco);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -399,7 +400,7 @@ html, body{
 .score-btn{
   background: var(--accent);
   border: none;
-  color: #fff;
+  color: var(--su-accento);
   font-weight: 700;
   padding: 10px 20px;
   border-radius: 12px;
@@ -461,8 +462,8 @@ html, body{
 .player-chip.eliminated{
   opacity: 0.45;
   text-decoration: line-through;
-  border-color: #b3261e;
-  color: #b3261e;
+  border-color: var(--sbagliato);
+  color: var(--sbagliato);
   box-shadow: none;
 }
 
@@ -483,14 +484,14 @@ html, body{
   transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 .fire-timer-circle.warn{
-  border-color: #c9410c;
-  color: #c9410c;
-  box-shadow: 0 0 40px -6px rgba(46,26,18,0.132);
+  border-color: var(--accento);
+  color: var(--accento);
+  box-shadow: 0 0 40px -6px rgb(var(--ombra-rgb) / 0.132);
 }
 .fire-timer-circle.danger{
-  border-color: #b3261e;
-  color: #b3261e;
-  box-shadow: 0 0 40px -6px rgba(46,26,18,0.154);
+  border-color: var(--sbagliato);
+  color: var(--sbagliato);
+  box-shadow: 0 0 40px -6px rgb(var(--ombra-rgb) / 0.154);
   animation: pulseDanger 0.5s ease infinite alternate;
 }
 @keyframes pulseDanger{
@@ -519,9 +520,9 @@ html, body{
   font-size: 0.95rem;
 }
 .round-badge.warn{
-  background: rgba(179,38,30,0.112);
-  color: #b3261e;
-  border-color: #b3261e;
+  background: rgb(var(--sbagliato-rgb) / 0.112);
+  color: var(--sbagliato);
+  border-color: var(--sbagliato);
   animation: pulseDanger 0.6s ease infinite alternate;
 }
 
@@ -577,7 +578,7 @@ html, body{
   justify-content: safe center;
 }
 .order-item{
-  background: #fff;
+  background: var(--bianco);
   border: 2px solid var(--glass-border);
   border-radius: 16px;
   padding: 14px;
@@ -598,7 +599,7 @@ html, body{
   height: 100px;
   border-radius: 12px;
   overflow: hidden;
-  background: #fff5ec;
+  background: var(--pesca-chiara);
   display: flex;
   align-items: center;
   justify-content: center;

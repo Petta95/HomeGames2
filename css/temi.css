@@ -1,0 +1,83 @@
+/* Temi di colore. Il tema Chiaro è in site.css (:root); qui ci sono gli altri, più il menù "Colori".
+   Il tema scelto è in html[data-tema], messo da js/tema.js prima che la pagina si disegni.
+   Per aggiungerne uno: copia un blocco, cambia id e colori, poi aggiungi la voce nell'elenco di js/tema.js.
+   Contrasto: testo almeno 4,5:1 su --sfondo, --bianco, --pesca e --pesca-chiara.
+   In stampa valgono sempre i colori chiari: per questo i temi stanno dentro "screen". */
+@media screen{
+  /* Scuro: colori e stile del primo HomeGames */
+  html[data-tema=scuro]{ color-scheme:dark; --sfondo:#0a0e1a; --bianco:#151924; --pesca:#152e3f; --pesca-chiara:#131a33; --accento:#4dd9ff; --accento-scuro:#a98bff; --albicocca:#ffce54; --inchiostro:#f2f4ff; --testo-2:#9aa3c0; --linea:#2c3247; --giusto:#00e676; --sbagliato:#ff6b84; --giusto-chiaro:#0c3128; --sbagliato-chiaro:#331a2b; --su-accento:#06090f; --su-albicocca:#06090f; --petrolio:#ff8ac0; --piede:#060810; --su-piede:#f2f4ff; --fascia:#131a33; --su-fascia:#f2f4ff; --ill-fondo:#1a2547; --ill-scuro:#7f8cc4; --ill-chiaro:#f2f4ff; --ill-1:#4dd9ff; --ill-2:#ff9f1c; --ill-riga:#c3cbe8; --ill-piega:#dfe4f7; --tratto:#4a5374; --mare:#0d1b33; --costa:#7f8cc4; --avviso:#ffd600; --avviso-chiaro:#2b2a1f; --argento:#cfd8e3; --bronzo:#e0915a; --inchiostro-rgb:242 244 255; --accento-rgb:77 217 255; --accento-scuro-rgb:169 139 255; --petrolio-rgb:255 138 192; --giusto-rgb:0 230 118; --sbagliato-rgb:255 107 132; --ombra-rgb:0 0 0; --schiarisci:55%; }
+  /* Brace: scuro e caldo, per la sera */
+  html[data-tema=brace]{ color-scheme:dark; --sfondo:#1a100c; --bianco:#271a15; --pesca:#43281b; --pesca-chiara:#322019; --accento:#ff9d5c; --accento-scuro:#ffb98a; --albicocca:#ffb36b; --inchiostro:#fff1e6; --testo-2:#cfb09d; --linea:#543a2d; --giusto:#7ddb84; --sbagliato:#ff9087; --giusto-chiaro:#1f3820; --sbagliato-chiaro:#4a211d; --su-accento:#1a0c06; --su-albicocca:#1a0c06; --petrolio:#7ed3d8; --piede:#100906; --su-piede:#fff1e6; --fascia:#43281b; --su-fascia:#fff1e6; --ill-fondo:#4c2c1d; --ill-scuro:#b98a70; --ill-chiaro:#fff5ec; --ill-1:#ff7a3d; --ill-2:#ffc68f; --ill-riga:#e0c8b6; --ill-piega:#f7e2d2; --tratto:#7c5a48; --mare:#16262a; --costa:#b98a70; --avviso:#ffd166; --avviso-chiaro:#453412; --argento:#ded0c4; --bronzo:#e8b08a; --inchiostro-rgb:255 241 230; --accento-rgb:255 157 92; --accento-scuro-rgb:255 185 138; --petrolio-rgb:126 211 216; --giusto-rgb:125 219 132; --sbagliato-rgb:255 144 135; --ombra-rgb:0 0 0; --schiarisci:55%; }
+  /* Bosco: verde scuro e oro */
+  html[data-tema=bosco]{ color-scheme:dark; --sfondo:#0c1a14; --bianco:#14261e; --pesca:#1f3f30; --pesca-chiara:#193126; --accento:#f2c14e; --accento-scuro:#ffd980; --albicocca:#e9b44c; --inchiostro:#f0f7ee; --testo-2:#a9c2b2; --linea:#31503f; --giusto:#6fe08a; --sbagliato:#ff9a8f; --giusto-chiaro:#1b4527; --sbagliato-chiaro:#47241f; --su-accento:#14160a; --su-albicocca:#14160a; --petrolio:#8fd6ea; --piede:#07110d; --su-piede:#f0f7ee; --fascia:#1f3f30; --su-fascia:#f0f7ee; --ill-fondo:#234a38; --ill-scuro:#83b59a; --ill-chiaro:#f5fbf2; --ill-1:#f2c14e; --ill-2:#e07f4f; --ill-riga:#c3d8ca; --ill-piega:#dfeee3; --tratto:#4f7561; --mare:#0f2a33; --costa:#83b59a; --avviso:#ffd166; --avviso-chiaro:#40391a; --argento:#d3dcd6; --bronzo:#e0a47c; --inchiostro-rgb:240 247 238; --accento-rgb:242 193 78; --accento-scuro-rgb:255 217 128; --petrolio-rgb:143 214 234; --giusto-rgb:111 224 138; --sbagliato-rgb:255 154 143; --ombra-rgb:0 0 0; --schiarisci:55%; }
+  /* Mare: chiaro e azzurro */
+  html[data-tema=mare]{ color-scheme:light; --sfondo:#ffffff; --bianco:#ffffff; --pesca:#d9edf7; --pesca-chiara:#eef7fb; --accento:#0b5c8c; --accento-scuro:#084a72; --albicocca:#6fc3e8; --inchiostro:#0f2433; --testo-2:#3d5567; --linea:#c6dfeb; --giusto:#1f6e2b; --sbagliato:#b3261e; --giusto-chiaro:#e1f2e3; --sbagliato-chiaro:#fbe5e2; --su-accento:#ffffff; --su-albicocca:#0f2433; --petrolio:#8a3a12; --piede:#0f2433; --su-piede:#ffffff; --fascia:#0b5c8c; --su-fascia:#ffffff; --ill-fondo:#d9edf7; --ill-scuro:#0f2433; --ill-chiaro:#ffffff; --ill-1:#0b6ea8; --ill-2:#ffb657; --ill-riga:#c6dfeb; --ill-piega:#eef7fb; --tratto:#9dbccb; --mare:#d3e7f0; --costa:#5c7f93; --avviso:#7a5000; --avviso-chiaro:#fff0cc; --argento:#d3dde3; --bronzo:#e8b08a; --inchiostro-rgb:15 36 51; --accento-rgb:11 92 140; --accento-scuro-rgb:8 74 114; --petrolio-rgb:138 58 18; --giusto-rgb:31 110 43; --sbagliato-rgb:179 38 30; --ombra-rgb:15 36 51; --schiarisci:15%; }
+  /* Lavanda: chiaro e viola */
+  html[data-tema=lavanda]{ color-scheme:light; --sfondo:#ffffff; --bianco:#ffffff; --pesca:#eae1f8; --pesca-chiara:#f6f1fc; --accento:#6a35b0; --accento-scuro:#532691; --albicocca:#c3a2ee; --inchiostro:#24163a; --testo-2:#5f5175; --linea:#dccff0; --giusto:#1f6e2b; --sbagliato:#b3261e; --giusto-chiaro:#e1f2e3; --sbagliato-chiaro:#fbe5e2; --su-accento:#ffffff; --su-albicocca:#24163a; --petrolio:#0d6269; --piede:#24163a; --su-piede:#ffffff; --fascia:#6a35b0; --su-fascia:#ffffff; --ill-fondo:#eae1f8; --ill-scuro:#24163a; --ill-chiaro:#ffffff; --ill-1:#7a3fc8; --ill-2:#ff9fb2; --ill-riga:#dccff0; --ill-piega:#f6f1fc; --tratto:#b9a8d2; --mare:#dfe6f5; --costa:#7d6b9a; --avviso:#7a5000; --avviso-chiaro:#fff0cc; --argento:#dbd5e3; --bronzo:#e8b08a; --inchiostro-rgb:36 22 58; --accento-rgb:106 53 176; --accento-scuro-rgb:83 38 145; --petrolio-rgb:13 98 105; --giusto-rgb:31 110 43; --sbagliato-rgb:179 38 30; --ombra-rgb:36 22 58; --schiarisci:15%; }
+
+  /* Scuro: ogni gioco ha l'accento che aveva nel primo sito; testata, regole e piede restano azzurri */
+  html[data-tema=scuro][data-pagina="arbitro"]{ --accento:#2dd4bf; --accento-rgb:45 212 191; --accento-scuro:#4dd9ff; --accento-scuro-rgb:77 217 255; --pesca:#102e34; }
+  html[data-tema=scuro][data-pagina="colore-esatto"]{ --accento:#ffc83d; --accento-rgb:255 200 61; --accento-scuro:#ff5dbe; --accento-scuro-rgb:255 93 190; --pesca:#312c20; }
+  html[data-tema=scuro][data-pagina="coppie"]{ --accento:#4dd9ff; --accento-rgb:77 217 255; --accento-scuro:#b782ff; --accento-scuro-rgb:183 130 255; --pesca:#152e3f; }
+  html[data-tema=scuro][data-pagina="deathmatch"]{ --accento:#ff4766; --accento-rgb:255 71 102; --accento-scuro:#b46df8; --accento-scuro-rgb:180 109 248; --pesca:#311525; }
+  html[data-tema=scuro][data-pagina="dilemmi"]{ --accento:#ff4669; --accento-rgb:255 70 105; --accento-scuro:#d17189; --accento-scuro-rgb:209 113 137; --pesca:#311323; }
+  html[data-tema=scuro][data-pagina="duello-lampo"]{ --accento:#00e5ff; --accento-rgb:0 229 255; --accento-scuro:#a98aff; --accento-scuro-rgb:169 138 255; --pesca:#08303f; }
+  html[data-tema=scuro][data-pagina="fire-down"]{ --accento:#00e676; --accento-rgb:0 230 118; --accento-scuro:#00c853; --accento-scuro-rgb:0 200 83; --pesca:#083129; }
+  html[data-tema=scuro][data-pagina="ghigliottina"]{ --accento:#ffb300; --accento-rgb:255 179 0; --accento-scuro:#ff665e; --accento-scuro-rgb:255 102 94; --pesca:#312816; }
+  html[data-tema=scuro][data-pagina="il-picco"]{ --accento:#ffd60a; --accento-rgb:255 214 10; --accento-scuro:#ff69a8; --accento-scuro-rgb:255 105 168; --pesca:#312e17; }
+  html[data-tema=scuro][data-pagina="indovina-chi"],html[data-tema=scuro][data-pagina="indovina-chi-gioco"],html[data-tema=scuro][data-pagina="indovina-chi-play"]{ --accento:#4ade80; --accento-rgb:74 222 128; --accento-scuro:#22d3ee; --accento-scuro-rgb:34 211 238; --pesca:#142f2a; }
+  html[data-tema=scuro][data-pagina="intruso"]{ --accento:#ff7a45; --accento-rgb:255 122 69; --accento-scuro:#ff508e; --accento-scuro-rgb:255 80 142; --pesca:#311f21; }
+  html[data-tema=scuro][data-pagina="la-stecca"]{ --accento:#00f5a0; --accento-rgb:0 245 160; --accento-scuro:#00b8ff; --accento-scuro-rgb:0 184 255; --pesca:#08332f; }
+  html[data-tema=scuro][data-pagina="mai-dire-mai"]{ --accento:#b370ff; --accento-rgb:179 112 255; --accento-scuro:#ff4d8d; --accento-scuro-rgb:255 77 141; --pesca:#251d3f; }
+  html[data-tema=scuro][data-pagina="most-likely"]{ --accento:#ff9f1c; --accento-rgb:255 159 28; --accento-scuro:#ffce54; --accento-scuro-rgb:255 206 84; --pesca:#31251a; }
+  html[data-tema=scuro][data-pagina="nomi-cose-citta"]{ --accento:#ffd600; --accento-rgb:255 214 0; --accento-scuro:#ffab00; --accento-scuro-rgb:255 171 0; --pesca:#312e16; }
+  html[data-tema=scuro][data-pagina="obbligo-verita"]{ --accento:#ff4d8d; --accento-rgb:255 77 141; --accento-scuro:#ff8a3d; --accento-scuro-rgb:255 138 61; --pesca:#31182c; }
+  html[data-tema=scuro][data-pagina="ordina"]{ --accento:#df3dfa; --accento-rgb:223 61 250; --accento-scuro:#bc6cc9; --accento-scuro-rgb:188 108 201; --pesca:#2a0c3e; }
+  html[data-tema=scuro][data-pagina="ruota-brindisi"]{ --accento:#ffc247; --accento-rgb:255 194 71; --accento-scuro:#ff8a3d; --accento-scuro-rgb:255 138 61; --pesca:#312b21; }
+  html[data-tema=scuro][data-pagina="sarabanda"]{ --accento:#ff3f92; --accento-rgb:255 63 146; --accento-scuro:#ffd600; --accento-scuro-rgb:255 214 0; --pesca:#31132c; }
+  html[data-tema=scuro][data-pagina="skill-test"]{ --accento:#9e76f7; --accento-rgb:158 118 247; --accento-scuro:#06b6d4; --accento-scuro-rgb:6 182 212; --pesca:#1f1a3d; }
+  html[data-tema=scuro][data-pagina="thermostat"]{ --accento:#ff4b5a; --accento-rgb:255 75 90; --accento-scuro:#4392e1; --accento-scuro-rgb:67 146 225; --pesca:#311724; }
+  html[data-tema=scuro][data-pagina="top10"]{ --accento:#ffb703; --accento-rgb:255 183 3; --accento-scuro:#fc6e2a; --accento-scuro-rgb:252 110 42; --pesca:#312916; }
+  html[data-tema=scuro][data-pagina="trivial"],html[data-tema=scuro][data-pagina="trivial-play"]{ --accento:#b46df8; --accento-rgb:180 109 248; --accento-scuro:#22d3ee; --accento-scuro-rgb:34 211 238; --pesca:#23193d; }
+  html[data-tema=scuro] :is(.hg-testata,.hg-sotto,.hg-finestra,.hg-colori,.global-score-widget,.gsw-end-overlay){ --pesca:#152e3f; --accento:#4dd9ff; --accento-scuro:#a98bff; --accento-rgb:77 217 255; --accento-scuro-rgb:169 139 255; }
+
+  /* Scuro: sfondo sfumato e bagliori del primo sito */
+  html[data-tema=scuro] body{ --accent-glow:rgb(var(--accento-rgb) / .4); background:transparent !important; }
+  html[data-tema=scuro]{ background:radial-gradient(circle at 20% 20%,#131a33 0%,#0a0e1a 55%) fixed #0a0e1a; }
+  html[data-tema=scuro] .hg-card:hover{ border-color:var(--accento); box-shadow:0 16px 45px -10px rgb(var(--accento-rgb) / .45); }
+  html:not([data-tema=chiaro]) .gsw-col small{ opacity:1; }
+  html:not([data-tema=chiaro]) :is(.word-card .word-num,.attempt-row.hit-unknown){ opacity:1; }
+  html:is([data-tema=scuro],[data-tema=brace],[data-tema=bosco]) .mappa .terre path:not(.giusta){ fill:var(--pesca); }
+  html:is([data-tema=scuro],[data-tema=brace],[data-tema=bosco]) .lg-luci button:not(.accesa){ background:var(--pesca-chiara); color:var(--inchiostro); border:1.5px solid var(--linea); }
+  html:not([data-tema=chiaro]) ::placeholder{ color:var(--testo-2); opacity:1; }
+  html:not([data-tema=chiaro]) #zoomCaption:not(:empty){ padding:4px 14px; border-radius:10px; background:var(--bianco); }
+  /* senza ombre visibili, nei temi scuri il bordo separa le finestre dalla pagina */
+  html:is([data-tema=scuro],[data-tema=brace],[data-tema=bosco]) :is(.hg-finestra,.cc-grande,.hg-colori-menu){ border:1.5px solid var(--linea); }
+}
+
+/* Dentro le tavole "di carta" anche il testo ereditato torna scuro */
+.sempre-chiaro,.lg-griglia:not(.lg-luci),.lg-cappelli,.lg-dado svg{ color:var(--inchiostro); color-scheme:light; }
+.lg-cappelli,.lg-dado svg{ background:var(--bianco); border-radius:14px; }
+
+/* ---------- pulsante e menù "Colori" (js/tema.js) ---------- */
+.hg-colori{ position:fixed; left:calc(12px + env(safe-area-inset-left,0px)); bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:99999; font:500 16px/1.3 'Rubik',system-ui,sans-serif; text-align:left; }
+.hg-colori *{ box-sizing:border-box; }
+.hg-colori>button{ display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:1.5px solid var(--linea); border-radius:50%; background:var(--bianco); color:var(--accento); cursor:pointer; box-shadow:0 4px 14px -6px rgb(var(--ombra-rgb) / .4); }
+.hg-colori>button:hover,.hg-colori>button[aria-expanded=true]{ border-color:var(--accento); }
+.hg-colori svg{ width:24px; height:24px; }
+.hg-colori-menu{ position:absolute; left:0; bottom:52px; width:230px; max-height:calc(100vh - 80px); max-height:calc((100dvh - 80px) / var(--hg-zoom,1)); overflow-y:auto; margin:0; padding:10px; border:1.5px solid var(--linea); border-radius:18px; background:var(--bianco); color:var(--inchiostro); box-shadow:0 18px 40px -16px rgb(var(--ombra-rgb) / .5); }
+.hg-colori-menu[hidden]{ display:none; }
+.hg-colori-menu b{ display:block; margin:2px 6px 6px; font-weight:700; }
+.hg-colori-menu label{ position:relative; display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:4px 8px; border:2px solid transparent; border-radius:12px; font:inherit; font-weight:500; color:inherit; cursor:pointer; }
+.hg-colori-menu label:hover{ background:var(--pesca-chiara); }
+.hg-colori-menu input{ position:absolute; opacity:0; width:100%; height:100%; left:0; top:0; margin:0; cursor:pointer; }
+.hg-colori-menu label:has(:checked){ border-color:var(--accento); background:var(--pesca); font-weight:700; }
+.hg-colori-menu label:has(:checked)::after{ content:"✓"; margin-left:auto; color:var(--accento); }
+.hg-colori :focus-visible,.hg-colori-menu label:has(:focus-visible){ outline:3px solid var(--accento); outline-offset:2px; }
+.hg-colori-menu i{ flex:none; display:flex; width:54px; height:30px; overflow:hidden; border:1.5px solid rgb(var(--inchiostro-rgb) / .35); border-radius:9px; }
+.hg-colori-menu i span{ flex:1; }
+/* in fondo alla pagina il pulsante non deve stare sopra il testo */
+@media (max-width:1310px){ .hg-piede>.hg-larga{ padding-bottom:84px; } }
+@media (max-width:700px){ html:is([data-pagina=caccia],[data-pagina=caccia-gioca]) main{ padding-bottom:72px; } }
+@media (max-width:560px){ .hg-colori{ left:calc(8px + env(safe-area-inset-left,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); } }
+@media print{ .hg-colori{ display:none !important; } }

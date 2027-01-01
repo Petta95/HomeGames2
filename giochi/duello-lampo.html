@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Duello Lampo — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -17,19 +19,19 @@
      altri giochi della suite (come Sarabanda e La Ghigliottina).
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
     --ok: var(--giusto);
-    --ok-soft: #e3f1e1;
+    --ok-soft: var(--giusto-chiaro);
     --ko: var(--sbagliato);
-    --ko-soft: #fbe4e0;
+    --ko-soft: var(--sbagliato-chiaro);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,7 +45,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.28;
@@ -61,7 +63,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -109,7 +111,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-outline{ background: transparent; border: 2px solid var(--accent); color: var(--accent); }
@@ -121,7 +123,7 @@
 
   /* ---- Modale regole ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none;
@@ -129,10 +131,10 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 36px;
     max-width: 660px; width: 100%; max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -159,7 +161,7 @@
   }
   .score-card.just-scored{
     border-color: var(--ok); background: var(--ok-soft);
-    box-shadow: 0 0 30px -6px rgba(46,26,18,0.11); transform: translateY(-4px);
+    box-shadow: 0 0 30px -6px rgb(var(--ombra-rgb) / 0.11); transform: translateY(-4px);
   }
   .team-dot{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
   .team-name-row{ display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
@@ -231,7 +233,7 @@
   .results{ width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 8px; }
   .result-row{
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: #fff5ec; border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 16px;
+    background: var(--pesca-chiara); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 16px;
   }
   .result-row.best{ border-color: var(--ok); background: var(--ok-soft); }
   .result-row.bad{ border-color: var(--ko); background: var(--ko-soft); }
@@ -239,7 +241,7 @@
   .result-value{ font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--text-main); }
   .result-input{
     flex: 1; min-width: 0; max-width: 260px;
-    background: #fff5ec; border: 1px solid var(--glass-border); border-radius: 10px;
+    background: var(--pesca-chiara); border: 1px solid var(--glass-border); border-radius: 10px;
     color: var(--text-main); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 1.05rem; padding: 9px 12px;
   }
   .result-input:focus{ outline: none; border-color: var(--accent); }
@@ -255,7 +257,7 @@
   /* ---- Memoria ---- */
   .memo-grid{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; max-width: 560px; }
   .memo-cell{
-    aspect-ratio: 1; border-radius: 16px; background: #fff5ec; border: 1px solid var(--glass-border);
+    aspect-ratio: 1; border-radius: 16px; background: var(--pesca-chiara); border: 1px solid var(--glass-border);
     display: flex; align-items: center; justify-content: center; font-size: clamp(1.8rem, 6vw, 2.8rem);
   }
 
@@ -274,14 +276,14 @@
     width: 100%; max-width: 640px; height: 170px; border-radius: 24px;
     display: flex; align-items: center; justify-content: center;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.6rem, 5vw, 2.6rem);
-    background: #fff5ec; border: 2px solid var(--glass-border); transition: background 0.05s ease;
+    background: var(--pesca-chiara); border: 2px solid var(--glass-border); transition: background 0.05s ease;
   }
-  .reflex-light.wait{ background: rgba(179,38,30,0.175); border-color: var(--ko); }
-  .reflex-light.go{ background: #2e7d32; color: #fff; border-color: #2e7d32; box-shadow: 0 0 60px rgba(46,26,18,0.154); }
+  .reflex-light.wait{ background: rgb(var(--sbagliato-rgb) / 0.175); border-color: var(--ko); }
+  .reflex-light.go{ background: var(--giusto); color: var(--su-accento); border-color: var(--giusto); box-shadow: 0 0 60px rgb(var(--ombra-rgb) / 0.154); }
   .reflex-zones{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; width: 100%; max-width: 640px; }
   .reflex-zone{
     min-height: 110px; border-radius: 20px; border: 3px solid; cursor: pointer;
-    background: #fff5ec; color: var(--text-main);
+    background: var(--pesca-chiara); color: var(--text-main);
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1rem;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
@@ -291,15 +293,15 @@
   .reflex-zone.false-start{ background: var(--ko-soft); opacity: 0.6; }
 
   /* ---- Puntini ---- */
-  .dots-canvas{ width: 100%; max-width: 560px; aspect-ratio: 4 / 3; border-radius: 20px; background: #fff5ec; border: 1px solid var(--glass-border); }
+  .dots-canvas{ width: 100%; max-width: 560px; aspect-ratio: 4 / 3; border-radius: 20px; background: var(--pesca-chiara); border: 1px solid var(--glass-border); }
 
   /* ---- Paroliere ---- */
   .letters{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .letter-tile{
     width: 58px; height: 58px; border-radius: 14px;
-    background: linear-gradient(160deg, #f5e6c4, #c9410c); color: #fff;
+    background: linear-gradient(160deg, #f5e6c4, var(--accento)); color: var(--su-accento);
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.9rem;
-    display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 0 rgba(46,26,18,0.22);
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 0 rgb(var(--ombra-rgb) / 0.22);
   }
 
   /* ---- Assegnazione punti ---- */
@@ -314,7 +316,7 @@
     transition: all 0.2s ease;
   }
   .point-toggle:hover{ border-color: var(--accent); }
-  .point-toggle.on{ background: var(--ok-soft); border-color: var(--ok); box-shadow: 0 0 20px -6px rgba(46,26,18,0.132); }
+  .point-toggle.on{ background: var(--ok-soft); border-color: var(--ok); box-shadow: 0 0 20px -6px rgb(var(--ombra-rgb) / 0.132); }
   .point-toggle .mark{ font-size: 1.1rem; }
   .points-summary{ color: var(--text-muted); font-size: 0.92rem; min-height: 1.3em; }
 
@@ -1149,7 +1151,7 @@
     scoreGrid.innerHTML = teams.map((team, i) => `
       <div class="score-card${lastScored.has(i) ? " just-scored" : ""}">
         <div class="team-name-row">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${(scoreBaseline[i] || 0) + team.score}</div>
@@ -1160,7 +1162,7 @@
   function renderPoints(){
     pointsGrid.innerHTML = teams.map((team, i) => `
       <button type="button" class="point-toggle${selected.has(i) ? " on" : ""}" data-i="${i}">
-        <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+        <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
         <span>${escapeHtml(team.name)}</span>
         <span class="mark">${selected.has(i) ? "✅ +1" : "+1"}</span>
       </button>
@@ -1316,7 +1318,7 @@
       promptEl.textContent = card.title;
       promptEl.classList.add("big");
       const box = document.createElement("div");
-      box.style.cssText = "max-width:640px;text-align:left;line-height:1.55;font-size:1.08rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:16px 20px";
+      box.style.cssText = "max-width:640px;text-align:left;line-height:1.55;font-size:1.08rem;background:var(--bianco);border:1px solid var(--linea);border-radius:16px;padding:16px 20px";
       const p = document.createElement("p");
       p.textContent = rule;
       const needs = document.createElement("p");
@@ -1345,7 +1347,7 @@
     },
     bandiera(){
       promptEl.textContent = "Di che Paese è questa bandiera?";
-      widget.innerHTML = `<img src="${card.img}" alt="Bandiera" style="display:block;margin:6px auto 0;max-width:min(360px,80%);max-height:220px;border-radius:8px;box-shadow:0 8px 24px rgba(46,26,18,0.088);background:#fff">`;
+      widget.innerHTML = `<img src="${card.img}" alt="Bandiera" style="display:block;margin:6px auto 0;max-width:min(360px,80%);max-height:220px;border-radius:8px;box-shadow:0 8px 24px rgb(var(--ombra-rgb) / 0.088);background:var(--bianco)">`;
       hintEl.textContent = "Chi lo dice per primo vince: avete 10 secondi!";
       setupTimer(10);
       setSolution(card.name);
@@ -1444,13 +1446,13 @@
       const drawDots = (visible) => {
         ctx.clearRect(0, 0, 800, 600);
         if (!visible){
-          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.fillStyle = HGTema.colore("--testo-2");
           ctx.font = "bold 42px Poppins, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText("❓", 400, 315);
           return;
         }
-        ctx.fillStyle = "#00e5ff";
+        ctx.fillStyle = HGTema.colore("--accento");
         dots.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, Math.PI * 2); ctx.fill(); });
       };
       drawDots(false);
@@ -1501,7 +1503,7 @@
           const diff = r - target;
           const best = Math.abs(diff) === bestDiff;
           return `<div class="result-row${best ? " best" : ""}">
-            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(teams[i].color)};color:${escapeHtml(teams[i].color)}"></span>${escapeHtml(teams[i].name)}</span>
+            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(teams[i].color)};color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(teams[i].color)})"></span>${escapeHtml(teams[i].name)}</span>
             <span class="result-value">${r.toFixed(2).replace(".", ",")} s (${diff >= 0 ? "+" : "−"}${Math.abs(diff).toFixed(2).replace(".", ",")})</span>
           </div>`;
         }).join("");
@@ -1590,7 +1592,7 @@
       widget.innerHTML = `
         <div class="simon-status" id="simonStatus">Scegli chi inizia</div>
         <div class="simon-grid" id="simonGrid">
-          ${SIMON_COLORS.map((c, i) => `<button class="simon-pad" data-i="${i}" style="background:${c.color}; color:${c.color};" disabled aria-label="${c.name}"></button>`).join("")}
+          ${SIMON_COLORS.map((c, i) => `<button class="simon-pad" data-i="${i}" style="background:${c.color}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${c.color});" disabled aria-label="${c.name}"></button>`).join("")}
         </div>
         <div class="btn-row" id="simonBtns"></div>
         <div class="results" id="simonResults"></div>
@@ -1618,7 +1620,7 @@
         const best = done.length ? Math.max(...done.map(x => x.r)) : null;
         resultsEl.innerHTML = done.map(({ r, i }) => `
           <div class="result-row${r === best ? " best" : ""}">
-            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(teams[i].color)};color:${escapeHtml(teams[i].color)}"></span>${escapeHtml(teams[i].name)}</span>
+            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(teams[i].color)};color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(teams[i].color)})"></span>${escapeHtml(teams[i].name)}</span>
             <span class="result-value">${r} ${r === 1 ? "colore" : "colori"}</span>
           </div>`).join("");
         if (done.length === teams.length) suggestWinners(done.filter(x => x.r === best).map(x => x.i));
@@ -1685,7 +1687,7 @@
         <div class="reflex-zones" id="zones">
           ${teams.map((t, i) => `
             <div class="reflex-zone" data-i="${i}" style="border-color:${escapeHtml(t.color)};">
-              <span class="key" style="color:${escapeHtml(t.color)}">${REFLEX_KEYS[i]}</span>
+              <span class="key" style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(t.color)})">${REFLEX_KEYS[i]}</span>
               <span>${escapeHtml(t.name)}</span>
               <span class="zone-res" id="zoneRes-${i}"></span>
             </div>`).join("")}
@@ -1771,7 +1773,7 @@
         <div class="results" id="parResults">
           ${teams.map((t, i) => `
             <div class="result-row" id="parRow-${i}">
-              <span class="result-name"><span class="team-dot" style="background:${escapeHtml(t.color)};color:${escapeHtml(t.color)}"></span>${escapeHtml(t.name)}</span>
+              <span class="result-name"><span class="team-dot" style="background:${escapeHtml(t.color)};color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(t.color)})"></span>${escapeHtml(t.name)}</span>
               <input class="result-input" data-i="${i}" placeholder="La tua parola" autocomplete="off" spellcheck="false">
               <span class="result-value" id="parVal-${i}"></span>
             </div>`).join("")}
@@ -1815,7 +1817,7 @@
       <div class="results" id="guessResults">
         ${teams.map((t, i) => `
           <div class="result-row" id="guessRow-${i}">
-            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(t.color)};color:${escapeHtml(t.color)}"></span>${escapeHtml(t.name)}</span>
+            <span class="result-name"><span class="team-dot" style="background:${escapeHtml(t.color)};color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(t.color)})"></span>${escapeHtml(t.name)}</span>
             <input class="result-input" data-i="${i}" inputmode="decimal" placeholder="La vostra stima" autocomplete="off">
             <span class="result-value" id="guessVal-${i}"></span>
           </div>`).join("")}

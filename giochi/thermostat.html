@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Numero Esatto — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 
 <style>
@@ -72,7 +74,7 @@
   /* ---- Overlay modale (regole) ---- */
   .modal-overlay{
     position: fixed; inset: 0;
-    background: rgba(46,26,18,0.55);
+    background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px;
@@ -81,13 +83,13 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border);
     border-radius: 26px;
     padding: 36px;
     max-width: 640px; width: 100%;
     max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97);
     transition: transform 0.25s ease;
     text-align: left;
@@ -159,7 +161,7 @@
   }
   .turn-badge{
     position: absolute; top: -12px; right: 12px;
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--su-accento);
     font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px;
     padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
     box-shadow: 0 0 14px var(--accent-glow);
@@ -206,8 +208,8 @@
     position: relative;
     width: 100%; height: 52px;
     border-radius: 26px;
-    background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 20px);
-    background-color: #fff;
+    background: repeating-linear-gradient(90deg, var(--bianco) 0 2px, transparent 2px 20px);
+    background-color: var(--bianco);
     border: 2px solid var(--glass-border);
     overflow: visible;
   }
@@ -228,7 +230,7 @@
   .thermo-marker.show{ opacity: 1; }
   .thermo-marker-value{
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.85rem;
-    background: var(--text-main); color: #2e1a12;
+    background: var(--text-main); color: var(--inchiostro);
     padding: 2px 8px; border-radius: 8px; margin-bottom: 2px;
     white-space: nowrap;
   }
@@ -290,12 +292,12 @@
   }
   .history-chip{
     display: flex; align-items: center; justify-content: space-between;
-    background: #fff; border: 1px solid var(--glass-border);
+    background: var(--bianco); border: 1px solid var(--glass-border);
     border-radius: 10px; padding: 7px 12px;
     font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 0.85rem;
     animation: fadeIn 0.3s ease;
   }
-  .history-chip.correct{ border-color: #2e7d32; color: #2e7d32; }
+  .history-chip.correct{ border-color: var(--giusto); color: var(--giusto); }
   .history-empty{ color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 10px 0; }
 
   /* ---- Console Petta ---- */
@@ -311,7 +313,7 @@
   .gm-input-row{ display: flex; gap: 10px; }
   .gm-input-row input{
     flex: 1;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     border: 2px solid var(--glass-border);
     border-radius: 14px;
     padding: 14px 18px;
@@ -327,7 +329,7 @@
   .gm-input-row input:disabled{ opacity: 0.5; }
   .gm-submit-btn{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; border: none; border-radius: 14px;
+    color: var(--su-accento); border: none; border-radius: 14px;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 0.95rem;
     padding: 0 22px; cursor: pointer; white-space: nowrap;
     transition: transform 0.15s ease, filter 0.15s ease;
@@ -336,29 +338,29 @@
   .gm-submit-btn:disabled{ opacity: 0.4; cursor: not-allowed; }
   .gm-hint{ color: var(--text-muted); font-size: 0.78rem; text-align: center; }
   .gm-hint kbd{
-    background: #fff5ec; border: 1px solid var(--glass-border);
+    background: var(--pesca-chiara); border: 1px solid var(--glass-border);
     border-radius: 5px; padding: 1px 6px; font-family: 'Rubik', sans-serif; font-size: 0.75rem;
   }
   .gm-error{
-    color: #b3261e; font-size: 0.82rem; font-weight: 700; text-align: center;
+    color: var(--sbagliato); font-size: 0.82rem; font-weight: 700; text-align: center;
     min-height: 18px;
   }
 
   /* ---- Schermata finale ---- */
   .winner-card{
-    background: linear-gradient(160deg, rgba(201,65,12,0.098), #fff);
-    border: 2px solid #c9410c;
+    background: linear-gradient(160deg, rgb(var(--accento-rgb) / 0.098), var(--bianco));
+    border: 2px solid var(--accento);
     border-radius: 28px;
     padding: 40px 30px;
     width: 100%;
-    box-shadow: 0 0 70px -14px rgba(46,26,18,0.121);
+    box-shadow: 0 0 70px -14px rgb(var(--ombra-rgb) / 0.121);
     animation: fadeIn 0.5s ease;
   }
-  .winner-trophy{ font-size: clamp(3rem, 8vw, 5rem); filter: drop-shadow(0 0 24px rgba(46,26,18,0.132)); }
+  .winner-trophy{ font-size: clamp(3rem, 8vw, 5rem); filter: drop-shadow(0 0 24px rgb(var(--ombra-rgb) / 0.132)); }
   .winner-title{
     font-family: 'Rubik', sans-serif; font-weight: 800;
     font-size: clamp(1.4rem, 4vw, 2.2rem);
-    color: #c9410c; margin-top: 10px; line-height: 1.3;
+    color: var(--accento); margin-top: 10px; line-height: 1.3;
   }
   .winner-score{ color: var(--text-main); font-weight: 600; margin-top: 10px; font-size: 1.05rem; }
   .winner-detail{ color: var(--text-muted); font-weight: 500; margin-top: 6px; font-size: 0.92rem; }

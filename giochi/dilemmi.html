@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>Dilemmi Morali — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 <link rel="stylesheet" href="shared.css">
 <style>
   /* Selettore tipo di dilemma */
@@ -23,8 +25,8 @@
     padding: 9px 18px; border-radius: 999px; cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  .pack-btn:hover{ color: #2e1a12; }
-  .pack-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .pack-btn:hover{ color: var(--inchiostro); }
+  .pack-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
 
   /* Voti: ogni tocco su un'opzione aggiunge un voto */
   .vote-col{ display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -35,13 +37,13 @@
   .vote-summary{ width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; }
   .vote-bar{
     height: 10px; border-radius: 999px; overflow: hidden;
-    background: linear-gradient(90deg, var(--accent) 0 var(--pa, 50%), #c9410c var(--pa, 50%) 100%);
+    background: linear-gradient(90deg, var(--accent) 0 var(--pa, 50%), var(--accento) var(--pa, 50%) 100%);
     transition: background 0.3s ease;
   }
   .vote-bar.empty{ background: var(--glass-bg); border: 1px solid var(--glass-border); }
   .vote-summary-row{ display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--text-muted); font-weight: 600; font-size: 0.92rem; }
   .vote-reset{ background: none; border: none; color: var(--text-muted); font: inherit; cursor: pointer; text-decoration: underline; }
-  .vote-reset:hover{ color: #2e1a12; }
+  .vote-reset:hover{ color: var(--inchiostro); }
   .vote-col[hidden], .dilemma-vs[hidden]{ display: none; }
   .dilemma-grid.tre{ grid-template-columns: 1fr 1fr 1fr; }
   @media (max-width: 720px){ .dilemma-grid.tre{ grid-template-columns: 1fr; } }

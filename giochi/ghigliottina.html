@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../js/tema.js"></script>
 <title>La Ghigliottina — HomeGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icon-32.png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/temi.css">
 
 <style>
   /* =========================================================
@@ -17,19 +19,19 @@
      altri giochi della suite (come Sarabanda).
      ========================================================= */
   :root{
-    --bg-deep: #fff;
+    --bg-deep: var(--sfondo);
     --text-main: var(--inchiostro);
     --text-muted: var(--testo-2);
-    --glass-bg: #fff;
+    --glass-bg: var(--bianco);
     --glass-border: var(--linea);
     --accent: var(--accento);
     --accent2: var(--accento-scuro);
     --accent-soft: var(--pesca);
-    --accent-glow: rgba(46,26,18,.16);
+    --accent-glow: rgb(var(--ombra-rgb) / .16);
     --ok: var(--giusto);
-    --ok-soft: #e3f1e1;
+    --ok-soft: var(--giusto-chiaro);
     --ko: var(--sbagliato);
-    --ko-soft: #fbe4e0;
+    --ko-soft: var(--sbagliato-chiaro);
   }
 
   *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,7 +45,7 @@
 
   .bg-blobs{
     position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, #fff 0%, var(--bg-deep) 55%);
+    background: radial-gradient(circle at 20% 20%, var(--bianco) 0%, var(--bg-deep) 55%);
   }
   .bg-blobs span{
     position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.28;
@@ -61,7 +63,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px;
-    background: #fff5ec;
+    background: var(--pesca-chiara);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--glass-border);
     flex-wrap: wrap;
@@ -110,7 +112,7 @@
   }
   .btn-primary{
     background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 0 25px var(--accent-glow);
+    color: var(--su-accento); box-shadow: 0 0 25px var(--accent-glow);
   }
   .btn-primary:hover{ transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
   .btn-outline{ background: transparent; border: 2px solid var(--accent); color: var(--accent); }
@@ -121,7 +123,7 @@
 
   /* ---- Modale regole ---- */
   .modal-overlay{
-    position: fixed; inset: 0; background: rgba(46,26,18,0.55);
+    position: fixed; inset: 0; background: rgb(var(--ombra-rgb) / 0.55);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1000; padding: 20px; opacity: 0; pointer-events: none;
@@ -129,10 +131,10 @@
   }
   .modal-overlay.active{ opacity: 1; pointer-events: all; }
   .modal-card{
-    background: linear-gradient(160deg, #fff5ec, #fff);
+    background: linear-gradient(160deg, var(--pesca-chiara), var(--bianco));
     border: 1px solid var(--glass-border); border-radius: 26px; padding: 36px;
     max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto;
-    box-shadow: 0 30px 80px -20px rgba(46,26,18,0.132);
+    box-shadow: 0 30px 80px -20px rgb(var(--ombra-rgb) / 0.132);
     transform: translateY(18px) scale(0.97); transition: transform 0.25s ease; text-align: left;
   }
   .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
@@ -159,7 +161,7 @@
   }
   .score-card.just-scored{
     border-color: var(--ok); background: var(--ok-soft);
-    box-shadow: 0 0 30px -6px rgba(46,26,18,0.11); transform: translateY(-4px);
+    box-shadow: 0 0 30px -6px rgb(var(--ombra-rgb) / 0.11); transform: translateY(-4px);
   }
   .team-dot{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
   .team-name-row{ display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
@@ -178,7 +180,7 @@
     transition: background 0.2s ease, color 0.2s ease;
   }
   .level-btn:hover{ color: var(--text-main); }
-  .level-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 0 18px -4px var(--accent-glow); }
+  .level-btn.active{ background: var(--accent); color: var(--su-accento); box-shadow: 0 0 18px -4px var(--accent-glow); }
 
   /* ---- Le 5 parole ---- */
   .words-grid{
@@ -197,7 +199,7 @@
   }
   .word-card.shown{
     color: var(--text-main); border-color: var(--accent);
-    background: linear-gradient(160deg, rgba(201,65,12,0.098), rgba(179,38,30,0.042));
+    background: linear-gradient(160deg, rgb(var(--accento-rgb) / 0.098), rgb(var(--sbagliato-rgb) / 0.042));
     box-shadow: 0 0 24px -8px var(--accent-glow);
     animation: popIn 0.4s ease;
   }
@@ -245,7 +247,7 @@
   }
   .answer-input{
     flex: 1; min-width: 0;
-    background: #fff5ec; border: 1px solid var(--glass-border); border-radius: 12px;
+    background: var(--pesca-chiara); border: 1px solid var(--glass-border); border-radius: 12px;
     color: var(--text-main); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 1.1rem;
     padding: 12px 14px; text-transform: uppercase;
   }
@@ -310,7 +312,7 @@
       <li>Con il selettore in alto scegli il livello: <strong>Facili</strong>, <strong>Difficili</strong> o <strong>Tutte</strong>.</li>
       <li>Le squadre ragionano e cercano la parola che si lega a <strong>tutte e 5</strong> (modi di dire, parole composte, titoli...).</li>
       <li>Potete premere <strong>"⏸ Stop"</strong> quando volete (e riprendere se serve). Allo scadere del tempo il timer si ferma da solo.</li>
-      <li>Ogni squadra scrive la sua parola nel proprio campo, poi premi <strong>"🔍 Verifica"</strong>: il campo diventa <strong style="color:#2e7d32">verde</strong> se è giusta, <strong style="color:#b3261e">rosso</strong> se è sbagliata.</li>
+      <li>Ogni squadra scrive la sua parola nel proprio campo, poi premi <strong>"🔍 Verifica"</strong>: il campo diventa <strong style="color:var(--giusto)">verde</strong> se è giusta, <strong style="color:var(--sbagliato)">rosso</strong> se è sbagliata.</li>
       <li>Ogni squadra che indovina guadagna <strong>+1 punto</strong> in automatico: possono prenderlo anche <strong>entrambe</strong>.</li>
       <li><strong>"⏭ Prossima Ghigliottina"</strong> passa alla successiva: non si ripetono finché non sono uscite tutte.</li>
     </ol>
@@ -786,7 +788,7 @@
     scoreGrid.innerHTML = state.teams.map((team, i) => `
       <div class="score-card${state.scoredTeams.has(i) ? " just-scored" : ""}">
         <div class="team-name-row">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
           <span class="team-name">${escapeHtml(team.name)}</span>
         </div>
         <div class="score-value">${(scoreBaseline[i] || 0) + team.score}</div>
@@ -798,8 +800,8 @@
     answersGrid.innerHTML = state.teams.map((team, i) => `
       <div class="answer-row" id="answer-row-${i}">
         <div class="answer-team">
-          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:${escapeHtml(team.color)};"></span>
-          <span style="color:${escapeHtml(team.color)}">${escapeHtml(team.name)}</span>
+          <span class="team-dot" style="background:${escapeHtml(team.color)}; color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)});"></span>
+          <span style="color:color-mix(in srgb,var(--inchiostro) var(--schiarisci),${escapeHtml(team.color)})">${escapeHtml(team.name)}</span>
         </div>
         <input class="answer-input" type="text" maxlength="30" autocomplete="off" spellcheck="false"
                data-i="${i}" placeholder="La parola è...">
