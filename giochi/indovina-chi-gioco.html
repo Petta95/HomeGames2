@@ -229,6 +229,7 @@
   }
 </style>
 <script src="../js/suoni.js"></script>
+<script src="../js/squadre.js"></script>
 </head>
 <body class="in-gioco theme-guess" data-gioco="indovina-chi" data-pieno>
 
@@ -324,7 +325,6 @@
   const ITEMS = (window.INDOVINA_CHI_DATA || {})[SEC_ID] || [];
   const SEEN_KEY = "hg2:indovinaChiSeen:" + SEC_ID;
   const TEAMS_KEY = "hg2:homeGamesTeams";
-  const DEFAULT_COLORS = ["#c9410c", "#0f6e74", "#7b2d5b", "#8a6100", "#2f5da8", "#5a3a2a", "#2e7d32", "#b3261e"];
   const $ = id => document.getElementById(id);
 
   document.body.style.setProperty("--sec", SEC.color);
@@ -332,15 +332,7 @@
   $("secTitle").textContent = `${SEC.icon} Indovina Chi · ${SEC.name}`;
 
   /* ---------- squadre: stesse di tutti gli altri giochi (homeGamesTeams) ---------- */
-  function loadTeams(){
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(TEAMS_KEY)); } catch(e) {}
-    if (!d || !Array.isArray(d.teams) || d.teams.length < 2){
-      d = { count: 2, teams: [0, 1].map(i => ({ name: `Squadra ${i + 1}`, color: DEFAULT_COLORS[i], score: 0 })) };
-      localStorage.setItem(TEAMS_KEY, JSON.stringify(d));
-    }
-    return d;
-  }
+  const loadTeams = HGSquadre.leggi;
   function activeTeams(){ const d = loadTeams(); return d.teams.slice(0, d.count || d.teams.length); }
   function esc(s){ const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
 
@@ -611,7 +603,6 @@
      Qui sta nella colonna dei comandi (.side), così non copre la foto.
      ============================================================ -->
 <link rel="stylesheet" href="../css/punti.css">
-<script src="../js/squadre.js"></script>
 <script src="../js/punti.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/giochi.js"></script>

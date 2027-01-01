@@ -149,6 +149,7 @@
   @media (max-width:600px){ body > nav{ flex-wrap:wrap; gap:8px; } }
 </style>
 <script src="../js/suoni.js"></script>
+<script src="../js/squadre.js"></script>
 </head>
 <body class="in-gioco text-white min-h-screen relative" data-gioco="battaglia-asta" data-pieno>
 
@@ -186,6 +187,8 @@
       <li>Quando un giocatore arriva a <strong class="text-white">5 elementi</strong>, l'altro è <strong class="text-gold-neon">obbligato</strong> a prendere gli elementi successivi, uno dopo l'altro e gratis, senza poter passare, finché non arriva anche lui a 5.</li>
       <li>La partita finisce <strong class="text-white">solo quando entrambi hanno 5 elementi</strong>: a quel punto si apre il <strong class="text-white">Resoconto Finale</strong>. Confrontate le rose e votate ad alta voce il vincitore della manche. Il punteggio si accumula per le sfide successive. Clicca su un'immagine in qualsiasi momento per vederla a schermo intero.</li>
     </ol>
+    <details class="mt-4 text-sm"><summary style="min-height:44px;padding-top:12px;cursor:pointer">Crediti delle foto</summary>
+      <p class="mb-2">Da Wikimedia Commons, ridimensionate.</p><ul id="creditiFoto" class="space-y-1 [&_a]:underline" style="overflow-wrap:anywhere"></ul></details>
     <button id="closeInfoBtn" class="mt-6 w-full py-3 rounded-xl bg-gold-neon text-[color:var(--su-accento)] font-display font-bold hover:brightness-110 transition">Ho Capito, si Gioca! ▶</button>
   </div>
 </div>
@@ -424,6 +427,7 @@
 
 <footer class="text-center text-white/75 text-xs pb-8">Battaglia all'Asta · HomeGames</footer>
 
+<script src="battaglia-asta-foto.js"></script>
 <script>
 /* =========================================================
    DATASET — 5 categorie x 20 elementi. Ad ogni partita ne
@@ -431,6 +435,9 @@
    viene mostrato automaticamente un fallback con emoji.
    ========================================================= */
 const IMG_BASE = "assets/img/battaglia-asta";
+/* senza foto libera (elenco in battaglia-asta-foto.js) si passa subito all'emoji, senza cercare un file che non c'è */
+const senzaFoto = new Set(Object.entries(ASTA_SENZA_FOTO).flatMap(([c, x]) => x.split(" ").map(f => c + "/" + f + ".jpg")));
+const fotoDi = (cat, file) => senzaFoto.has(cat + "/" + file) ? "data:," : `${IMG_BASE}/${cat}/${file}`;
 
 const CATEGORIES = [
   {
@@ -2289,7 +2296,7 @@ window.addEventListener("resize", () => {
   if (img && img.complete && img.naturalWidth) fitMainFrame(img);
 });
 
-function itemSrc(item){ return `${IMG_BASE}/${state.categoryKey}/${item.file}`; }
+function itemSrc(item){ return fotoDi(state.categoryKey, item.file); }
 
 /** Miniatura per gli slot delle rose: immagine intera (non tagliata), cliccabile per lo zoom,
     con il prezzo pagato mostrato in un badge. */
@@ -2317,7 +2324,7 @@ function openZoom(file, name, emoji){
   const img = document.getElementById("zoomImg");
   img.dataset.fallbackEmoji = emoji;
   img.onerror = function(){ handleImgError(this); };
-  img.src = `${IMG_BASE}/${state.categoryKey}/${file}`;
+  img.src = fotoDi(state.categoryKey, file);
   img.alt = name;
   document.getElementById("zoomCaption").textContent = name;
   document.getElementById("zoomModal").classList.add("active");
@@ -2944,7 +2951,7 @@ async function renderScene(teamKey){
   const gen = sceneState.gen;
   const key = sceneState.key;
   const items = teamOf(teamKey).items.slice(0, SLOTS_PER_TEAM);
-  const photos = await Promise.all(items.map(it => loadImage(`${IMG_BASE}/${key}/${it.file}`)));
+  const photos = await Promise.all(items.map(it => loadImage(fotoDi(key, it.file))));
   if (gen !== sceneState.gen) return;
   document.querySelectorAll(`canvas[data-scene-team="${teamKey}"]`).forEach(cv => {
     paintScene(cv, { base: sceneState.base, key, items, photos, slots: sceneState.slots });
@@ -3027,7 +3034,7 @@ function initCalibration(){
     const base = await loadImage(`${SCENE_DIR}/${key}.jpg`);
     const slots = rects.concat(sceneSlots(key).slice(rects.length));
     const items = cat.items.slice(0, 5).map((it, i) => ({ ...it, price: i + 1 }));
-    const photos = await Promise.all(items.map(it => loadImage(`${IMG_BASE}/${key}/${it.file}`)));
+    const photos = await Promise.all(items.map(it => loadImage(fotoDi(key, it.file))));
     paintScene(preview, { base, key, items, photos, slots });
   }
   function load(){ rects = []; img.src = `${SCENE_DIR}/${sel.value}.jpg`; draw(); }
@@ -3065,6 +3072,11 @@ function initCalibration(){
 /* =========================================================
    MODALE REGOLE
    ========================================================= */
+const escCredito = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+document.getElementById("creditiFoto").innerHTML = ASTA_CREDITI.map(([f, autore, lic, url, pagina]) => {
+  const [cat, nome] = f.split("/"), c = CATEGORIES.find(x => x.key === cat), it = c && c.items.find(x => x.file === nome + ".jpg");
+  return it ? `<li><a href="${escCredito(pagina)}" target="_blank" rel="noopener">${escCredito(it.name)}</a>: ${escCredito(autore)}, ${url ? `<a href="${escCredito(url)}" target="_blank" rel="noopener">${escCredito(lic)}</a>` : escCredito(lic)}</li>` : "";
+}).join("");
 const infoModal = document.getElementById("infoModal");
 document.getElementById("openInfoBtn").addEventListener("click", () => infoModal.classList.add("active"));
 document.getElementById("closeInfoBtn").addEventListener("click", () => infoModal.classList.remove("active"));
@@ -3102,7 +3114,6 @@ if (window.lucide) lucide.createIcons();
      ============================================================ -->
 <div id="globalScoreWidget" class="global-score-widget"></div>
 <link rel="stylesheet" href="../css/punti.css">
-<script src="../js/squadre.js"></script>
 <script src="../js/punti.js"></script>
 
 <script src="../js/config.js"></script>
