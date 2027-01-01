@@ -52,14 +52,14 @@ html{ background:var(--sfondo); color-scheme:light; }
 .hg-voce{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:12px; background:var(--pesca-chiara); text-decoration:none; }
 .hg-voce:hover{ background:var(--pesca); }
 .hg-voce i{ flex:none; width:52px; height:52px; border-radius:10px; background:var(--pesca); display:grid; place-items:center; }
-.hg-voce svg{ width:40px; height:40px; }
+.hg-voce .hg-disegno{ width:40px; height:40px; }
 .hg-voce b{ display:block; font-weight:600; } .hg-voce small{ font-size:14px; color:var(--testo-2); }
 
 /* ---------- Card dei giochi ---------- */
 .hg-card{ display:flex; flex-direction:column; overflow:hidden; border:1.5px solid var(--linea); border-radius:18px; background:var(--bianco); text-decoration:none; transition:transform .18s ease,box-shadow .18s ease; }
 .hg-card:hover{ transform:translateY(-4px); box-shadow:0 14px 28px -14px rgb(var(--ombra-rgb) / .4); }
 .hg-card .fig{ display:grid; place-items:center; height:136px; background:var(--pesca); }
-.hg-card .fig svg{ width:104px; height:104px; }
+.hg-card .fig .hg-disegno{ width:104px; height:104px; }
 .hg-card .txt{ display:flex; flex-direction:column; gap:6px; flex:1; padding:14px 16px 16px; }
 .hg-card b{ font-size:18px; line-height:1.2; font-weight:700; }
 .hg-card p{ margin:0; flex:1; font-size:15px; line-height:1.35; color:var(--testo-2); }

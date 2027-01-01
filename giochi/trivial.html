@@ -80,8 +80,8 @@
   .lt .ppl i{ color: var(--text-muted); font-size: .85rem; }
   @keyframes popIn{ from{ transform: scale(.6); opacity: 0; } to{ transform: none; opacity: 1; } }
 
-  /* ---------- partita: tutto in uno schermo (anche in modalità TV) ---------- */
-  body.playing{ height: calc(100dvh / var(--hg-zoom, 1) - var(--testata,0px)); display: flex; flex-direction: column; overflow: hidden; }
+  /* ---------- partita: tutto in uno schermo ---------- */
+  body.playing{ height: calc(100dvh - var(--testata,0px)); display: flex; flex-direction: column; overflow: hidden; }
   body.playing .navbar{ padding: 10px 24px; flex: none; }
   .game{ flex: 1; min-height: 0; width: min(1500px, 100%); margin: 0 auto; padding: 10px 18px 12px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; }
   .main{ min-height: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -766,7 +766,6 @@
 <script src="../js/punti.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/giochi.js"></script>
-<script src="../js/icone.js"></script>
 <script src="../js/proposte.js"></script>
 <script src="../js/site.js"></script>
 <script src="shared.js"></script>

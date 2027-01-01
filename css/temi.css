@@ -65,7 +65,7 @@
 .hg-colori>button{ display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:1.5px solid var(--linea); border-radius:50%; background:var(--bianco); color:var(--accento); cursor:pointer; box-shadow:0 4px 14px -6px rgb(var(--ombra-rgb) / .4); }
 .hg-colori>button:hover,.hg-colori>button[aria-expanded=true]{ border-color:var(--accento); }
 .hg-colori svg{ width:24px; height:24px; }
-.hg-colori-menu{ position:absolute; left:0; bottom:52px; width:230px; max-height:calc(100vh - 80px); max-height:calc((100dvh - 80px) / var(--hg-zoom,1)); overflow-y:auto; margin:0; padding:10px; border:1.5px solid var(--linea); border-radius:18px; background:var(--bianco); color:var(--inchiostro); box-shadow:0 18px 40px -16px rgb(var(--ombra-rgb) / .5); }
+.hg-colori-menu{ position:absolute; left:0; bottom:52px; width:230px; max-height:calc(100vh - 80px); max-height:calc(100dvh - 80px); overflow-y:auto; margin:0; padding:10px; border:1.5px solid var(--linea); border-radius:18px; background:var(--bianco); color:var(--inchiostro); box-shadow:0 18px 40px -16px rgb(var(--ombra-rgb) / .5); }
 .hg-colori-menu[hidden]{ display:none; }
 .hg-colori-menu b{ display:block; margin:2px 6px 6px; font-weight:700; }
 .hg-colori-menu label{ position:relative; display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:4px 8px; border:2px solid transparent; border-radius:12px; font:inherit; font-weight:500; color:inherit; cursor:pointer; }

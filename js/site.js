@@ -6,9 +6,8 @@
   const gioco = GIOCHI.find(g => g.id === idGioco);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const url = l => /^https?:/.test(l) ? l : base + l;
-  // colori delle illustrazioni: ogni tema può cambiarli (css/temi.css)
-  const ILL = { "#2e1a12": "var(--ill-scuro,#2e1a12)", "#fff": "var(--ill-chiaro,#fff)", "#c9410c": "var(--ill-1,#c9410c)", "#ffb36b": "var(--ill-2,#ffb36b)" };
-  const icona = g => `<svg viewBox="0 0 100 100" aria-hidden="true">${(ICONE[g.id] || ICONE.trivial).map(([c, d]) => `<path fill="${ILL[c.toLowerCase()] || c}" d="${d}"/>`).join("")}</svg>`;
+  // loghi/<id>.svg; senza width e height il caricamento differito farebbe saltare la pagina
+  const icona = g => `<img class="hg-disegno" src="${base}loghi/${g.id}.svg" width="104" height="104" alt="" loading="lazy" decoding="async">`;
   const durata = g => [g.time === "libero" ? "Durata libera" : g.time, g.players].filter(Boolean).join(" · ");
   const card = g => `<a class="hg-card" href="${url(g.link)}"><span class="fig">${icona(g)}</span><span class="txt"><b>${esc(g.title)}</b><p>${esc(g.breve)}</p><small>${esc(durata(g))}</small></span></a>`;
   const trova = q => { q = q.trim().toLowerCase(); return GIOCHI.filter(g => (g.title + " " + g.breve + " " + g.desc).toLowerCase().includes(q)); };

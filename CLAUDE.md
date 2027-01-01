@@ -13,7 +13,7 @@ Sito statico di giochi per la serata (HTML, CSS e JS, senza build). Lingua: ital
 ## Struttura
 - `index.html` home, `squadre.html`, `proposte.html`, `caccia.html`
 - `js/giochi.js` elenco di giochi e categorie: da qui nascono header, home, ricerca, regole
-- `js/icone.js` illustrazioni SVG delle card; `js/site.js` header, regole e proposte
+- `loghi/<id del gioco>.svg` loghi cartoon di card, menù e ricerca: 24 sono quelli del primo HomeGames (disegni Fluent Emoji di Microsoft, licenza MIT in `loghi/LICENZA.txt`, da tenere), 10 sono nuovi nello stesso stile. `js/site.js` header, loghi, regole e proposte
 - `js/squadre.js` dati squadre; `js/punti.js` + `css/punti.css` tabellone nei giochi
 - `js/proposte.js` + `js/config.js` invio proposte; `foglio-google/` script per Google. L'invio è attivo: nei test del modulo Proponi simulare la rete, per non scrivere nel foglio
 - `caccia.html` crea la caccia, `caccia-gioca.html` la fa giocare dal telefono (la caccia viaggia nel link)
@@ -30,7 +30,7 @@ Sito statico di giochi per la serata (HTML, CSS e JS, senza build). Lingua: ital
 ## Aggiungere un gioco
 1. Copia la struttura di un gioco simile in `giochi/nome.html` (nell'`<head>`: `js/tema.js` dopo il viewport, `css/temi.css` dopo `site.css`): `<body class="in-gioco" data-gioco="id">`, `<nav class="navbar">`, stessi script in fondo.
 2. Aggiungi la voce in `js/giochi.js` (`cat` è un elenco: un gioco può stare in più categorie).
-3. Aggiungi l'illustrazione in `js/icone.js`.
+3. Aggiungi il logo in `loghi/<id>.svg`: quadrato 32x32, stile Fluent Emoji a colori (si può partire da un loro disegno), senza testo, colori pieni leggibili su fondo chiaro e scuro. Niente altro da registrare.
 4. Suoni: `<script src="../js/suoni.js"></script>` nell'`<head>` (i pulsanti compaiono da soli), poi `HGSuoni.giusta()`, `sbagliata()`, `tic(secondi)`, `tempo()`, `fanfara(colori)`. Il punto di squadra suona da `js/punti.js`: non ripeterlo. Musica: campo `"musica"` in `js/giochi.js` (`suspense`, `allegra`, `lounge`; assente = niente musica). Niente altri AudioContext.
 
 Regole e modulo Proponi compaiono da soli.

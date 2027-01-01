@@ -18,12 +18,15 @@
     --accent-soft: var(--pesca); --accent-glow: rgb(var(--ombra-rgb) / .16);
   }
   /* tutta la partita sta in uno schermo: la foto prende lo spazio che resta.
-     --hg-zoom arriva da shared.js (modalità TV) così l'altezza resta giusta anche ingrandita */
+     L'header è dentro il body, quindi la sua altezza è già contata */
   html, body{ height: 100%; }
-  body{ height: calc(100dvh / var(--hg-zoom, 1) - var(--testata,0px)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body{ height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   .navbar{ padding: 10px 24px; flex: none; }
   .play{ flex: 1; min-height: 0; width: min(1200px, 100%); margin: 0 auto; padding: 8px 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .play > *{ flex: none; }
+  .side{ display: contents; }
+  .play > *, .side > *{ flex: none; }
+  .frame, .done{ order: 1; }
+  .answer, .controls, .award, .tools, .play .global-score-widget{ order: 2; }
 
   /* tabellone squadre */
   .board{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -42,7 +45,8 @@
     background: var(--bianco); border: 1px solid var(--glass-border); box-shadow: 0 30px 80px -40px var(--sec);
   }
   .frame .bg{ position: absolute; inset: -30px; background: center/cover no-repeat; filter: blur(28px) brightness(.45); transform: scale(1.1); }
-  .frame img{ position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  /* la foto riempie il riquadro, ma quelle piccole si fermano al triplo della loro misura: oltre sgranano troppo */
+  .frame img{ position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; max-width: var(--foto-l, 100%); max-height: var(--foto-a, 100%); object-fit: contain; display: block; }
   .frame .missing{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: var(--text-muted); }
 
   /* risposta */
@@ -100,7 +104,7 @@
   .answer .booked{
     align-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-family: 'Rubik', sans-serif; font-weight: 800; font-size: clamp(1.2rem, min(4.4vw, 4.8vh), 2.5rem); line-height: 1.15;
-    color: #fff; padding: 6px 24px; border-radius: 999px; animation: pop .35s ease;
+    color: var(--inchiostro); padding: 6px 24px; border-radius: 999px; animation: pop .35s ease;
     background: color-mix(in srgb, var(--c) 30%, transparent); border: 3px solid var(--c); box-shadow: 0 0 40px -6px var(--c);
   }
   .answer .booked small{ font-size: .55em; font-weight: 700; opacity: .85; }
@@ -141,7 +145,7 @@
   @media (max-width: 900px){ .tools .keys{ display: none; } }
   @media (max-height: 620px){ .board{ display: none; } }
   /* telefono: niente uscite a destra, spazio in basso per il widget punteggi */
-  .play > *{ max-width: 100%; }
+  .play > *, .side > *{ max-width: 100%; }
   @media (max-width: 700px){
     .navbar{ padding: 8px 10px !important; gap: 8px; }
     .nav-back, .nav-counter{ flex: none; white-space: nowrap; }
@@ -172,7 +176,7 @@
     .navbar{ padding: 4px 12px !important; }
     .play{ padding: 4px 10px; gap: 4px; }
     .play .tools{ display: none; }
-    .hg-tools .hg-tv, body.theme-guess .gsw-foot{ display: none; }
+    body.theme-guess .gsw-foot{ display: none; }
     body.theme-guess .global-score-widget{ padding-left: 56px; }
     /* telefono girato: pannello punteggi su una riga (azzurro = punti match, oro = punti gioco) */
     body.theme-guess .gsw-panel{ flex-direction: row; flex-wrap: wrap; align-items: center; gap: 3px 12px; padding: 4px 8px; }
@@ -181,6 +185,47 @@
     body.theme-guess .gsw-end{ max-width: none; white-space: nowrap; padding: 6px 10px; }
     .answer{ height: 52px; }
     .answer .lab{ display: none; }
+  }
+  /* schermi larghi (PC, TV, telefono girato): comandi in una colonna a sinistra, tutto il resto è per la foto */
+  @media (min-width: 701px) and (min-aspect-ratio: 5/4){
+    .navbar{ padding: 6px 20px; }
+    .play{ width: 100%; display: grid; grid-template: minmax(0,1fr) / clamp(290px, 22vw, 400px) minmax(0,1fr); align-items: stretch; gap: 16px; padding: 12px 16px; }
+    /* in basso a sinistra restano liberi i pulsanti Colori e schermo intero */
+    .side{ display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden auto; scrollbar-width: thin; margin-bottom: 52px; }
+    .frame, .done{ grid-area: 1 / 2; }
+    .frame{ min-height: 0; box-shadow: none; }
+    .done{ align-self: center; }
+    .board{ gap: 8px; }
+    .chip{ flex: 1 1 130px; min-width: 0; justify-content: space-between; gap: 6px; padding: 5px 10px; font-size: .95rem; }
+    .chip span{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .answer{ height: auto; min-height: clamp(96px, 16vh, 190px); }
+    .answer .name{ white-space: normal; overflow-wrap: break-word; font-size: clamp(1.5rem, 2.1vw, 2.5rem); }
+    .answer .ask{ font-size: clamp(1.4rem, 1.9vw, 2.2rem); }
+    .answer .booked{ white-space: normal; border-radius: 20px; padding: 6px 16px; font-size: clamp(1.2rem, 1.6vw, 2rem); }
+    .controls{ gap: 8px; }
+    .side .btn{ flex: 1 1 120px; padding: 12px 10px; }
+    .award, .arow{ display: grid; grid-template-columns: repeat(auto-fit, minmax(90px,1fr)); gap: 8px; }
+    .award.dual{ display: flex; gap: 10px; } .arow{ width: 100%; }
+    .arow .alab{ grid-column: 1 / -1; text-align: left; }
+    .award button, .award.dual button{ min-width: 0; min-height: 44px; height: 44px; padding: 0 6px; font-size: .88rem; line-height: 1.15; }
+    .award button span{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    .tools .keys{ margin: 0; flex-basis: 100%; }
+    .tool{ min-height: 34px; }
+    body.theme-guess .side .global-score-widget{ position: static; flex-direction: column; align-items: stretch; margin-top: auto; padding: 0; max-height: none; overflow: visible; border: 0; z-index: 1; }
+    .side .gsw-panel{ box-shadow: none; }
+    .side .gsw-col, .side .gsw-cell{ width: 82px; }
+    .side .gsw-name{ max-width: none; }
+  }
+  /* poco spazio in altezza: dopo "Rivela" con due punti da dare, gli strumenti lasciano posto ai pulsanti */
+  @media (min-width: 701px) and (min-aspect-ratio: 5/4) and (max-height: 900px){
+    .answer{ min-height: 96px; }
+    .award.dual:not(.hidden) ~ .tools, .tools .keys{ display: none; }
+    .side:has(.chip:nth-child(5)):has(.award.dual:not(.hidden)) .board{ display: none; }   /* 5 o 6 squadre: i punti restano nel tabellone sotto */
+  }
+  @media (min-width: 701px) and (min-aspect-ratio: 5/4) and (max-height: 500px){
+    .navbar{ flex-wrap: nowrap; padding: 4px 12px !important; } .nav-title{ display: none; }
+    .play{ padding: 6px 10px; gap: 10px; } .side{ gap: 6px; }
+    .answer{ min-height: 50px; } .answer .name, .answer .ask{ font-size: 1.25rem; }
   }
 </style>
 <script src="../js/suoni.js"></script>
@@ -196,12 +241,8 @@
 </nav>
 
 <main class="play">
+  <div class="side">
   <div class="board" id="board"></div>
-
-  <div class="frame" id="frame" title="Clicca per ingrandire">
-    <div class="bg" id="photoBg"></div>
-    <img id="photo" alt="Foto da indovinare">
-  </div>
 
   <div class="answer" id="answer"></div>
 
@@ -217,6 +258,14 @@
     <button class="tool" id="resetSeenBtn" title="Le foto già viste torneranno in gioco">↺ Foto viste</button>
     <button class="tool room hidden" id="roomBtn" title="Codice stanza e telefoni collegati">📱 <span id="roomTag">····</span></button>
     <span class="keys">⌨️ <b>Invio</b> rivela · <b>1–6</b> punto · <b>0</b> nessuno · <b>Z</b> zoom · <b>→</b> salta<span id="keyX" class="hidden"> · <b>X</b> sbagliato</span></span>
+  </div>
+
+  <div id="globalScoreWidget" class="global-score-widget"></div>
+  </div>
+
+  <div class="frame" id="frame" title="Clicca per ingrandire">
+    <div class="bg" id="photoBg"></div>
+    <img id="photo" alt="Foto da indovinare">
   </div>
 
   <div class="done hidden" id="done">
@@ -298,7 +347,7 @@
   let bumpIndex = -1;
   function renderBoard(){
     $("board").innerHTML = activeTeams().map((t, i) =>
-      `<div class="chip${i === bumpIndex ? " bump" : ""}" style="--c:${esc(t.color)}">${esc(t.name)} <b>${t.score || 0}</b></div>`).join("");
+      `<div class="chip${i === bumpIndex ? " bump" : ""}" style="--c:${esc(t.color)}"><span>${esc(t.name)}</span> <b>${t.score || 0}</b></div>`).join("");
     bumpIndex = -1;
     renderAward();
   }
@@ -308,7 +357,7 @@
     const mark = i => KAHOOT && booker && booker.team === i ? "🔔 " : KAHOOT && excluded.has(i) ? "❌ " : "";
     const cls = (p, i) => [picks[p] === i ? "picked" : "", KAHOOT && booker && booker.team === i ? "booker" : "", KAHOOT && excluded.has(i) ? "wrong" : ""].join(" ").trim();
     const btns = p => activeTeams().map((t, i) =>
-      `<button type="button" data-p="${p}" data-i="${i}" class="${cls(p, i)}" style="--c:${esc(t.color)}">${mark(i)}+1 ${esc(t.name)}</button>`).join("") +
+      `<button type="button" data-p="${p}" data-i="${i}" class="${cls(p, i)}" style="--c:${esc(t.color)}"><span>${mark(i)}+1 ${esc(t.name)}</span></button>`).join("") +
       `<button type="button" class="none${picks[p] === -1 ? " picked" : ""}" data-p="${p}" data-i="-1">Nessuno</button>`;
     const ps = parts();
     $("award").classList.toggle("dual", ps.length > 1);
@@ -367,6 +416,7 @@
     $("award").classList.add("hidden");
     $("answer").className = "answer"; renderAsk();
     const img = $("photo");
+    img.onload = () => { img.style.setProperty("--foto-l", img.naturalWidth * 3 + "px"); img.style.setProperty("--foto-a", img.naturalHeight * 3 + "px"); };
     img.onerror = () => { img.removeAttribute("src"); $("photoBg").style.backgroundImage = ""; };
     img.src = src(it);
     $("photoBg").style.backgroundImage = `url('${src(it)}')`;
@@ -558,14 +608,13 @@
        🏆 PUNTI GIOCO (gamePoints) = le partite vinte nella serata;
           +1 con "🏁 Termina Partita" a chi ha più punti match,
           oppure a mano con + / −. Non si azzerano mai da soli.
+     Qui sta nella colonna dei comandi (.side), così non copre la foto.
      ============================================================ -->
-<div id="globalScoreWidget" class="global-score-widget"></div>
 <link rel="stylesheet" href="../css/punti.css">
 <script src="../js/squadre.js"></script>
 <script src="../js/punti.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/giochi.js"></script>
-<script src="../js/icone.js"></script>
 <script src="../js/proposte.js"></script>
 <script src="../js/site.js"></script>
 <script src="shared.js"></script>

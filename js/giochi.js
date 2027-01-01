@@ -1,5 +1,5 @@
 /* ELENCO UNICO DEI GIOCHI: da qui nascono home, header, ricerca, regole e arbitro.
-   Per aggiungere un gioco: un oggetto in GIOCHI + la sua illustrazione in icone.js.
+   Per aggiungere un gioco: un oggetto in GIOCHI + il suo logo in loghi/<id>.svg.
    Per aggiungere una categoria: una riga in CATEGORIE. Un gioco può stare in più
    categorie: cat: ["quiz", "party"]. Le categorie senza giochi non si mostrano.
    musica: sottofondo "suspense", "allegra" o "lounge" (brani in suoni.js); senza, solo effetti. */

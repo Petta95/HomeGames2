@@ -1,15 +1,6 @@
-/* =========================================================
-   STRUMENTI CONDIVISI DA TUTTI I GIOCHI
-   ⛶  Schermo intero (si nasconde se il browser non lo supporta,
-       es. Safari su iPhone)
-   📺 Modalità TV: ingrandisce tutta la pagina per la proiezione.
-       Livelli: normale → TV (125%) → TV+ (150%). La scelta resta
-       salvata e vale per tutti i giochi.
-   ========================================================= */
+/* Pulsante schermo intero, uguale in tutti i giochi (si nasconde se il browser non lo supporta, es. Safari su iPhone). */
 (function(){
-  var KEY = "hg2:homeGamesTvZoom";
-  var LEVELS = [1, 1.25, 1.5];
-  var LABELS = ["📺 TV", "📺 TV 125%", "📺 TV 150%"];
+  try { localStorage.removeItem("hg2:homeGamesTvZoom"); } catch(e){}   // vecchio ingrandimento, tolto
 
   var css = document.createElement("style");
   css.textContent =
@@ -22,17 +13,8 @@
     ".hg-tools button:hover{ border-color:var(--accento); color:var(--accento); }" +
     ".hg-tools button.on{ opacity:1; color:var(--su-accento); background:var(--accento); border-color:var(--accento); }" +
     ".hg-tools .hg-fs{ font-size:1rem; padding:0 8px; }" +
-    "@media (max-width:560px){ .hg-tools{ left:58px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); } .hg-tools .hg-tv{ display:none; } }";
+    "@media (max-width:560px){ .hg-tools{ left:58px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); } }";
   document.head.appendChild(css);
-
-  function level(){ var n = Number(localStorage.getItem(KEY)); return LEVELS[n] ? n : 0; }
-  function applyZoom(){
-    var z = LEVELS[level()];
-    document.documentElement.style.zoom = z === 1 ? "" : String(z);
-    // le pagine "a schermo intero" dividono la loro altezza per questo valore
-    document.documentElement.style.setProperty("--hg-zoom", String(z));
-  }
-  applyZoom();
 
   function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement; }
   function canFs(){
@@ -50,27 +32,20 @@
   }
 
   function build(){
+    if (!canFs()) return;
     var box = document.createElement("div");
     box.className = "hg-tools";
-    box.innerHTML =
-      (canFs() ? '<button type="button" class="hg-fs" title="Schermo intero">⛶</button>' : "") +
-      '<button type="button" class="hg-tv" title="Modalità TV: ingrandisce la pagina per la proiezione"></button>';
+    box.innerHTML = '<button type="button" class="hg-fs">⛶</button>';
     document.body.appendChild(box);
-    var fs = box.querySelector(".hg-fs"), tv = box.querySelector(".hg-tv");
+    var fs = box.firstChild;
     function sync(){
-      if (fs){ fs.classList.toggle("on", !!fsElement()); fs.title = fsElement() ? "Esci da schermo intero" : "Schermo intero"; }
-      tv.textContent = LABELS[level()];
-      tv.classList.toggle("on", level() > 0);
+      fs.classList.toggle("on", !!fsElement());
+      fs.title = fsElement() ? "Esci da schermo intero" : "Schermo intero";
+      fs.setAttribute("aria-label", fs.title);
     }
-    if (fs) fs.addEventListener("click", function(){ toggleFs(); fs.blur(); });
-    tv.addEventListener("click", function(){
-      localStorage.setItem(KEY, String((level() + 1) % LEVELS.length));
-      applyZoom(); sync(); tv.blur();
-      window.dispatchEvent(new Event("resize"));
-    });
+    fs.addEventListener("click", function(){ toggleFs(); fs.blur(); });
     document.addEventListener("fullscreenchange", sync);
     document.addEventListener("webkitfullscreenchange", sync);
-    window.addEventListener("storage", function(e){ if (e.key === KEY){ applyZoom(); sync(); } });
     sync();
   }
   if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);
